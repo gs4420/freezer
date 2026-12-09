@@ -23,11 +23,37 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
-    padding: 14px 12px 48px;
+    padding: 12px 12px 48px;
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     line-height: 1.45;
+  }
+  .top-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .top-nav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+    background: var(--card-sub);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 8px;
+    font-size: 13.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .top-nav a.active {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #38bdf8;
   }
   .header {
     display: flex;
@@ -48,7 +74,7 @@
   }
   h1 {
     margin: 0;
-    font-size: 21px;
+    font-size: 20px;
     font-weight: 800;
     letter-spacing: -0.3px;
   }
@@ -75,7 +101,7 @@
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 11px 6px;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 800;
     cursor: pointer;
     text-align: center;
@@ -303,6 +329,12 @@
 </head>
 <body>
 
+<nav class="top-nav">
+  <a href="./index.html">🏠 홈</a>
+  <a href="./check.html" class="active">📋 냉동기점검</a>
+  <a href="./manual.html">📘 냉동기술자료</a>
+</nav>
+
 <div class="header">
   <div>
     <div class="badges">
@@ -315,7 +347,7 @@
 </div>
 
 <div class="tabs">
-  <button class="tab-btn active" onclick="switchTab('calc', this)">과냉·과열도계산·일상점검</button>
+  <button class="tab-btn active" onclick="switchTab('calc', this)">계산·일상점검</button>
   <button class="tab-btn" onclick="switchTab('diag', this)">증상·전기 점검</button>
   <button class="tab-btn" onclick="switchTab('proc', this)">밸브·작업 순서</button>
 </div>
@@ -360,7 +392,7 @@
     </div>
     <div class="sat-box">
       <span>고압 환산 포화온도 (정상 35~45°C)</span>
-      <strong id="hp-sat-show" style="color:var(--primary);">39.0 °C</strong>
+      <strong id="hp-sat-show" style="color:var(--primary);">38.4 °C</strong>
     </div>
     <div class="result-box" id="sc-result"></div>
   </div>
@@ -724,7 +756,6 @@
 <script>
   const MPA_TO_KG = 10.2;
 
-  // R-22 게이지 압력(kgf/cm²) -> 포화온도(°C) 근사 테이블
   const r22Table = [
     [-0.3, -45.0], [0.0, -40.8], [0.2, -37.2], [0.4, -34.0], [0.6, -31.0],
     [0.7, -29.5], [0.8, -28.2], [1.0, -25.6], [1.2, -23.2], [1.5, -19.9],
