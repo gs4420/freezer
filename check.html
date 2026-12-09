@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>R-22 냉동기 현장 정밀 진단기 v2.3</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
+<style>
+  :root {
+    --bg: #0b1220;
+    --card: #131c31;
+    --card-sub: #1a2642;
+    --border: #263554;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #38bdf8;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 14px 12px 48px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    line-height: 1.45;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .badge {
+    background: #0f2942;
+    color: var(--primary);
+    border: 1px solid #1e4976;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .btn-reset {
+    background: var(--card-sub);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 6px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #061326;
+    border-color: var(--primary);
+  }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #1e293b;
+    color: var(--primary);
+    border: 1px solid #334155;
+    white-space: nowrap;
+  }
+  .seg-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--bg);
+    padding: 5px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .seg-btn {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    border-radius: 8px;
+    padding: 9px 6px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .seg-btn.active {
+    background: var(--card-sub);
+    color: var(--text);
+    border: 1px solid #3b5280;
+  }
+  .unit-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .unit-toggle {
+    display: flex;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .unit-toggle button {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .unit-toggle button.active {
+    background: var(--primary);
+    color: #061326;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  input[type="number"] {
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 10px;
+    font-size: 17px;
+    font-weight: 800;
+    outline: none;
+  }
+  input[type="number"]:focus { border-color: var(--primary); }
+  .sat-box {
+    margin-top: 8px;
+    background: var(--card-sub);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .result-box {
+    margin-top: 10px;
+    padding: 11px 12px;
+    border-radius: 11px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .result-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .result-desc { font-size: 13px; color: #cbd5e1; }
+  .c-ok { color: var(--ok); }
+  .c-warn { color: var(--warn); }
+  .c-danger { color: var(--danger); }
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .ref-table th, .ref-table td {
+    border-bottom: 1px solid var(--border);
+    padding: 8px 6px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .ref-table th { color: var(--primary); font-weight: 800; }
+  .acc-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .acc-head {
+    width: 100%;
+    background: transparent;
+    color: var(--text);
+    border: none;
+    padding: 13px 14px;
+    font-size: 15px;
+    font-weight: 800;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .acc-body {
+    display: none;
+    padding: 0 14px 14px;
+    border-top: 1px solid var(--border);
+    font-size: 13.5px;
+    color: #e2e8f0;
+  }
+  .acc-item.open .acc-body { display: block; }
+  .chk-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 8px 0;
+    border-bottom: 1px dashed #23314d;
+  }
+  .chk-row:last-child { border-bottom: none; }
+  .chk-row input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    margin-top: 2px;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+  }
+  .sub-head {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 12px 0 4px;
+    padding-top: 4px;
+  }
+  .sub-head:first-child { margin-top: 10px; }
+  .note-box {
+    background: #17233b;
+    border-left: 3px solid var(--primary);
+    padding: 9px 10px;
+    border-radius: 6px;
+    margin-top: 8px;
+    font-size: 13px;
+  }
+  .warn-box {
+    background: #2a171a;
+    border-left: 3px solid var(--danger);
+    padding: 9px 10px;
+    border-radius: 6px;
+    margin-top: 8px;
+    font-size: 13px;
+    color: #fecaca;
+  }
+</style>
+</head>
+<body>
+<div style="display:flex; gap:8px; padding:10px; background:#e2e8f0; position:sticky; top:0; z-index:999;">
+  <a href="index.html" style="flex:1; text-align:center; padding:10px; background:#334155; color:#fff; text-decoration:none; border-radius:8px; font-weight:bold; font-size:15px;">🏠 홈</a>
+  <a href="manual.html" style="flex:1; text-align:center; padding:10px; background:#0f766e; color:#fff; text-decoration:none; border-radius:8px; font-weight:bold; font-size:15px;">📘 냉동기술자료</a>
+</div>
+<div class="header">
+  <div>
+    <div class="badges">
+      <span class="badge">R-22 · -20°C</span>
+      <span class="badge">10HP / 15HP 현장 정밀 점검</span>
+    </div>
+    <h1>R-22 냉동기 현장 정밀 진단기</h1>
+  </div>
+  <button class="btn-reset" onclick="resetAll()">전체 초기화</button>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('calc', this)">과냉·과열 계산</button>
+  <button class="tab-btn" onclick="switchTab('diag', this)">증상·전기 점검</button>
+  <button class="tab-btn" onclick="switchTab('proc', this)">밸브·작업 순서</button>
+</div>
+
+<!-- TAB 1: 계산기 & 운전 기준 -->
+<div id="tab-calc" class="section active">
+  <div class="card">
+    <div class="seg-row">
+      <button id="mode-press" class="seg-btn active" onclick="setInputMode('press')">게이지 압력 입력</button>
+      <button id="mode-temp" class="seg-btn" onclick="setInputMode('temp')">포화온도 직접 입력</button>
+    </div>
+    <div class="unit-row" id="unit-row">
+      <div style="font-size:13px; color:var(--muted); font-weight:700;">
+        압력 단위 (1 MPa ≈ 10.2 kgf/cm²)
+      </div>
+      <div class="unit-toggle">
+        <button id="u-kg" class="active" onclick="setUnit('kg')">kgf/cm²</button>
+        <button id="u-mpa" onclick="setUnit('mpa')">MPa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. 과냉도 -->
+  <div class="card">
+    <div class="card-title">
+      <span>1. 과냉도 (Subcooling) · 고압측</span>
+      <span class="pill">목표 3 ~ 7°C</span>
+    </div>
+    <div class="grid-2">
+      <div id="hp-press-wrap">
+        <label id="hp-label">고압 게이지 압력 (kgf/cm²)</label>
+        <input type="number" step="0.01" id="hp-press" value="14.0" oninput="calcAll()">
+      </div>
+      <div id="hp-sat-direct-wrap" style="display:none;">
+        <label>고압 포화온도 (°C)</label>
+        <input type="number" step="0.1" id="hp-sat-direct" value="39.0" oninput="calcAll()">
+      </div>
+      <div>
+        <label>응축기 출구 액관 온도 (°C)</label>
+        <input type="number" step="0.1" id="liq-temp" value="34.0" oninput="calcAll()">
+      </div>
+    </div>
+    <div class="sat-box">
+      <span>고압 환산 포화온도 (정상 35~45°C)</span>
+      <strong id="hp-sat-show" style="color:var(--primary);">39.0 °C</strong>
+    </div>
+    <div class="result-box" id="sc-result"></div>
+  </div>
+
+  <!-- 2. 과열도 -->
+  <div class="card">
+    <div class="card-title">
+      <span>2. 과열도 (Superheat) · 저압측</span>
+      <span class="pill">목표 5 ~ 8°C</span>
+    </div>
+    <div class="grid-2">
+      <div id="lp-press-wrap">
+        <label id="lp-label">저압 게이지 압력 (kgf/cm²)</label>
+        <input type="number" step="0.01" id="lp-press" value="0.70" oninput="calcAll()">
+      </div>
+      <div id="lp-sat-direct-wrap" style="display:none;">
+        <label>저압 포화온도 (°C)</label>
+        <input type="number" step="0.1" id="lp-sat-direct" value="-29.5" oninput="calcAll()">
+      </div>
+      <div>
+        <label>압축기 흡입배관 온도 (°C)</label>
+        <input type="number" step="0.1" id="suc-temp" value="-23.0" oninput="calcAll()">
+      </div>
+    </div>
+    <div class="sat-box">
+      <span>저압 환산 포화온도 (정상 -30°C 대역)</span>
+      <strong id="lp-sat-show" style="color:var(--primary);">-29.5 °C</strong>
+    </div>
+    <div class="result-box" id="sh-result"></div>
+  </div>
+
+  <!-- 3. 순수 유압 차압 계산 -->
+  <div class="card">
+    <div class="card-title">
+      <span>3. 순수 유압 차압 (유압 - 저압)</span>
+      <span class="pill">차압 1.5~2.0 kgf/cm²</span>
+    </div>
+    <div class="grid-2">
+      <div>
+        <label id="oil-label">유압 게이지 눈금 (kgf/cm²)</label>
+        <input type="number" step="0.01" id="oil-press" value="2.3" oninput="calcAll()">
+      </div>
+      <div>
+        <label id="oil-lp-label">계산 기준 저압 (kgf/cm²)</label>
+        <input type="number" step="0.01" id="oil-lp-ref" value="0.70" readonly style="opacity:0.75;">
+      </div>
+    </div>
+    <div id="temp-lp-aux" style="display:none; margin-top:8px;">
+      <label id="temp-lp-label">포화온도 모드 저압 게이지 입력 (kgf/cm²)</label>
+      <input type="number" step="0.01" id="temp-lp-press" value="0.70" oninput="calcAll()">
+    </div>
+    <div class="result-box" id="oil-result"></div>
+  </div>
+
+  <!-- 4. 불응축가스 판별 계산기 -->
+  <div class="card">
+    <div class="card-title">
+      <span>4. 불응축가스 판별 (정지 고압 vs 외기)</span>
+      <span class="pill">정지 냉각 후 확인</span>
+    </div>
+    <div class="grid-2">
+      <div>
+        <label>현재 주변 · 외기 온도 (°C)</label>
+        <input type="number" step="0.5" id="nc-ambient-temp" value="15.0" oninput="calcNonCondensable()">
+      </div>
+      <div>
+        <label id="nc-press-label">정지 후 고압 게이지 (kgf/cm²)</label>
+        <input type="number" step="0.01" id="nc-standby-press" value="7.10" oninput="calcNonCondensable()">
+      </div>
+    </div>
+    <div class="sat-box">
+      <span>외기 온도 기준 R-22 포화압력</span>
+      <strong id="nc-sat-show" style="color:var(--primary);">7.02 kgf/cm²</strong>
+    </div>
+    <div class="result-box" id="nc-result"></div>
+    <div class="note-box">운전 중 고압만 높고 정지·냉각 압력이 외기 포화압력과 같으면 응축기 방열(핀·팬)이나 냉매 과충전을 먼저 봅니다.</div>
+  </div>
+
+  <!-- 5. R-22 -20°C 정상 운전 & 스위치 기준표 -->
+  <div class="card">
+    <div class="card-title">
+      <span>5. R-22 (-20°C) 핵심 기준값</span>
+      <span class="pill">기술자료 반영</span>
+    </div>
+    <table class="ref-table">
+      <tr><th>항목</th><th>정상 / 설정 기준</th><th>비고 · 이상 판단</th></tr>
+      <tr>
+        <td>고압 (HP)</td>
+        <td>13~15 kgf/cm²<br>(1.3~1.5 MPa)</td>
+        <td>응축 35~45°C (외기+10~15°C)<br>여름·제상 직후 15~17 / 20 임박 주의</td>
+      </tr>
+      <tr>
+        <td>저압 (LP)</td>
+        <td>0.6~0.8 kgf/cm²<br>(0.06~0.08 MPa)</td>
+        <td>증발온도 -30°C 대역<br>(고내 -20°C 대비 약 10°C 낮음)</td>
+      </tr>
+      <tr>
+        <td>유압 게이지</td>
+        <td>1.5~2.5 kgf/cm²<br>(0.15~0.25 MPa)</td>
+        <td>저압 + 순수 유압 합산 표시<br>차압 1.0 kgf/cm² 미만 즉시 점검</td>
+      </tr>
+      <tr>
+        <td>토출 온도</td>
+        <td>70~90°C<br>(최적 75~85°C)</td>
+        <td>105°C 미만 유지<br>130°C 초과 시 INT 과열 차단</td>
+      </tr>
+      <tr>
+        <td>HPS (고압)</td>
+        <td>2.2~2.4 MPa<br>(22.4~24.5 kgf/cm²)</td>
+        <td>수동 복귀 (빨간 버튼 리셋)</td>
+      </tr>
+      <tr>
+        <td>LPS (저압)</td>
+        <td>Cut-in: 0.22~0.25 MPa<br>Diff: 0.15~0.18 MPa</td>
+        <td>Cut-out: 약 0.07 MPa (0.7 kgf/cm²)<br>(Range - Diff = 정지압력)</td>
+      </tr>
+      <tr>
+        <td>OPS (유압)</td>
+        <td>차압 0.15~0.2 MPa<br>(1.5~2.0 kgf/cm²)</td>
+        <td>기준 미만 약 60초 지속 시 차단<br>3~5분 냉각 후 전면 리셋</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- TAB 2: 증상별 & 제어반 정밀 점검표 -->
+<div id="tab-diag" class="section">
+  <div class="acc-item open">
+    <button class="acc-head" onclick="toggleAcc(this)">
+      <span>1. 고압 높음 &amp; 저압 낮음 (고압·팽창변 전단 막힘)</span>
+      <span>▼</span>
+    </button>
+    <div class="acc-body">
+      <div class="chk-row"><input type="checkbox"><span>필터드라이어 전·후단 온도차(차가움·결로) 확인 → 막힘 시 교체</span></div>
+      <div class="chk-row"><input type="checkbox"><span>전자밸브(SV) 개방 여부 및 팽창밸브 스트레이너 망·디스트리뷰터 막힘 점검</span></div>
+      <div class="chk-row"><input type="checkbox"><span>수분 동결(팽창변 후단 성에·얼음) 시 제상 후 장시간 진공 및 드라이어 교체</span></div>
+    </div>
+  </div>
+
+  <div class="acc-item">
+    <button class="acc-head" onclick="toggleAcc(this)">
+      <span>2. 고압 낮음 &amp; 저압 낮음 (냉매 누설 / 겨울 팬 과냉)</span>
+      <span>▼</span>
+    </button>
+    <div class="acc-body">
+      <div class="chk-row"><input type="checkbox"><span>고압 10 kgf/cm² 미만·사이트글라스 기포·과열도 상승·토출 90°C 이상 시 누설 점검</span></div>
+      <div class="chk-row"><input type="checkbox"><span>정지 후 압력 환산 포화온도가 주변 온도와 일치하는지 확인</span></div>
+      <div class="chk-row"><input type="checkbox"><span>겨울철 외기 저온 시 응축 팬 제어 미비로 인한 고압 과다 하강 여부 확인</span></div>
+    </div>
+  </div>
+
+  <div class="acc-item">
+    <button class="acc-head" onclick="toggleAcc(this)">
+      <span>3. 고압 낮음 &amp; 저압 높음 (압축기 압축 불량)</span>
+      <span>▼</span>
+    </button>
+    <div class="acc-body">
+      <div class="chk-row"><input type="checkbox"><span>고내 온도가 안 떨어지고 압축기만 연속 운전되는지 확인</span></div>
+      <div class="chk-row"><input type="checkbox"><span>왕복동식 밸브 파손 / 스크롤식 스크롤 마모 여부 점검</span></div>
+    </div>
+  </div>
+
+  <div class="acc-item">
+    <button class="acc-head" onclick="toggleAcc(this)">
+      <span>4. 고압 높음 &amp; 저압 높음 / 고압 바늘 떨림</span>
+      <span>▼</span>
+    </button>
+    <div class="acc-body">
+      <div class="chk-row"><input type="checkbox"><span>응축기 핀 오염(수액기 입구 온도 상승) 및 응축 팬 회전·풍량·캐패시터 점검</span></div>
+      <div class="chk-row"><input type="checkbox"><span>냉매 과충전 여부 확인(과냉도 10°C 이상, 고·저압 동시 상승)</span></div>
+      <div class="chk-row"><input type="checkbox"><span>고압 바늘 떨림 시: 정지 후 환산온도 &gt; 주변온도이면 불응축가스 의심(아래 8번 항목으로 판별·배출)</span></div>
+      <div class="chk-row"><input type="checkbox"><span>토출 밸브 파손 또는 액관 가열 구간 플래시 가스 발생 여부 점검</span></div>
+    </div>
+  </div>
+
+  <div class="acc-item">
+    <button class="acc-head" onclick="toggleAcc(this)">
+      <span>5. 고압 정상 &amp; 저압 낮음 (증발기·제상·흡입 필터)</span>
+      <span>▼</span>
+    </button>
+    <div class="acc-body">
+      <div class="chk-row"><input type="checkbox"><span>증발기 팬 작동 여부 및 코일 뒷편 과도한 적상(성에) 점검</span></div>
+      <div class="chk-row"><input type="checkbox"><span>증발기 분배기(디스트리뷰터) 각 패스 균일 착상 여부 확인</span></div>
+      <div class="chk-row"><input type="checkbox"><span>흡입 포트 저압은 정상인데 게이지 저압만 낮으면 흡입 밸브~압축기 사이 필터 막힘 점검</span></div>
+      <div class="chk-row"><input type="checkbox"><span>액관 온도(응축기 출구~전자변까지 따뜻함, 중간에 차가운 구간 있으면 막힘) 확인</span></div>
+    </div>
+  </div>
+
+  <div class="acc-item">
+    <button class="acc-head" onclick="toggleAcc(this)">
+      <span>6. 액백 (Liquid Back) &amp; 오일 회수 불량</span>
+      <span>▼</span>
+    </button>
+    <div class="acc-body">
+      <div class="chk-row"><input type="checkbox"><span>TXV 과대 개방 여부(과열도 5°C 미만 시 시계 방향 조여 유량 감소)</span></div>
+      <div class="chk-row"><input type="checkbox"><span>TXV 감온통 흡입관 밀착 상태 및 보온 단열재 탈락 여부</span></div>
+      <div class="chk-row"><input type="checkbox"><span>증발기 팬 불량·성에 적층·고내 저부하 운전·냉매 과다 충전 점검</span></div>
+      <div class="chk-row"><input type="checkbox"><span>크랭크케이스 오일 히터 정상 발열 확인(기동 시 오일 포밍 방지)</span></div>
+      <div class="chk-row"><input type="checkbox"><span>유분리기 오일 리턴 오리피스(모세관)·필터 막힘(유분리기만 뜨겁고 오일 가득 시)</span></div>
+      <div class="chk-row"><input type="checkbox"><span>펌프다운 정지 시 LP 컷아웃이 마이너스(-) 진공 영역까지 내려가 공회전하지 않는지 확인</span></div>
+    </div>
+  </div>
+
+  <div class="acc-item">
+    <button class="acc-head" onclick="toggleAcc(this)">
+      <span>7. 제어함 단자대 &amp; 보호장치(후크메터 전압) 점검</span>
+      <span>▼</span>
+    </button>
+    <div class="acc-body">
+      <div class="chk-row"><input type="checkbox"><span>테스터기 한쪽을 메인 전원 N상에 대고 LPS · 과열 TC · INT 양단 220V 측정</span></div>
+      <div class="chk-row"><input type="checkbox"><span>한쪽만 220V 나오고 반대편 안 나오면 해당 안전장치 차단·이상 판정</span></div>
+      <div class="chk-row"><input type="checkbox"><span>셀렉터 스위치 ON 상태에서 양단 220V 미출력 시 스위치 불량 점검</span></div>
+      <div class="chk-row"><input type="checkbox"><span>전원 투입 즉시 퓨즈 단락 시 온도조절기 불량 우선 점검</span></div>
+      <div class="chk-row"><input type="checkbox"><span>과열 TC(제상 히터 과열 방지 스위치) 코일 밀착 및 단선 여부 점검</span></div>
+      <div class="warn-box">주의: 순수 전원 부위가 섞인 단자대를 임의 커먼(점프)하면 합선으로 퓨즈가 단락됩니다. 반드시 전압 측정(N상 기준 220V)으로 먼저 확인하세요.</div>
+    </div>
+  </div>
+
+  <div class="acc-item">
+    <button class="acc-head" onclick="toggleAcc(this)">
+      <span>8. 불응축가스 혼입 · 원인 · 증상 · 판별 및 대처</span>
+      <span>▼</span>
+    </button>
+    <div class="acc-body">
+      <div class="sub-head">① 유입 원인 (왜 들어가는가?)</div>
+      <div class="chk-row"><input type="checkbox"><span><b>진공·퍼징 불량:</b> 드라이필터 교환, 오일 보충, 배관 수리 후 진공을 덜 잡았거나 냉매 호스 에어 퍼징을 생략하고 충전한 경우</span></div>
+      <div class="chk-row"><input type="checkbox"><span><b>진공 운전 중 미세 누설:</b> 펌프다운 정지 시 저압이 마이너스(-) 진공까지 떨어지면서 밸브 스템 패킹·플레어 너트 틈으로 외부 공기가 빨려 들어온 경우</span></div>
+      <div class="chk-row"><input type="checkbox"><span><b>불량 냉매 또는 질소 잔류:</b> 기밀 테스트 후 질소를 완전히 배기·진공하지 않았거나 공기가 섞인 냉매통을 사용한 경우</span></div>
+
+      <div class="sub-head">② 주요 증상 (현장에서 어떻게 나타나는가?)</div>
+      <div class="chk-row"><input type="checkbox"><span><b>고압 압력 비정상 상승 및 바늘 떨림:</b> 응축기 핀이 깨끗하고 팬도 정상인데 고압 게이지가 평소보다 높게 뜨고 바늘이 잔진동(떨림)함</span></div>
+      <div class="chk-row"><input type="checkbox"><span><b>토출 온도 상승 및 소비전류 증가:</b> 압축비가 커지면서 토출 배관 온도가 높아지고 전류값이 평소보다 올라감</span></div>
+      <div class="chk-row"><input type="checkbox"><span><b>응축 효율 저하 · 냉력 감소:</b> 불응축가스가 응축기 상부 전열면을 가로막아 액화가 잘 안 되고 고내 온도 하강이 더뎌짐</span></div>
+      <div class="chk-row"><input type="checkbox"><span><b>겉보기 과냉도 과다:</b> 고압 게이지 포화온도가 실제 응축 온도보다 높게 잡혀 과냉도가 8~10°C 이상 크게 계산됨</span></div>
+
+      <div class="sub-head">③ 확실한 판별 방법 (응축 불량·과충전과 구분)</div>
+      <div class="chk-row"><input type="checkbox"><span><b>정지 후 30분~1시간 이상 완전 냉각:</b> 응축기·수액기 온도가 주변 외기 온도와 같아질 때까지 충분히 식힘</span></div>
+      <div class="chk-row"><input type="checkbox"><span><b>정지 고압 vs 외기 포화압력 비교:</b> 계산기 탭 [4. 불응축가스 판별]에서 정지 고압이 외기 기준 R-22 포화압력보다 <b>+1.2 kgf/cm² 이상</b> 높으면 불응축가스 확정</span></div>
+      <div class="chk-row"><input type="checkbox"><span><b>단독 고압 상승과 구분:</b> 정지·냉각 압력이 외기 포화압력과 같다면 불응축가스가 아니므로 응축기 핀 세척, 팬 풍량, 냉매 과충전부터 점검</span></div>
+
+      <div class="sub-head">④ 현장 대처 방법 (배출 및 재발 방지)</div>
+      <div class="chk-row"><input type="checkbox"><span><b>상부 고압 포트 미세 퍼지:</b> 설비 정지·냉각 상태에서 응축기 상단 또는 수액기 상부 포트를 아주 살짝 열어 1~2초씩 짧게 끊어 가스를 빼냄</span></div>
+      <div class="chk-row"><input type="checkbox"><span><b>안정화 후 반복 확인:</b> 배출 후 2~3분 기다려 정지 고압이 외기 포화압력 부근으로 떨어질 때까지만 소량씩 반복 배출</span></div>
+      <div class="chk-row"><input type="checkbox"><span><b>재발 방지 점검:</b> 비눗물로 밸브 스템·플레어·캡 미세 누설 부위를 찾아 조이고, 펌프다운 시 저압이 진공(-)으로 내려가지 않게 LPS 컷아웃 압력 조정</span></div>
+      <div class="warn-box">주의: 운전 중 고압이 높다는 이유만으로 정지 압력 확인 없이 가스를 빼면 정상 R-22 냉매만 손실됩니다. 또한 한 번에 길게 열지 말고 반드시 짧게 끊어 빼세요.</div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: 밸브 조작 & 현장 작업 순서 -->
+<div id="tab-proc" class="section">
+  <div class="card">
+    <div class="card-title">
+      <span>1. 서비스 밸브 조작 상태 &amp; 포트 개방 방향</span>
+      <span class="pill">필수 확인</span>
+    </div>
+    <table class="ref-table">
+      <tr><th>밸브 위치</th><th>프론트시트(잠금) 시 차단</th><th>서비스 포트 개방 방향</th></tr>
+      <tr><td>백시트</td><td>반시계 끝까지 풀림</td><td>메인 개방 / 포트 차단</td></tr>
+      <tr><td>미드시트</td><td>시계 1~1.5바퀴 잠금</td><td>메인 + 포트 동시 개방(측정)</td></tr>
+      <tr><td>수액기 출구</td><td>수액기 내부 차단</td><td>필터 쪽 개방</td></tr>
+      <tr><td>수액기 입구</td><td>응축기 쪽 차단</td><td>수액기 내부 개방</td></tr>
+      <tr><td>압축기 흡입</td><td>액분리기·증발기 차단</td><td>크랭크케이스 내부 개방</td></tr>
+      <tr><td>압축기 토출</td><td>유분리기·응축기 차단</td><td>압축기 토출 헤드 개방</td></tr>
+      <tr><td>브라켓 밸브</td><td>필터·수액기 쪽 차단</td><td>밸브 이후 증발기 개방</td></tr>
+    </table>
+    <div class="note-box">밸브 조작 전·후 서비스 포트 나사산 미세 누설 방지를 위해 밸브 캡(Cap) 체결 상태를 반드시 확인합니다.</div>
+  </div>
+
+  <div class="acc-item open">
+    <button class="acc-head" onclick="toggleAcc(this)">
+      <span>2. 불응축가스 확인 및 배출 순서</span>
+      <span>▼</span>
+    </button>
+    <div class="acc-body">
+      <div class="chk-row"><input type="checkbox"><span>냉동기 운전 정지 및 응축기·수액기 열이 외기와 같아지도록 냉각(30분~1시간 이상)</span></div>
+      <div class="chk-row"><input type="checkbox"><span>응축기 상단 또는 수액기 상부 고압 서비스 포트에 게이지 연결 후 정지 압력 확인</span></div>
+      <div class="chk-row"><input type="checkbox"><span>상부 포트를 아주 살짝 열어 짧게(1~2초) 끊어 배출한 뒤 즉시 잠금</span></div>
+      <div class="chk-row"><input type="checkbox"><span>2~3분 대기 후 정지 압력이 외기 R-22 포화압력 부근으로 내려왔는지 확인</span></div>
+      <div class="chk-row"><input type="checkbox"><span>게이지 분리 후 서비스 포트 캡 단단히 체결 및 비눗물 누설 확인</span></div>
+    </div>
+  </div>
+
+  <div class="acc-item">
+    <button class="acc-head" onclick="toggleAcc(this)">
+      <span>3. 진공 작업 · 기밀 테스트 · 에어 퍼징 순서</span>
+      <span>▼</span>
+    </button>
+    <div class="acc-body">
+      <div class="chk-row"><input type="checkbox"><span>고·저압 밸브 잠긴 상태에서 파란 호스(저압), 빨간 호스(고압), 노란 호스(진공펌프) 연결</span></div>
+      <div class="chk-row"><input type="checkbox"><span>응축기 고·저압 밸브 및 매니폴드 고·저압 밸브 모두 OPEN 후 진공펌프 가동(-0.1 MPa)</span></div>
+      <div class="chk-row"><input type="checkbox"><span>완료 시 매니폴드 고·저압 밸브를 먼저 잠근 뒤 진공펌프 전원 OFF (오일·공기 역류 방지)</span></div>
+      <div class="chk-row"><input type="checkbox"><span>밸브 잠근 채 5~10분 대기하여 바늘이 -0.1 MPa 유지되는지 기밀 테스트</span></div>
+      <div class="chk-row"><input type="checkbox"><span>냉매 통 연결 직후 밸브를 살짝 열어 노란 호스 내부 에어 퍼징 후 최종 체결</span></div>
+    </div>
+  </div>
+
+  <div class="acc-item">
+    <button class="acc-head" onclick="toggleAcc(this)">
+      <span>4. 장기 미가동 밀폐 &amp; 하절기 재가동 순서</span>
+      <span>▼</span>
+    </button>
+    <div class="acc-body">
+      <div class="chk-row"><input type="checkbox"><span>[밀폐 1] 수액기 출구 밸브 프론트시트 → 펌프다운(저압 0 또는 진공) 후 압축기 정지</span></div>
+      <div class="chk-row"><input type="checkbox"><span>[밀폐 2] 수액기 입구, 유분리기 입·출구·회수, 브라켓 밸브 모두 프론트시트</span></div>
+      <div class="chk-row"><input type="checkbox"><span>[밀폐 3] 압축기 토·흡입 밸브 프론트시트 → 밸브 캡 체결 → 메인 및 오일히터 차단기 OFF</span></div>
+      <div class="chk-row"><input type="checkbox"><span>[재가동 1] 기동 12~24시간 전 제어반 전원 투입해 오일 히터만 예열(하단 따뜻함 확인)</span></div>
+      <div class="chk-row"><input type="checkbox"><span>[재가동 2] 흡·토출 → 유분리기·브라켓 → 수액기 입구 → 출구 순 개방 후 캡 체결</span></div>
+      <div class="chk-row"><input type="checkbox"><span>[재가동 3] 정지 균형압력 확인 후 기동 → 고·저압, 사이트글라스, 유면계 정상 확인</span></div>
+      <div class="warn-box">절대 금지: 장기 정지 후 오일 히터 12~24시간 예열 없이 압축기를 즉시 기동하지 마세요(액슬러지 파손 위험).</div>
+    </div>
+  </div>
+
+  <div class="acc-item">
+    <button class="acc-head" onclick="toggleAcc(this)">
+      <span>5. 가동 중 오일 · 전자변 · 액관 필터 교환 순서</span>
+      <span>▼</span>
+    </button>
+    <div class="acc-body">
+      <div class="chk-row"><input type="checkbox"><span>운전 중 수액기 출구 밸브 잠금 → LP Cut 자동 정지(펌프다운) 후 메인 차단기 OFF</span></div>
+      <div class="chk-row"><input type="checkbox"><span>즉시 브라켓 밸브 잠금 → 유회수 밸브 잠금(배관 긴 곳은 고·저압 밸브도 잠금)</span></div>
+      <div class="chk-row"><input type="checkbox"><span>잔압 배출 후 폐오일 드레인·자석/유면창 청소·새 오일 주입 (또는 필터 코어·가스켓 교체)</span></div>
+      <div class="chk-row"><input type="checkbox"><span>[오일교환 시] 수액기 출구·브라켓 포트 연결해 진공(-0.1 MPa) 후 밸브 잠그고 호스 분리</span></div>
+      <div class="chk-row"><input type="checkbox"><span>[필터교환 시] 필터·전자변 측 서비스 포트 진공/퍼지 후 수액기 출구 미세 개방 및 잠금</span></div>
+      <div class="chk-row"><input type="checkbox"><span>잠갔던 밸브 서서히 개방 후 압력 안정 확인하고 메인 차단기 ON 및 시운전</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const MPA_TO_KG = 10.2;
+
+  // R-22 게이지 압력(kgf/cm²) -> 포화온도(°C) 근사 테이블
+  const r22Table = [
+    [-0.3, -45.0], [0.0, -40.8], [0.2, -37.2], [0.4, -34.0], [0.6, -31.0],
+    [0.7, -29.5], [0.8, -28.2], [1.0, -25.6], [1.2, -23.2], [1.5, -19.9],
+    [2.0, -15.0], [2.5, -10.8], [3.0, -7.0], [4.0, -0.3], [5.0, 5.4],
+    [6.0, 10.4], [7.0, 14.9], [8.0, 19.0], [9.0, 22.8], [10.0, 26.3],
+    [11.0, 29.6], [12.0, 32.7], [13.0, 35.6], [14.0, 38.4], [15.0, 41.0],
+    [16.0, 43.5], [17.0, 45.9], [18.0, 48.2], [20.0, 52.5], [22.0, 56.5],
+    [24.0, 60.2]
+  ];
+
+  let inputMode = 'press';
+  let unit = 'kg';
+
+  function pToT(kg) {
+    if (kg <= r22Table[0][0]) return r22Table[0][1];
+    const last = r22Table[r22Table.length - 1];
+    if (kg >= last[0]) return last[1];
+    for (let i = 0; i < r22Table.length - 1; i++) {
+      const [p1, t1] = r22Table[i];
+      const [p2, t2] = r22Table[i + 1];
+      if (kg >= p1 && kg <= p2) {
+        return t1 + ((kg - p1) / (p2 - p1)) * (t2 - t1);
+      }
+    }
+    return 0;
+  }
+
+  // 외기 온도(°C) -> R-22 포화 게이지압력(kgf/cm²) 환산
+  function tToKg(tempC) {
+    if (tempC <= r22Table[0][1]) return r22Table[0][0];
+    const last = r22Table[r22Table.length - 1];
+    if (tempC >= last[1]) return last[0];
+    for (let i = 0; i < r22Table.length - 1; i++) {
+      const [p1, t1] = r22Table[i];
+      const [p2, t2] = r22Table[i + 1];
+      if (tempC >= t1 && tempC <= t2) {
+        return p1 + ((tempC - t1) / (t2 - t1)) * (p2 - p1);
+      }
+    }
+    return 0;
+  }
+
+  function toKg(val) {
+    return unit === 'mpa' ? val * MPA_TO_KG : val;
+  }
+
+  function fromKg(kg) {
+    return unit === 'mpa' ? kg / MPA_TO_KG : kg;
+  }
+
+  function fmtPress(kg) {
+    const val = fromKg(kg);
+    return unit === 'mpa' ? val.toFixed(2) + ' MPa' : val.toFixed(2) + ' kgf/cm²';
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function toggleAcc(head) {
+    head.parentElement.classList.toggle('open');
+  }
+
+  function setInputMode(mode) {
+    inputMode = mode;
+    document.getElementById('mode-press').classList.toggle('active', mode === 'press');
+    document.getElementById('mode-temp').classList.toggle('active', mode === 'temp');
+    document.getElementById('unit-row').style.display = mode === 'press' ? 'flex' : 'none';
+    document.getElementById('hp-press-wrap').style.display = mode === 'press' ? 'block' : 'none';
+    document.getElementById('hp-sat-direct-wrap').style.display = mode === 'temp' ? 'block' : 'none';
+    document.getElementById('lp-press-wrap').style.display = mode === 'press' ? 'block' : 'none';
+    document.getElementById('lp-sat-direct-wrap').style.display = mode === 'temp' ? 'block' : 'none';
+    document.getElementById('temp-lp-aux').style.display = mode === 'temp' ? 'block' : 'none';
+    calcAll();
+  }
+
+  function setUnit(newUnit) {
+    if (unit === newUnit) return;
+    const hpEl = document.getElementById('hp-press');
+    const lpEl = document.getElementById('lp-press');
+    const oilEl = document.getElementById('oil-press');
+    const tempLpEl = document.getElementById('temp-lp-press');
+    const ncPressEl = document.getElementById('nc-standby-press');
+
+    let hp = parseFloat(hpEl.value) || 0;
+    let lp = parseFloat(lpEl.value) || 0;
+    let oil = parseFloat(oilEl.value) || 0;
+    let tLp = parseFloat(tempLpEl.value) || 0;
+    let ncP = parseFloat(ncPressEl.value) || 0;
+
+    if (newUnit === 'mpa') {
+      hpEl.value = (hp / MPA_TO_KG).toFixed(2);
+      lpEl.value = (lp / MPA_TO_KG).toFixed(2);
+      oilEl.value = (oil / MPA_TO_KG).toFixed(2);
+      tempLpEl.value = (tLp / MPA_TO_KG).toFixed(2);
+      ncPressEl.value = (ncP / MPA_TO_KG).toFixed(2);
+      document.getElementById('hp-label').textContent = '고압 게이지 압력 (MPa)';
+      document.getElementById('lp-label').textContent = '저압 게이지 압력 (MPa)';
+      document.getElementById('oil-label').textContent = '유압 게이지 눈금 (MPa)';
+      document.getElementById('oil-lp-label').textContent = '계산 기준 저압 (MPa)';
+      document.getElementById('temp-lp-label').textContent = '포화온도 모드 저압 게이지 입력 (MPa)';
+      document.getElementById('nc-press-label').textContent = '정지 후 고압 게이지 (MPa)';
+    } else {
+      hpEl.value = (hp * MPA_TO_KG).toFixed(1);
+      lpEl.value = (lp * MPA_TO_KG).toFixed(2);
+      oilEl.value = (oil * MPA_TO_KG).toFixed(2);
+      tempLpEl.value = (tLp * MPA_TO_KG).toFixed(2);
+      ncPressEl.value = (ncP * MPA_TO_KG).toFixed(2);
+      document.getElementById('hp-label').textContent = '고압 게이지 압력 (kgf/cm²)';
+      document.getElementById('lp-label').textContent = '저압 게이지 압력 (kgf/cm²)';
+      document.getElementById('oil-label').textContent = '유압 게이지 눈금 (kgf/cm²)';
+      document.getElementById('oil-lp-label').textContent = '계산 기준 저압 (kgf/cm²)';
+      document.getElementById('temp-lp-label').textContent = '포화온도 모드 저압 게이지 입력 (kgf/cm²)';
+      document.getElementById('nc-press-label').textContent = '정지 후 고압 게이지 (kgf/cm²)';
+    }
+    unit = newUnit;
+    document.getElementById('u-kg').classList.toggle('active', unit === 'kg');
+    document.getElementById('u-mpa').classList.toggle('active', unit === 'mpa');
+    calcAll();
+  }
+
+  function calcNonCondensable() {
+    const ambT = parseFloat(document.getElementById('nc-ambient-temp').value) || 0;
+    const measKg = toKg(parseFloat(document.getElementById('nc-standby-press').value) || 0);
+    const satKg = tToKg(ambT);
+    const diffKg = measKg - satKg;
+
+    document.getElementById('nc-sat-show').textContent = fmtPress(satKg);
+
+    let cls = 'c-ok';
+    let status = '정상 (불응축가스 없음)';
+    let msg = '정지 고압이 외기 R-22 포화압력과 일치합니다. 운전 고압만 높으면 응축기 방열·과충전을 확인하세요.';
+
+    if (diffKg >= 1.2) {
+      cls = 'c-danger';
+      status = '불응축가스 의심 (+' + diffKg.toFixed(2) + ' kgf/cm²)';
+      msg = '냉각 완료 상태에서 압력이 높습니다. 응축기·수액기 상부 포트에서 짧게 끊어 가스를 배출하세요.';
+    } else if (diffKg >= 0.6) {
+      cls = 'c-warn';
+      status = '소폭 높음 (+' + diffKg.toFixed(2) + ' kgf/cm²)';
+      msg = '응축기 열이 완전히 식었는지 먼저 확인한 뒤, 계속 높으면 상부 포트 미세 배출을 검토하세요.';
+    } else if (diffKg <= -1.0) {
+      cls = 'c-warn';
+      status = '기준보다 낮음 (' + diffKg.toFixed(2) + ' kgf/cm²)';
+      msg = '기기 온도가 외기보다 낮거나 냉매 부족 상태인지 점검하세요.';
+    }
+
+    document.getElementById('nc-result').innerHTML = `
+      <div class="result-main">
+        <span>편차: <strong class="${cls}">${diffKg >= 0 ? '+' : ''}${diffKg.toFixed(2)} kgf/cm²</strong></span>
+        <span class="${cls}">${status}</span>
+      </div>
+      <div class="result-desc">${msg}</div>
+    `;
+  }
+
+  function calcAll() {
+    let hpSat, lpSat, lpKg;
+    if (inputMode === 'press') {
+      const hpKg = toKg(parseFloat(document.getElementById('hp-press').value) || 0);
+      lpKg = toKg(parseFloat(document.getElementById('lp-press').value) || 0);
+      hpSat = pToT(hpKg);
+      lpSat = pToT(lpKg);
+    } else {
+      hpSat = parseFloat(document.getElementById('hp-sat-direct').value) || 0;
+      lpSat = parseFloat(document.getElementById('lp-sat-direct').value) || 0;
+      lpKg = toKg(parseFloat(document.getElementById('temp-lp-press').value) || 0);
+    }
+
+    const liqT = parseFloat(document.getElementById('liq-temp').value) || 0;
+    const sucT = parseFloat(document.getElementById('suc-temp').value) || 0;
+    document.getElementById('hp-sat-show').textContent = hpSat.toFixed(1) + ' °C';
+    document.getElementById('lp-sat-show').textContent = lpSat.toFixed(1) + ' °C';
+
+    const sc = hpSat - liqT;
+    let scCls = 'c-ok', scStatus = '정상 (3~7°C)', scMsg = '응축 액화 및 액관 냉매 공급 양호.';
+    if (sc < 3) {
+      scCls = 'c-danger';
+      scStatus = '과냉도 부족 (< 3°C)';
+      scMsg = '냉매 부족(사이트글라스 기포), 응축기 핀 오염·방열 불량, 또는 겨울 팬 과냉각 의심.';
+    } else if (sc > 7) {
+      scCls = 'c-warn';
+      scStatus = '과냉도 과다 (> 7°C)';
+      scMsg = '냉매 과충전(수액기 내액 과다) 또는 응축기 방열 불량으로 고압 상승 여부 확인.';
+    }
+    document.getElementById('sc-result').innerHTML = `
+      <div class="result-main">
+        <span>과냉도: <strong class="${scCls}">${sc.toFixed(1)} °C</strong></span>
+        <span class="${scCls}">${scStatus}</span>
+      </div>
+      <div class="result-desc">${scMsg}</div>
+    `;
+
+    const sh = sucT - lpSat;
+    let shCls = 'c-ok', shStatus = '정상 (5~8°C)', shMsg = '증발 및 압축기 흡입 과열도 적정.';
+    if (sh < 5) {
+      shCls = 'c-danger';
+      shStatus = '과열도 낮음 (< 5°C · 액백 위험)';
+      scMsg = '';
+      shMsg = 'TXV 과다 개방(시계 방향으로 조여 유량 감소), 감온통 밀착·단열 불량, 증발기 팬/성에/저부하 점검.';
+    } else if (sh > 8) {
+      shCls = 'c-warn';
+      shStatus = '과열도 높음 (> 8°C · 냉력 저하)';
+      shMsg = 'TXV 개도 부족(반시계 방향으로 열어 유량 증가), 냉매 부족(토출 90°C↑·기포), 감온통 접촉 점검.';
+    }
+    document.getElementById('sh-result').innerHTML = `
+      <div class="result-main">
+        <span>과열도: <strong class="${shCls}">${sh.toFixed(1)} °C</strong></span>
+        <span class="${shCls}">${shStatus}</span>
+      </div>
+      <div class="result-desc">${shMsg}</div>
+    `;
+
+    const oilKg = toKg(parseFloat(document.getElementById('oil-press').value) || 0);
+    const lpDispVal = fromKg(lpKg);
+    document.getElementById('oil-lp-ref').value = lpDispVal.toFixed(2);
+    const diffKg = oilKg - lpKg;
+    const diffShow = fmtPress(diffKg);
+
+    let oilCls = 'c-ok', oilStatus = '정상 (1.5~2.0 kgf/cm²)', oilMsg = '순수 유압 차압 양호.';
+    if (diffKg < 1.0) {
+      oilCls = 'c-danger';
+      oilStatus = '위험 (< 1.0 kgf/cm²)';
+      oilMsg = '즉시 유면경 오일 부족, 오일 오염, 오일 펌프 마모, 유분리기 리턴 모세관 막힘 점검.';
+    } else if (diffKg < 1.5) {
+      oilCls = 'c-warn';
+      oilStatus = '주의 (OPS 차단 경계)';
+      oilMsg = '순수 유압 0.15~0.2 MPa 미만 60초 지속 시 OPS 차단됨. 오일 레벨·포밍 확인.';
+    }
+    document.getElementById('oil-result').innerHTML = `
+      <div class="result-main">
+        <span>순수 유압: <strong class="${oilCls}">${diffShow}</strong></span>
+        <span class="${oilCls}">${oilStatus}</span>
+      </div>
+      <div class="result-desc">${oilMsg}</div>
+    `;
+
+    calcNonCondensable();
+  }
+
+  function resetAll() {
+    unit = 'kg';
+    document.getElementById('u-kg').classList.add('active');
+    document.getElementById('u-mpa').classList.remove('active');
+    document.getElementById('hp-label').textContent = '고압 게이지 압력 (kgf/cm²)';
+    document.getElementById('lp-label').textContent = '저압 게이지 압력 (kgf/cm²)';
+    document.getElementById('oil-label').textContent = '유압 게이지 눈금 (kgf/cm²)';
+    document.getElementById('oil-lp-label').textContent = '계산 기준 저압 (kgf/cm²)';
+    document.getElementById('temp-lp-label').textContent = '포화온도 모드 저압 게이지 입력 (kgf/cm²)';
+    document.getElementById('nc-press-label').textContent = '정지 후 고압 게이지 (kgf/cm²)';
+    document.getElementById('hp-press').value = '14.0';
+    document.getElementById('liq-temp').value = '34.0';
+    document.getElementById('lp-press').value = '0.70';
+    document.getElementById('suc-temp').value = '-23.0';
+    document.getElementById('oil-press').value = '2.3';
+    document.getElementById('temp-lp-press').value = '0.70';
+    document.getElementById('hp-sat-direct').value = '39.0';
+    document.getElementById('lp-sat-direct').value = '-29.5';
+    document.getElementById('nc-ambient-temp').value = '15.0';
+    document.getElementById('nc-standby-press').value = '7.10';
+    document.querySelectorAll('input[type="checkbox"]').forEach(c => c.checked = false);
+    setInputMode('press');
+  }
+
+  calcAll();
+</script>
+</body>
+</html>

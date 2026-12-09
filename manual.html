@@ -1,0 +1,1343 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>R-22 냉동기 기술자료 완전판 매뉴얼 (v16)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+<style>
+  :root {
+    --bg: #0b1220;
+    --card: #131c31;
+    --card-sub: #1a2642;
+    --border: #263554;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #38bdf8;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 14px 12px 60px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    line-height: 1.56;
+  }
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bg);
+    padding: 6px 0 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .app-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .btn-home {
+    background: var(--card-sub);
+    color: var(--primary);
+    border: 1px solid #2b4470;
+    border-radius: 9px;
+    padding: 7px 11px;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .search-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  input[type="search"] {
+    width: 100%;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 15px;
+    font-weight: 700;
+    outline: none;
+  }
+  input[type="search"]:focus { border-color: var(--primary); }
+  .btn-clear {
+    background: var(--card-sub);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .diagram-toggle-wrap {
+    margin-bottom: 16px;
+  }
+  .diagram-toggle-btn {
+    width: 100%;
+    background: var(--card-sub);
+    color: var(--primary);
+    border: 1px solid #2b4470;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14.5px;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .diagram-panel {
+    margin-top: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .diagram-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 6px 2px;
+  }
+  .part-group {
+    margin-bottom: 16px;
+  }
+  .part-label {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 0 2px 8px;
+  }
+  .toc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .toc-btn {
+    width: 100%;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    font-size: 15px;
+    font-weight: 800;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .toc-btn:active { border-color: var(--primary); background: var(--card-sub); }
+  .toc-arrow { color: var(--primary); font-size: 14px; flex-shrink: 0; }
+
+  .summary-digest-card {
+    background: linear-gradient(180deg, #162440 0%, #131c31 100%);
+    border: 1.5px solid #2d5a8e;
+    border-radius: 14px;
+    padding: 15px 14px;
+    margin-bottom: 14px;
+  }
+  .digest-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #263b61;
+  }
+  .digest-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #7dd3fc;
+  }
+  .digest-badge {
+    font-size: 11px;
+    font-weight: 800;
+    color: #bae6fd;
+    background: #1d3557;
+    border: 1px solid #2e568a;
+    border-radius: 999px;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+  .digest-paragraph {
+    background: rgba(11, 18, 32, 0.52);
+    border-left: 3px solid var(--primary);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 14.5px;
+    line-height: 1.72;
+    color: #f1f5f9;
+  }
+  .digest-flow-tag {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #93c5fd;
+    background: rgba(37, 99, 235, 0.18);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    border-radius: 5px;
+    padding: 0 5px;
+    margin-right: 4px;
+  }
+  mark.hl {
+    background: rgba(250, 204, 21, 0.24);
+    color: #fef08a;
+    padding: 0 2px;
+    border-radius: 3px;
+    font-weight: 800;
+  }
+
+  .page-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px 14px;
+    margin-bottom: 14px;
+  }
+  .page-part {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  .page-title {
+    margin: 0 0 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .sub-head {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 15px 0 6px;
+  }
+  .item-row {
+    padding: 8px 0;
+    border-bottom: 1px dashed #23314d;
+    font-size: 14.5px;
+    color: #e2e8f0;
+  }
+  .item-row:last-child { border-bottom: none; }
+  .note-box {
+    background: #17233b;
+    border-left: 3px solid var(--primary);
+    padding: 9px 11px;
+    border-radius: 6px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #dbeafe;
+  }
+  .warn-box {
+    background: #2a171a;
+    border-left: 3px solid var(--danger);
+    padding: 9px 11px;
+    border-radius: 6px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #fecaca;
+  }
+  .nav-footer {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .nav-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px 10px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .nav-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .search-summary {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .matched-terms {
+    display: inline-block;
+    color: var(--primary);
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .empty-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    text-align: center;
+    padding: 26px 14px;
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 14px;
+  }
+  .ext-search-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 14px;
+  }
+  .ext-search-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  .ext-search-query {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    word-break: break-all;
+  }
+  .ext-btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .ext-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+    border-radius: 10px;
+    padding: 11px 10px;
+    font-size: 13.5px;
+    font-weight: 800;
+    border: 1px solid #2b4470;
+    background: var(--card-sub);
+    color: var(--text);
+  }
+  .ext-btn.google {
+    border-color: #2563eb;
+    color: #93c5fd;
+  }
+  .ext-btn.youtube {
+    border-color: #dc2626;
+    color: #fca5a5;
+  }
+</style>
+</head>
+<body>
+<div style="display:flex; gap:8px; padding:10px; margin-bottom:8px; background:#e2e8f0; border-radius:8px;">
+  <a href="index.html" style="flex:1; text-align:center; padding:10px; background:#334155; color:#fff; text-decoration:none; border-radius:8px; font-weight:bold; font-size:15px;">🏠 홈</a>
+  <a href="check.html" style="flex:1; text-align:center; padding:10px; background:#0284c7; color:#fff; text-decoration:none; border-radius:8px; font-weight:bold; font-size:15px;">📋 냉동기점검</a>
+</div>
+<div class="top-bar">
+  <div class="header-row">
+    <h1 class="app-title">R-22 냉동기 기술자료 매뉴얼</h1>
+    <button class="btn-home" id="btn-home" onclick="goHome()" style="display:none;">목차로</button>
+  </div>
+  <div class="search-row">
+    <input type="search" id="search-input" placeholder="예: 펌프다운, 고압, 과열도, 불응축가스" oninput="onSearchInput()">
+    <button class="btn-clear" id="btn-clear" onclick="clearSearch()" style="display:none;">지우기</button>
+  </div>
+</div>
+
+<div id="view-root"></div>
+
+<script>
+  const partsData = [
+    {
+      part: "1부. 기초 장비 및 밸브 이해",
+      chapters: [
+        {
+          id: "ch1",
+          title: "1장. 냉동기 주변기기 및 배관 용어",
+          sections: [
+            {
+              sub: "압축기 본체 · 윤활 · 오일 회수 기기",
+              items: [
+                "<b>압축기(Compressor):</b> 증발기에서 나온 저온·저압 기체 냉매를 흡입해 고온·고압 기체로 압축하여 응축기로 보내는 장치",
+                "<b>크랭크케이스(Crankcase) &amp; 오일 히터:</b> 압축기 하부 윤활유 저장 공간. 정지 중 저온의 윤활유에 냉매가 녹아드는(용해되는) 것을 막고, 기동 시 압력 급강하로 냉매가 끓어오르며 발생하는 오일 포밍(거품)과 액슬러지(Liquid Slug) 파손을 방지하는 전열 히터 부착",
+                "<b>오일 사이트글라스(Oil Sight Glass / 유면계):</b> 압축기 크랭크케이스 측면에 설치되어 윤활유 유면(레벨·정지 및 정상 운전 시 유면창 1/2~2/3 수준), 거품 발생, 변색·오염 여부를 육안으로 확인하는 투명창",
+                "<b>유분리기(Oil Separator):</b> 압축기 토출 가스에 섞여 나가는 냉동유를 내부 필터망·배플로 분리해 플로트 밸브 및 오일 리턴 라인(모세관)을 통해 압축기 크랭크케이스로 되돌려 보내는 장치"
+              ]
+            },
+            {
+              sub: "응축 · 저장 · 액관 제어 및 보호 부품",
+              items: [
+                "<b>응축기(Condenser):</b> 고온·고압 기체 냉매를 외기(공랭식) 또는 냉각수(수랭식)와 열교환시켜 방열·액화시키는 장치",
+                "<b>수액기(Receiver Tank):</b> 응축기에서 액화된 고압 액체 냉매를 저장하고 고내 부하 변동에 맞춰 팽창밸브 쪽으로 안정적으로 액냉매를 공급하는 탱크",
+                "<b>필터드라이어(Filter Drier):</b> 액관에 설치되어 냉매 계통 내부의 수분(분자체·실리카겔), 산분(활성알루미나), 산화물, 용접 슬래그 등을 제거해 팽창밸브 막힘과 압축기 손상을 방지",
+                "<b>액면계(Liquid Sight Glass / 사이트글라스):</b> 액관에 설치된 투명창으로, 운전 중 냉매의 만액 흐름(기포 유무)과 중앙 인디케이터 색상 변화를 통한 수분 혼입 여부를 확인",
+                "<b>전자밸브(Solenoid Valve / SV):</b> 온도조절기·제상 제어 신호로 코일이 여자되어 액관 냉매 통로를 개폐하며, 압축기 정지 시 증발기로 액냉매가 유입·역류하는 것을 차단(펌프다운 제어의 핵심 밸브)",
+                "<b>팽창밸브(Expansion Valve / TXV·EEV):</b> 고압 액체 냉매를 좁은 오리피스로 교축·감압시켜 증발기에서 열을 흡수하기 쉬운 저온·저압 습증기(안개 상태)로 분사",
+                "<b>액분리기(Accumulator):</b> 증발기에서 미처 증발하지 못한 액냉매가 압축기로 직접 흡입되어 파손(액압축)되는 것을 막기 위해 흡입관에 설치하는 기액 분리 탱크(기체만 상부 U자관으로 흡입하고 바닥 액냉매는 오리피스로 서서히 기화 회수)",
+                "<b>고·저압 압력스위치(Dual Pressure Switch):</b> 고압 과상승(HPS) 또는 저압 과하강(LPS) 시 제어 회로를 차단해 압축기 파손을 막는 보호장치",
+                "<b>방진관(Flexible Pipe), 액관, 흡입관:</b> 방진관은 압축기 진동과 배관 열팽창·수축 응력에 의한 동관 균열 방지, 액관은 응축기·수액기에서 팽창밸브로 가는 고압 액체 배관, 흡입관(가스관)은 증발기 출구에서 압축기로 돌아오는 저압 기체 배관"
+              ]
+            }
+          ]
+        },
+        {
+          id: "ch2",
+          title: "2장. 측정 도구 및 밸브 조작 상태",
+          sections: [
+            {
+              sub: "측정 · 진공 장비 및 서비스 포트",
+              items: [
+                "<b>매니폴드 게이지(Manifold Gauge):</b> 저압 게이지(파란색)·고압 게이지(빨간색)와 각 핸들 밸브가 일체화된 정비 계기. 호스는 저압(파란색), 고압(빨간색), 진공펌프·냉매통(노란색)에 연결",
+                "<b>진공펌프(Vacuum Pump):</b> 냉매 충전 전 배관·기기 내부의 공기·수분(불응축가스)을 배기해 진공 상태로 만드는 장비",
+                "<b>서비스 포트(Service Port) &amp; 밸브 캡(Valve Cap):</b> 압력 측정, 진공 배기, 냉매 주입·회수 시 게이지 호스를 체결하는 나사산 포트와 누설·이물질 유입 방지용 보호 캡"
+              ],
+              note: "서비스 밸브 조작 전·후에는 밸브 스템 패킹 및 포트 나사산의 미세 누설을 막기 위해 반드시 밸브 캡과 포트 캡을 렌치로 단단히 체결합니다."
+            },
+            {
+              sub: "서비스 밸브 3가지 시트(Seat) 상태",
+              items: [
+                "<b>백시트(Back-seated):</b> 밸브 스템을 <b>반시계 방향</b>으로 끝까지 풀어놓은 상태 → 메인 배관 완전 개방, 서비스 포트 차단 (평상시 정상 운전 상태)",
+                "<b>미드시트 / 크랙(Mid-seated / Cracked):</b> 백시트 상태에서 <b>시계 방향으로 1~1.5바퀴</b> 잠근 상태 → 메인 배관과 서비스 포트가 동시에 개방 (운전 중 압력 측정·냉매 보충 시)",
+                "<b>프론트시트(Front-seated):</b> 밸브 스템을 <b>시계 방향</b>으로 끝까지 조여 잠근 상태 → 메인 배관(밸브 시트 측) 차단, 서비스 포트 개방 (부품 교체·진공·펌프다운 차단 시)"
+              ]
+            },
+            {
+              sub: "주요 서비스 밸브 잠금(프론트시트) 시 차단 및 포트 개방 방향",
+              items: [
+                "<b>수액기 출구 밸브 잠금:</b> 수액기 내부 출구 차단 / <b>서비스 포트는 필터드라이어·액관 쪽으로 개방</b>",
+                "<b>수액기 입구 밸브 잠금:</b> 응축기 측 입구 차단 / <b>서비스 포트는 수액기 내부 쪽으로 개방</b>",
+                "<b>압축기 흡입 밸브 잠금:</b> 액분리기·증발기 측 흡입 배관 차단 / <b>서비스 포트는 압축기 크랭크케이스 쪽으로 개방</b>",
+                "<b>압축기 토출 밸브 잠금:</b> 유분리기·응축기 측 토출 배관 차단 / <b>서비스 포트는 압축기 토출 헤드 쪽으로 개방</b>",
+                "<b>브라켓 밸브 잠금:</b> 필터드라이어·수액기 측 상류 배관 차단 / <b>서비스 포트는 밸브 이후(전자변·증발기 쪽)로 개방</b>"
+              ],
+              note: "일부 현장 배관에서는 브라켓 밸브 방향이 반대로 설치된 경우도 있으므로, 작업 전 밸브 몸통의 화살표(유동 방향)와 스템·포트 위치를 함께 확인하세요."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      part: "2부. 정상 운전 기준 및 열역학 진단",
+      chapters: [
+        {
+          id: "ch3",
+          title: "3장. 압력 게이지 및 온도 기준 (R-22 · -20°C 냉동고)",
+          sections: [
+            {
+              sub: "고압 · 저압 · 유압 게이지 정상 범위 (1 MPa ≈ 10.2 kgf/cm²)",
+              items: [
+                "<b>고압 게이지(HP):</b> 정상 <b>13~15 kgf/cm² (약 1.27~1.47 MPa)</b>, 응축 포화온도 약 <b>35~45°C</b> (보통 외기 온도보다 +10~15°C 높게 형성). 한여름 폭염이나 제상 직후 부하가 몰릴 때는 15~17 kgf/cm²(약 1.47~1.67 MPa)까지 올라갈 수 있으나, <b>20 kgf/cm²(약 1.96 MPa)</b>에 근접하면 응축기 핀 오염, 응축 팬 이상, 불응축가스 혼입 여부를 즉시 점검",
+                "<b>저압 게이지(LP):</b> 정상 <b>0.6~0.8 kgf/cm² (약 0.06~0.08 MPa)</b>, 증발 포화온도 약 <b>-30°C 대역</b> (고내 설정온도 -20°C보다 약 10°C 낮게 유지). 기준보다 급강하(진공 또는 0 이하) 시 냉매 누설·팽창밸브/필터드라이어 막힘·증발기 착상 점검, 기준보다 과상승 시 압축기 압축 불량·냉매 과충전·고내 열부하 과다 점검",
+                "<b>유압 게이지(Oil Pressure):</b> 게이지 눈금은 독립 압력이 아니라 <b>[크랭크케이스 저압 + 순수 유압(차압)]</b>의 합으로 표시됨. 저압이 0.6~0.8 kgf/cm²인 냉동고에서는 전체 유압 눈금이 <b>1.5~2.5 kgf/cm² (약 0.15~0.25 MPa)</b> 수준으로 나타나는 것이 정상이며, <b>순수 유압 차압(유압 게이지 - 저압 게이지)</b>이 <b>1.0 kgf/cm² (약 0.10 MPa) 미만</b>으로 떨어지거나 바늘이 떨리면 오일 부족·오염·오일 펌프 마모·리턴 모세관 막힘을 즉시 점검"
+              ]
+            },
+            {
+              sub: "운전 중 부위별 온도 기준",
+              items: [
+                "<b>압축기 토출 배관 온도:</b> 정상 <b>70~90°C</b> (최적 75~85°C). 105°C 미만으로 유지해야 하며, <b>130°C 초과</b> 시 압축기 내부 과열 보호장치(INT)가 작동해 강제 정지함",
+                "<b>응축기 출구 액관 온도:</b> 정상 <b>35~45°C 이하</b> (고압 포화온도보다 3~7°C 낮아야 적정 과냉도 확보)",
+                "<b>응축기 팬 배기 온도:</b> 40°C 미만 정상 (폭염 시 외기 온도 +10~15°C 이내에서 열 배출이 원활한지 함께 확인)",
+                "<b>압축기 흡입 배관 온도:</b> 고내 -20°C(증발 포화온도 약 -30°C) 운전 시 적정 과열도(5~8°C)를 반영해 약 <b>-25 ~ -22°C</b> 범위가 적정 (너무 낮으면 액백 위험, 너무 높으면 토출 과열·오일 탄화)"
+              ]
+            },
+            {
+              sub: "R-22 주요 온도별 포화 압력 참고표 (게이지압 기준)",
+              items: [
+                "<b>증발(저압) 구간 참고:</b> -35°C ≈ <b>0.33 kgf/cm² (0.032 MPa)</b> · -30°C ≈ <b>0.64 kgf/cm² (0.063 MPa)</b> · -25°C ≈ <b>1.02 kgf/cm² (0.100 MPa)</b> · -20°C ≈ <b>1.47 kgf/cm² (0.144 MPa)</b>",
+                "<b>응축(고압) 구간 참고:</b> 25°C ≈ <b>9.6 kgf/cm² (0.94 MPa)</b> · 30°C ≈ <b>11.1 kgf/cm² (1.09 MPa)</b> · 35°C ≈ <b>12.8 kgf/cm² (1.26 MPa)</b> · 40°C ≈ <b>14.6 kgf/cm² (1.43 MPa)</b> · 45°C ≈ <b>16.6 kgf/cm² (1.63 MPa)</b> · 50°C ≈ <b>18.8 kgf/cm² (1.84 MPa)</b>"
+              ]
+            }
+          ]
+        },
+        {
+          id: "ch4",
+          title: "4장. 과냉도(Subcooling) 및 과열도(Superheat) 진단",
+          sections: [
+            {
+              sub: "과냉도 (Subcooling · 고압측, 적정 3~7°C)",
+              items: [
+                "<b>정의 및 공식:</b> 응축기를 거치며 액화된 냉매가 고압 포화온도보다 얼마나 더 식었는지 나타내는 온도차. <b>과냉도(°C) = 고압 포화온도 - 응축기 출구 액관 온도</b>",
+                "<b>측정 순서:</b> ① 응축기 출구 액관 표면에 온도 센서를 밀착하고 외기·직사광선 영향을 막도록 단열재로 감쌈 → ② 고압 서비스 포트 압력을 읽어 R-22 포화온도로 환산 → ③ 포화온도에서 실제 액관 온도를 뺌",
+                "<b>과냉도가 낮을 때 (&lt; 3°C, 예: 0~2°C):</b> 냉매 부족(액면계 기포 발생), 응축기 방열 불량, 또는 겨울철 응축 팬 과냉각으로 고압 차압이 부족한 상태 → 응축기 핀 오염 청소 및 팬 제어 확인 후 필요 시 R-22 보충 (필터드라이어 전·후단 온도차 나면 드라이어 교체)",
+                "<b>과냉도가 높을 때 (&gt; 7°C, 특히 10°C 이상):</b> 냉매 과충전(수액기 내 액면 과다) 또는 응축기 방열 불량·불응축가스 혼입 → 핀 세정 상태 확인 후 고·저압이 동반 상승해 있으면 적정량 회수"
+              ]
+            },
+            {
+              sub: "과열도 (Superheat · 저압측, 적정 5~8°C)",
+              items: [
+                "<b>정의 및 공식:</b> 증발기 출구 냉매가 저압 포화온도(증발온도)보다 얼마나 더 가열되었는지 나타내는 온도차. <b>과열도(°C) = 압축기 흡입배관 온도 - 저압 포화온도</b>",
+                "<b>과열도가 낮을 때 (&lt; 5°C):</b> 팽창밸브(TXV) 과대 개방, 감온통 밀착·보온 불량, 증발기 팬 불량·성에 적층·고내 저부하 운전 → 미증발 액냉매가 압축기로 넘어가는 <b>액백(액압축) 위험</b>이 크므로 핀·팬 점검 후 TXV 조절 나사를 <b>시계 방향(닫힘)</b>으로 조금씩 조여 유량을 줄임",
+                "<b>과열도가 높을 때 (&gt; 8°C):</b> 팽창밸브 개도 부족, 냉매 부족, 감온통 접촉 불량 → 증발기 냉각 능력 저하 및 압축기 토출 과열·오일 탄화 위험이 있으므로 감온통 밀착·보온 확인 및 냉매량 점검 후 TXV 조절 나사를 <b>반시계 방향(열림)</b>으로 조금씩 열어 유량을 늘림"
+              ],
+              note: "TXV 조절 나사는 한 번에 1/4~1/2바퀴만 돌린 뒤 15~20분 이상 운전 안정화를 기다려 과열도 변화를 확인하세요."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      part: "3부. 이상 증상 진단 및 전기·보호장치 점검",
+      chapters: [
+        {
+          id: "ch5",
+          title: "5장. 압력 게이지 증상별 고장 진단",
+          sections: [
+            {
+              sub: "고압 · 저압 조합 및 게이지 바늘 흔들림별 원인 · 조치",
+              items: [
+                "<b>1. 고압 높음 &amp; 저압 낮음 (고압·팽창변 전단 막힘 / 수분 동결):</b> 필터드라이어 전·후단 온도차(차가움·결로) 발생 또는 팽창밸브 후단 성에·얼음 동결. 전자밸브(SV) 개방 여부와 드라이어·팽창밸브 스트레이너 망·디스트리뷰터 막힘을 점검해 교체하며, 수분 동결 시 제상 후 장시간 진공 및 드라이어 반복 교체",
+                "<b>2. 고압 낮음 &amp; 저압 낮음 (냉매 누설 / 겨울철 팬 과냉각):</b> 고압 10 kgf/cm² 미만·액면계 기포·과열도 상승·토출 90°C 이상이면 냉매 누설 부위 수리 후 정량 충전. 한겨울 저온에서 팬 제어가 없어 고압이 과도하게 내려간 경우에는 응축 팬 제어(압력/온도 스위치) 적용",
+                "<b>3. 고압 낮음 &amp; 저압 높음 (압축기 압축 불량):</b> 고내 온도가 내려가지 않고 압축기만 연속 운전됨. 왕복동식은 흡·토출 밸브 파손, 스크롤식은 스크롤 마모 심화가 원인이므로 압축기 점검·교체",
+                "<b>4. 고압 높음 &amp; 저압 높음 (응축 방열 불량 / 냉매 과충전):</b> 응축기 핀 오염(수액기 입구 온도 상승), 응축 팬 모터 회전 저하·단상 캐패시터 용량 감소, 또는 냉매 과충전(과냉도 10°C 이상). 핀 세정, 팬·캐패시터 점검, 냉매량 조정",
+                "<b>5. 고압 정상 &amp; 저압 낮음 (증발기·제상·흡입 필터 이상):</b> 증발기 팬 정지·풍량 부족, 코일 뒷편 과도한 착상(성에), 분배기(디스트리뷰터) 편류, 또는 흡입 서비스 밸브~압축기 사이 흡입 스트레이너 막힘·액관 중간 냉각 구간 막힘 점검",
+                "<b>6. 고압 게이지 바늘 떨림:</b> 진공 불량에 의한 <b>불응축가스 혼입</b>, 압축기 토출 밸브 파손, 또는 액관이 고온 구간을 지나며 기포가 생기는 플래시 가스 발생 점검"
+              ]
+            },
+            {
+              sub: "현장 배관 온도 · 착상 · 제상 · 흡입 필터 체크 포인트",
+              items: [
+                "<b>액관 온도 구간 점검:</b> 정상 운전 시 응축기 출구~전자밸브 전단까지는 미지근하거나 따뜻해야 하며, 중간 부속(드라이어·전자변 등) 이후가 갑자기 차갑거나 성에가 끼면 해당 부위 막힘",
+                "<b>증발기 분배기(디스트리뷰터) 점검:</b> 분배기에서 나오는 각 모세관(패스)에 성에가 고르게 맺히지 않고 일부만 얼면 분배기 편류·부분 막힘 또는 냉매 부족 의심",
+                "<b>제상 운전 및 드레인 히터 확인:</b> 증발기 코일 뒷편에 얼음이 두껍게 쌓여(제상 불량) 풍량이 막히면 저압 급강하와 액백이 동시에 발생하므로 제상 타이머·제상 히터·제상 종료 센서(과열 TC 포함)와 드레인 히터 동결 여부 점검",
+                "<b>흡입 포트 vs 게이지 저압 비교:</b> 압축기 흡입 서비스 포트 압력은 정상인데 매니폴드 게이지 저압만 유독 낮으면 흡입 밸브와 압축기 사이의 흡입 필터(스트레이너) 막힘 점검"
+              ]
+            }
+          ]
+        },
+        {
+          id: "ch6",
+          title: "6장. 액백, 오일 회수 불량 및 불응축가스",
+          sections: [
+            {
+              sub: "액백(Liquid Back) 7가지 주요 원인",
+              items: [
+                "① <b>팽창밸브(TXV/EEV) 과대 개방:</b> 증발기 면적 대비 과다 냉매 유입으로 미증발 액냉매 흡입",
+                "② <b>감온통(Bulb) 탈락·접촉/단열 불량:</b> 흡입관 온도를 높게 오인해 밸브를 과대 개방 (감온통은 수평 흡입관 상부 10시~2시 방향 밀착 후 보온 필수)",
+                "③ <b>증발기 팬 고장·풍량 부족:</b> 공기 순환 저하로 냉매가 열을 흡수하지 못해 기화 불량 발생",
+                "④ <b>증발기 핀 과도한 성에 적층:</b> 열교환 효율 급감으로 액냉매 잔류 (제상 직후 일시적 흐름 불안정 포함)",
+                "⑤ <b>냉매 과충전(Overcharge):</b> 고압·수액기 액면 상승으로 증발기 유입량 과다",
+                "⑥ <b>저장물 부하 급감(저부하 운전):</b> 고내 흡수 열량이 부족해 냉매가 다 증발하지 못함",
+                "⑦ <b>크랭크케이스 오일 히터 불량·미작동:</b> 정지 중 오일에 녹아든 냉매가 기동 시 압력 급강하로 끓어오르며(포밍) 흡입관·실린더로 유입"
+              ]
+            },
+            {
+              sub: "오일 회수 불량 원인과 현장 대책",
+              items: [
+                "<b>1. 배관 거리가 길 경우(배관 내 유막 형성):</b> 적정 냉동유 보충 및 압축기 용량에 맞는 유분리기·오일 리저버·오일 레귤레이터 구성 점검 (수직 상승 흡입관에는 오일 트랩 구성 확인)",
+                "<b>2. 냉매 부족:</b> 저압 낮음 + 과열도 높음 + 토출 90°C 이상 + 액면계 기포가 동시에 나타나면 냉매 순환 유속 부족으로 오일이 돌아오지 못하므로 누설 점검 후 냉매 보충",
+                "<b>3. 팽창밸브 과대 개방(액백·포밍):</b> 액냉매 유입으로 크랭크케이스·유분리기 내 오일 거품(포밍)이 발생해 토출 가스와 함께 쓸려 나감 → TXV를 시계 방향으로 조여 과열도(5~8°C) 확보",
+                "<b>4. 토출·오일 온도 과저하(50°C 이하):</b> 크랭크케이스 히터 단선·미작동 여부 점검해 오일 점도 유지 및 냉매 용해 방지",
+                "<b>5. 펌프다운 정지 압력 과하강:</b> LP 스위치 컷아웃 설정이 대기압(0 kgf/cm²) 아래 마이너스(-) 진공 영역까지 내려가 공회전하면 크랭크케이스 압력 급강하로 오일이 거품처럼 빨려 나감 → 컷아웃 압력을 0 이상 안전 범위(약 0.1~0.2 kgf/cm² 이상)로 조정",
+                "<b>6. 유분리기 오일 리턴 오리피스(모세관)·필터 막힘:</b> 압축기 유면계 오일은 줄어드는데 유분리기만 뜨겁고 내부에 오일이 가득 차 있으면 리턴 모세관·체크밸브·필터 청소 또는 교체"
+              ]
+            },
+            {
+              sub: "불응축가스(Non-condensable Gas) 원인 · 증상 · 판별 · 대처",
+              items: [
+                "<b>유입 원인:</b> 진공 작업 미흡, 냉매 호스 에어 퍼징 생략, 펌프다운 진공(-) 구간 운전 중 밸브 스템·플레어 틈을 통한 외부 공기 흡입, 기밀 질소 잔류, 고온 운전으로 인한 오일·냉매 열화 가스",
+                "<b>주요 증상:</b> 외기 온도와 응축기 핀·팬이 정상인데도 고압이 비정상 상승하고 게이지 바늘이 떨림, 토출 온도·소비전류 상승, 냉동 능력 저하, 겉보기 과냉도 과다 표시",
+                "<b>정확한 판별(정지 냉각 비교):</b> 냉동기를 끄고 응축기·수액기 온도가 주변 외기 온도와 같아질 때까지 <b>30분~1시간 이상 충분히 냉각</b>한 뒤, 정지 고압 압력(또는 환산 포화온도)이 현재 외기 온도 기준 R-22 포화압력보다 뚜렷하게 높으면(약 +1.2 kgf/cm² 이상) 불응축가스 확정",
+                "<b>배출 및 후속 점검:</b> 설비 정지·안정화 후 불응축가스가 모이는 응축기 상단 또는 수액기 상부 퍼지 포트를 아주 살짝 열어 1~2초씩 짧게 끊어 빼낸 뒤 2~3분 대기하며 압력 하강 확인(차가운 흰 김이나 순수 냉매 냄새가 나면 즉시 잠금). 작업 후 캡 체결·누설 확인 및 필요 시 냉매량 재점검"
+              ],
+              warn: "운전 중 고압이 높다는 이유만으로 정지 냉각 압력을 확인하지 않고 가스를 빼면 정상 R-22 냉매만 손실됩니다."
+            }
+          ]
+        },
+        {
+          id: "ch7",
+          title: "7장. 제어함 단자대 및 압력·보호스위치 점검",
+          sections: [
+            {
+              sub: "압력 · 보호스위치 설정 기준 및 이상 원인",
+              items: [
+                "<b>HPS (고압 스위치):</b> 정지 압력 <b>2.2~2.4 MPa (약 22.4~24.5 kgf/cm²)</b>, 수동 복귀(듀얼 스위치 빨간 리셋 버튼). 작동 원인: 배관 막힘, 응축기 오염, 응축 팬 모터 이상, 불응축가스·냉매 과충전",
+                "<b>LPS (저압 스위치):</b> Range(Cut-in 재가동) <b>0.22~0.25 MPa (약 2.24~2.55 kgf/cm²)</b>, Diff(편차) <b>0.15~0.18 MPa (약 1.53~1.84 kgf/cm²)</b> → Cut-out(정지) = Range - Diff = <b>약 0.07 MPa (약 0.71 kgf/cm²)</b>. 작동 원인: 냉매 누설, 액관·팽창변 막힘, 전자밸브 폐쇄(펌프다운 정지)",
+                "<b>OPS (유압 스위치):</b> 순수 유압 차압(유압 - 저압)이 <b>0.15~0.20 MPa (약 1.53~2.04 kgf/cm²)</b> 미만인 상태가 지연 타이머(약 60초) 지속 시 차단. 트립 시 3~5분 냉각 대기 후 전면 리셋 버튼 복구",
+                "<b>INT / 과열 TC / EOCR·OCR:</b> INT는 압축기 권선·토출 과열 보호(130°C 초과 등), 과열 TC는 쿨러 제상 히터 과열 방지 스위치(증발기 코일 측면·하단 히터 부근 클립 밀착), EOCR·OCR은 압축기·팬 모터 과전류·결상 보호"
+              ]
+            },
+            {
+              sub: "후크메터(테스터기) 220V 전압 점검 및 단자대 주의사항",
+              items: [
+                "<b>안전장치 전압 측정법:</b> 테스터기 한쪽 리드를 메인 전원 <b>N상(중성선)</b>에 대고, 다른 리드로 LPS · 과열 TC · INT 단자 양쪽을 각각 측정. 양단 모두 220V가 나오면 정상, 한쪽만 220V가 나오고 반대편이 안 나오면 해당 안전장치 차단·단선 판정",
+                "<b>셀렉터 스위치 불량 점검:</b> 제어반 문 셀렉터 스위치를 ON으로 둔 상태에서 N상 기준 스위치 양단 모두 220V가 나오지 않으면 셀렉터 스위치 접점 불량 의심",
+                "<b>전원 투입 즉시 퓨즈 단락 시:</b> 냉동기를 켜자마자 제어 퓨즈가 끊어지고 퓨즈 단자에 불이 들어오면 온도조절기 내부 단락 불량 우선 점검",
+                "<b>3상 운전 전류 및 결상 확인:</b> 후크메터로 압축기 R·S·T 각 상의 운전 전류를 측정해 명판 정격전류 초과 여부와 상간 불평형을 함께 점검"
+              ],
+              warn: "순수 전원선(R·S·T/N)이 섞인 단자대를 임의로 커먼(점프)하면 합선으로 퓨즈가 단락됩니다. 반드시 N상 기준 220V 전압 측정으로 먼저 확인하세요."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      part: "4부. 현장 작업 절차 (순서별 매뉴얼)",
+      chapters: [
+        {
+          id: "ch8",
+          title: "8장. 진공 작업, 기밀 테스트 및 에어 퍼징",
+          sections: [
+            {
+              sub: "진공 펌프 연결 및 기밀 · 퍼징 4단계",
+              items: [
+                "<b>1. 호스 연결(모든 서비스 밸브 잠금 상태 확인):</b> 파란색 호스(저압측)는 저압 서비스 포트, 빨간색 호스(고압측)는 고압 서비스 포트, 노란색 호스(중앙)는 진공펌프에 연결",
+                "<b>2. 진공 배기 및 역류 방지 정지:</b> 작업 구간 양측 서비스 포트와 매니폴드 고·저압 밸브를 모두 열어(OPEN) 진공펌프를 가동해 <b>-0.1 MPa (-76 cmHg)</b>까지 배기. 완료 시 <b>매니폴드 고·저압 밸브를 먼저 잠근 뒤</b> 진공펌프 전원을 끔(펌프를 먼저 끄면 오일·공기 역류)",
+                "<b>3. 기밀 테스트(진공 유지 확인):</b> 매니폴드 밸브를 잠근 상태 그대로 5~10분간 대기하여 게이지 바늘이 -0.1 MPa에 고정되어 있는지 확인(바늘이 0 쪽으로 상승하면 미세 누설이므로 재점검)",
+                "<b>4. 노란색 호스 에어 퍼징(Air Purging):</b> 진공펌프에서 분리한 노란색 호스를 냉매 통에 연결한 직후, 냉매 통 밸브를 살짝 열어 호스 내부 공기를 밀어낸 뒤 매니폴드 중앙 체결부를 완전히 조임"
+              ]
+            },
+            {
+              sub: "질소 기밀 압력 시험 및 냉매 충전 방식 구분",
+              items: [
+                "<b>질소 기밀 압력 시험(수리·배관 용접 후):</b> 무산소 질소(N₂)로 저압측 약 <b>10~15 kgf/cm²</b>, 고압측 약 <b>20~22 kgf/cm²</b>까지 가압한 뒤 비눗물(누설 탐지액)로 용접·플레어·밸브 스템 부위를 점검하고 압력 강하가 없는지 확인(작업 후 질소를 완전히 방출하고 진공 배기 실시)",
+                "<b>R-22 냉매 충전 구분:</b> R-22는 단일 냉매이므로 진공 완료 후 정지 상태에서는 고압측으로 <b>액충전</b>할 수 있으나, <b>압축기 가동 중 보충할 때는 반드시 저압 서비스 포트로 기체(가스) 상태만 서서히 주입</b>(가동 중 저압으로 액냉매를 넣으면 액압축 파손 위험)"
+              ]
+            }
+          ]
+        },
+        {
+          id: "ch9",
+          title: "9장. 펌프다운, 장기 미가동 밀폐 및 재가동",
+          sections: [
+            {
+              sub: "기본 펌프다운 순서 (1~6단계)",
+              items: [
+                "<b>1. 매니폴드 게이지 연결 (저압밸브 미드시트):</b> 파란색 저압 호스를 저압 서비스 포트에 연결하고, 압력을 읽을 수 있도록 저압 서비스 밸브를 미드시트(1~1.5바퀴 잠금)로 설정",
+                "<b>2. 수액기 출구 밸브 잠금:</b> 액관 쪽으로 나가는 수액기 출구 밸브를 시계 방향으로 끝까지 잠금(프론트시트)",
+                "<b>3. 펌프다운 실행:</b> 압축기를 가동해 저압 배관과 증발기 내부의 냉매를 응축기·수액기 쪽으로 회수하고, 저압 게이지가 0 kgf/cm² 부근(진공 진입 직전)에 도달하면 압축기를 정지",
+                "<b>4. 수액기 입구 밸브 잠금:</b> 응축기에서 수액기로 들어오는 수액기 입구 밸브를 시계 방향으로 끝까지 잠금(프론트시트)",
+                "<b>5. 유분리기 &amp; 브라켓 밸브 잠금:</b> 유분리기 입·출구·오일 회수 밸브 및 브라켓 밸브를 시계 방향으로 끝까지 잠금(프론트시트)",
+                "<b>6. 압축기 토출 &amp; 흡입 밸브 잠금:</b> 압축기 토출(고압)·흡입(저압) 밸브를 각각 시계 방향으로 끝까지 잠가(프론트시트) 압축기 본체를 완전히 격리"
+              ]
+            },
+            {
+              sub: "동절기 등 장기 미가동 밀폐 마무리 (수액기 밸브 기준)",
+              items: [
+                "<b>1. 밸브 캡 완전 체결:</b> 위 1~6단계로 프론트시트한 모든 서비스 밸브의 스템 캡과 포트 캡을 렌치로 단단히 조여 미세 누설 차단",
+                "<b>2. 제어반 전원 및 히터 차단:</b> 컨트롤 박스 메인 차단기(NFB)와 크랭크케이스 오일 히터 전원을 OFF하고, 차단기에 '장기 미가동 밀폐 · 밸브 잠금 상태' 표식을 부착해 오기동 방지"
+              ]
+            },
+            {
+              sub: "예비 냉동기 하절기 재가동 순서",
+              items: [
+                "<b>1. 사전 오일 히터 예열(기동 12~24시간 전):</b> 압축기를 바로 돌리지 말고 제어반 전원만 투입해 크랭크케이스 오일 히터에만 전원을 공급. 오일 속에 녹아든 냉매를 충분히 기화시킨 뒤 압축기 하단이 따뜻한지 확인",
+                "<b>2. 고압·수액기·액관 밸브 선개방 (흡입 밸브 기동 직전 대기):</b> 매니폴드 게이지를 연결한 뒤 <b>압축기 토출 밸브 → 유분리기·브라켓 밸브 → 수액기 입구 밸브 → 수액기 출구 밸브</b> 순으로 반시계 방향(백시트)으로 먼저 개방(압축기 흡입 밸브는 기동 직전까지 잠금 또는 미세 개방 대기 유지)",
+                "<b>3. 정지 균형압력 확인 및 저압 밸브 점진 개방 시운전:</b> 고압 측 정지 균형압력이 외기 온도에 맞게 정상 형성되는지 확인한 뒤 압축기를 기동하고, <b>고압 측 밸브는 완전히 개방한 상태에서 저압(흡입) 밸브를 조금씩 열어주며</b> 저압·유압·오일 유면(거품)·액면계 흐름을 점검한 뒤 최종 백시트(완전 개방)까지 열어 밸브 캡 체결"
+              ],
+              warn: "장기 정지 후 오일 히터 12~24시간 사전 예열 없이 압축기를 즉시 기동하면 오일에 용해된 냉매가 급격히 끓어올라(포밍·액슬러지) 압축기가 파손됩니다. 또한 시운전 종료 후에는 흡입 밸브 스템을 반드시 끝까지 풀어 백시트 상태로 두세요."
+            }
+          ]
+        },
+        {
+          id: "ch10",
+          title: "10장. 오일 · 전자변 · 액관 필터 교체 및 퍼지",
+          sections: [
+            {
+              sub: "가동 중 구간 차단 · 교체 · 진공/퍼지 · 시운전",
+              items: [
+                "<b>1. 펌프다운 및 작업 구간 고립:</b> 운전 중 수액기 출구 밸브 잠금 → 저압 하강으로 LP 스위치 자동 정지 → 즉시 메인 차단기 OFF(자동 재기동 방지) → 브라켓 밸브 및 오일 회수 밸브 잠금(배관이 긴 설비는 압축기 고·저압 밸브도 잠금)",
+                "<b>2. 잔압 배출 및 부품 교환:</b> 고립 구간 내부의 미량 잔압을 안전하게 배출한 뒤 작업 진행. [오일 교환] 폐오일 드레인, 드레인 콕 자석·오일 사이트글라스 청소 후 규격 냉동유(SUNISO 3GS 등 광유) 주입 / [필터·전자변 교환] 하우징 하부부터 조심스럽게 열어 잔류 냉매·오일을 비우고 새 가스켓과 필터 코어(또는 전자변) 체결",
+                "<b>3. 구간 진공 및 공기 퍼지:</b> [오일 교환 시] 수액기 출구 포트와 브라켓 밸브 포트에 매니폴드를 연결해 -0.1 MPa 진공 후 밸브 잠금 및 호스 분리 / [액관 필터 교환 시] 필터·전자변 구간 진공 배기 후 수액기 출구 밸브를 미세하게 열어 압력을 채우거나, 새 필터 뚜껑 포트를 살짝 열고 수액기 출구 밸브를 미세 개방해 냉매 가스가 나올 때 포트를 먼저 잠가 공기 배출",
+                "<b>4. 밸브 개방 및 시운전:</b> 잠갔던 브라켓 밸브, 오일 회수 밸브, 수액기 출구 밸브를 서서히 개방해 압력 안정을 확인한 뒤 메인 차단기를 올리고 시운전하며 누설·유면·압력 점검"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ];
+
+  const cycleDiagramSvg = `
+    <div class="diagram-hint">※ 좌우로 밀어서 배관 흐름과 주요 밸브·게이지 위치를 확인하세요.</div>
+    <svg viewBox="0 0 940 500" width="940" height="500" style="display:block; max-width:none; background:#0f172a; border-radius:8px;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+        </marker>
+        <marker id="arrOrg" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+        </marker>
+        <marker id="arrBlu" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+        </marker>
+        <marker id="arrYel" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#facc15"/>
+        </marker>
+      </defs>
+
+      <rect x="0" y="0" width="940" height="500" fill="#0f172a" rx="8"/>
+      <text x="64" y="28" fill="#38bdf8" font-size="14" font-weight="bold">R-22 냉동기 기본 시스템 계통도</text>
+
+      <!-- 상단 고압 액관 라인: 좌측 브라켓밸브 상승 -> 상단 직진 -> 우측 팽창밸브(TXV) 입구 진입 -->
+      <polyline points="96,374 96,56 800,56 800,144 780,144" fill="none" stroke="#f59e0b" stroke-width="3.5" marker-end="url(#arrOrg)"/>
+      <line x1="96" y1="206" x2="96" y2="202" stroke="#f59e0b" stroke-width="3.5" marker-end="url(#arrOrg)"/>
+      <line x1="445" y1="56" x2="450" y2="56" stroke="#f59e0b" stroke-width="3.5" marker-end="url(#arrOrg)"/>
+      <text x="450" y="46" fill="#fde68a" font-size="11" font-weight="bold" text-anchor="middle">고압 액관 (상단 이동 라인)</text>
+
+      <!-- 증발기 & 저압 흡입 라인: 팽창밸브(TXV) -> 증발기 -> 좌측 흡입관(LPG 분기) -> 액분리기 상단 -->
+      <line x1="740" y1="144" x2="710" y2="144" stroke="#38bdf8" stroke-width="3.5" marker-end="url(#arrBlu)"/>
+      <line x1="530" y1="144" x2="215" y2="144" stroke="#38bdf8" stroke-width="3.5"/>
+      <polyline points="215,144 190,144 190,213" fill="none" stroke="#38bdf8" stroke-width="3.5" marker-end="url(#arrBlu)"/>
+      <line x1="375" y1="144" x2="370" y2="144" stroke="#38bdf8" stroke-width="3.5" marker-end="url(#arrBlu)"/>
+      <text x="370" y="133" fill="#7dd3fc" font-size="11" font-weight="bold" text-anchor="middle">저압 흡입관</text>
+
+      <!-- LPG 저압게이지 -->
+      <line x1="285" y1="144" x2="285" y2="112" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3,3"/>
+      <circle cx="285" cy="94" r="16" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="285" y="98" fill="#7dd3fc" font-size="10" font-weight="bold" text-anchor="middle">LPG</text>
+      <text x="285" y="73" fill="#cbd5e1" font-size="10" text-anchor="middle">저압게이지</text>
+
+      <!-- 액분리기 -> 압축기 흡입 -->
+      <polyline points="190,293 190,320 272,320 272,274 312,274" fill="none" stroke="#38bdf8" stroke-width="3.5" marker-end="url(#arrBlu)"/>
+      <text x="305" y="264" fill="#7dd3fc" font-size="11" font-weight="bold" text-anchor="end">흡입</text>
+
+      <!-- 고압 토출 & 응축기 라인: 압축기 토출 -> 유분리기 -> 응축기 입구 -->
+      <polyline points="340,246 340,222 410,222" fill="none" stroke="#ef4444" stroke-width="3.5" marker-end="url(#arrRed)"/>
+      <polyline points="452,222 492,222 492,240 525,240" fill="none" stroke="#ef4444" stroke-width="3.5" marker-end="url(#arrRed)"/>
+      <text x="331" y="214" fill="#fca5a5" font-size="11" font-weight="bold" text-anchor="end">토출</text>
+
+      <!-- 오일리턴 -->
+      <polyline points="432,252 432,304 398,304" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="5,3" marker-end="url(#arrYel)"/>
+      <text x="442" y="284" fill="#fde047" font-size="11" font-weight="bold">오일리턴</text>
+
+      <!-- 하단 액관 라인: 응축기 하단 출구 -> 수액기 -> 필터 -> 액면계 -> 전자변 -> 브라켓밸브 -->
+      <polyline points="620,274 620,386 593,386" fill="none" stroke="#f59e0b" stroke-width="3.5" marker-end="url(#arrOrg)"/>
+      <line x1="447" y1="386" x2="407" y2="386" stroke="#f59e0b" stroke-width="3.5" marker-end="url(#arrOrg)"/>
+      <line x1="347" y1="386" x2="310" y2="386" stroke="#f59e0b" stroke-width="3.5" marker-end="url(#arrOrg)"/>
+      <line x1="250" y1="386" x2="213" y2="386" stroke="#f59e0b" stroke-width="3.5" marker-end="url(#arrOrg)"/>
+      <line x1="153" y1="386" x2="130" y2="386" stroke="#f59e0b" stroke-width="3.5" marker-end="url(#arrOrg)"/>
+
+      <!-- HPG 고압게이지 -->
+      <line x1="520" y1="362" x2="520" y2="330" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3,3"/>
+      <circle cx="520" cy="312" r="16" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+      <text x="520" y="316" fill="#fca5a5" font-size="10" font-weight="bold" text-anchor="middle">HPG</text>
+      <text x="520" y="291" fill="#cbd5e1" font-size="10" text-anchor="middle">고압게이지</text>
+
+      <!-- 팽창밸브(TXV): 왼쪽 증발기 방향 -->
+      <polygon points="780,126 780,162 740,144" fill="#1e293b" stroke="#f59e0b" stroke-width="2.2"/>
+      <text x="814" y="148" fill="#fde68a" font-size="11.5" font-weight="bold">팽창밸브(TXV)</text>
+
+      <!-- 증발기 -->
+      <rect x="530" y="114" width="180" height="60" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2"/>
+      <text x="620" y="141" fill="#bae6fd" font-size="13.5" font-weight="bold" text-anchor="middle">증발기 (쿨러)</text>
+      <text x="620" y="160" fill="#cbd5e1" font-size="10.5" text-anchor="middle">흡열 · 기화 (0.6~0.8 kgf/cm²)</text>
+
+      <!-- 액분리기 -->
+      <rect x="158" y="213" width="64" height="80" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2"/>
+      <text x="190" y="250" fill="#bae6fd" font-size="12" font-weight="bold" text-anchor="middle">액분리기</text>
+      <text x="190" y="268" fill="#94a3b8" font-size="9.5" text-anchor="middle">액압축 방지</text>
+
+      <!-- 압축기 -->
+      <rect x="312" y="246" width="84" height="68" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2"/>
+      <text x="354" y="276" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">압축기</text>
+      <text x="354" y="296" fill="#94a3b8" font-size="9.5" text-anchor="middle">유면계·히터</text>
+
+      <!-- 유분리기 -->
+      <rect x="410" y="198" width="42" height="54" rx="6" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+      <text x="431" y="189" fill="#fca5a5" font-size="11.5" font-weight="bold" text-anchor="middle">유분리기</text>
+
+      <!-- 응축기 -->
+      <rect x="525" y="210" width="190" height="64" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2.2"/>
+      <text x="620" y="238" fill="#fde68a" font-size="13.5" font-weight="bold" text-anchor="middle">응축기</text>
+      <text x="620" y="257" fill="#cbd5e1" font-size="10.5" text-anchor="middle">방열 · 액화 (13~15 kgf/cm²)</text>
+
+      <!-- 수액기 -->
+      <rect x="447" y="362" width="146" height="48" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2.2"/>
+      <text x="520" y="391" fill="#fde68a" font-size="13.5" font-weight="bold" text-anchor="middle">수액기</text>
+
+      <!-- 필터 -->
+      <rect x="347" y="373" width="60" height="26" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <text x="377" y="390" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">필터</text>
+
+      <!-- 액면계 -->
+      <rect x="250" y="373" width="60" height="26" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <text x="280" y="390" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">액면계</text>
+
+      <!-- 전자변 -->
+      <rect x="153" y="373" width="60" height="26" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="183" y="390" fill="#bae6fd" font-size="11" font-weight="bold" text-anchor="middle">전자변</text>
+
+      <!-- 브라켓밸브 -->
+      <rect x="64" y="373" width="66" height="26" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <text x="97" y="390" fill="#fde68a" font-size="10.5" font-weight="bold" text-anchor="middle">브라켓밸브</text>
+
+      <!-- 주요 차단·서비스 밸브 점(빨강) -->
+      <circle cx="312" cy="274" r="6" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+      <circle cx="340" cy="246" r="6" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+      <circle cx="432" cy="252" r="6" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+      <circle cx="593" cy="386" r="6.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+      <text x="593" y="425" fill="#fde68a" font-size="10.5" font-weight="bold" text-anchor="middle">입구밸브</text>
+      <circle cx="447" cy="386" r="6.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+      <text x="447" y="425" fill="#fde68a" font-size="10.5" font-weight="bold" text-anchor="middle">출구밸브</text>
+      <circle cx="96" cy="367" r="6" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+
+      <!-- 하단 범례 (위 계통도 좌우 폭에 맞춰 균등 배치) -->
+      <line x1="64" y1="466" x2="90" y2="466" stroke="#ef4444" stroke-width="3.5"/>
+      <text x="97" y="470" fill="#e2e8f0" font-size="11.5">고압 가스</text>
+
+      <line x1="194" y1="466" x2="220" y2="466" stroke="#f59e0b" stroke-width="3.5"/>
+      <text x="227" y="470" fill="#e2e8f0" font-size="11.5">고압 액관</text>
+
+      <line x1="324" y1="466" x2="350" y2="466" stroke="#38bdf8" stroke-width="3.5"/>
+      <text x="357" y="470" fill="#e2e8f0" font-size="11.5">저압 증발·흡입(가스관)</text>
+
+      <line x1="544" y1="466" x2="570" y2="466" stroke="#facc15" stroke-width="2.5" stroke-dasharray="5,3"/>
+      <text x="577" y="470" fill="#e2e8f0" font-size="11.5">오일 리턴</text>
+
+      <circle cx="684" cy="466" r="6" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+      <text x="697" y="470" fill="#e2e8f0" font-size="11.5">주요 차단·서비스 밸브</text>
+    </svg>
+  `;
+
+  // 상황별 좁은 연관어 규칙 (실제 매뉴얼 본문 용어 기준)
+  const focusedRules = [
+    {
+      name: "고압 상승",
+      match: q => q.includes("고압") && (q.includes("높") || q.includes("올라") || q.includes("상승") || q.includes("쎄") || q.includes("20")),
+      terms: ["고압 높음", "응축기", "불응축가스", "과충전", "HPS", "20 kgf"]
+    },
+    {
+      name: "고압 하강",
+      match: q => q.includes("고압") && (q.includes("낮") || q.includes("떨어") || q.includes("하강") || q.includes("부족")),
+      terms: ["고압 낮음", "냉매 누설", "팬 과냉각", "압축 불량"]
+    },
+    {
+      name: "저압 하강",
+      match: q => q.includes("저압") && (q.includes("낮") || q.includes("떨어") || q.includes("하강") || q.includes("진공")),
+      terms: ["저압 낮음", "팽창밸브", "필터드라이어", "냉매 누설", "착상", "LPS"]
+    },
+    {
+      name: "저압 상승",
+      match: q => q.includes("저압") && (q.includes("높") || q.includes("올라") || q.includes("상승")),
+      terms: ["저압 높음", "압축 불량", "과충전", "부하 과다"]
+    },
+    {
+      name: "고내 온도·냉각 불량",
+      match: q => (q.includes("고내") || q.includes("온도") || q.includes("냉각")) && (q.includes("안떨어") || q.includes("안내려") || q.includes("안됨") || q.includes("불량") || q.includes("저하")),
+      terms: ["고내 온도", "냉매 부족", "팽창밸브", "압축 불량", "착상", "불응축가스"]
+    },
+    {
+      name: "오일·유압 이상",
+      match: q => q.includes("오일") || q.includes("기름") || q.includes("유압") || q.includes("포밍") || q.includes("유회수") || q.includes("유면"),
+      terms: ["유압", "순수 유압", "유분리기", "리턴", "모세관", "포밍", "OPS"]
+    },
+    {
+      name: "불응축가스·바늘 떨림",
+      match: q => q.includes("불응축") || q.includes("비응축") || q.includes("공기") || q.includes("떨림") || q.includes("흔들"),
+      terms: ["불응축가스", "상부 퍼지", "정지 냉각", "바늘 떨림"]
+    },
+    {
+      name: "액백·과열도",
+      match: q => q.includes("액백") || q.includes("액압축") || q.includes("감온통") || q.includes("과열도"),
+      terms: ["액백", "과열도", "TXV", "감온통", "액분리기"]
+    },
+    {
+      name: "과냉도",
+      match: q => q.includes("과냉"),
+      terms: ["과냉도", "액관 온도", "고압 포화온도"]
+    },
+    {
+      name: "포화압력·온도표",
+      match: q => q.includes("포화") || q.includes("압력표") || q.includes("온도표"),
+      terms: ["포화 압력", "포화온도", "kgf/cm²", "MPa"]
+    },
+    {
+      name: "펌프다운·밀폐",
+      match: q => q.includes("펌프다운") || q.includes("밀폐"),
+      terms: ["펌프다운", "프론트시트", "수액기 출구", "밀폐"]
+    },
+    {
+      name: "재가동·예열",
+      match: q => q.includes("재가동") || q.includes("예열") || (q.includes("시동") && q.includes("히터")),
+      terms: ["재가동", "오일 히터", "12~24시간", "점진 개방"]
+    },
+    {
+      name: "진공·기밀·퍼징·충전",
+      match: q => q.includes("진공") || q.includes("기밀") || q.includes("퍼징") || q.includes("질소") || q.includes("충전"),
+      terms: ["진공", "기밀 테스트", "에어 퍼징", "질소 기밀", "액충전", "기체"]
+    },
+    {
+      name: "밸브·포트 방향",
+      match: q => q.includes("밸브") || q.includes("시트") || q.includes("브라켓") || q.includes("포트"),
+      terms: ["백시트", "미드시트", "프론트시트", "서비스 포트", "브라켓 밸브"]
+    },
+    {
+      name: "전기·스위치 점검",
+      match: q => q.includes("전기") || q.includes("단자") || q.includes("퓨즈") || q.includes("테스터") || q.includes("후크") || q.includes("스위치") || q.includes("220") || q.includes("전류"),
+      terms: ["220V", "N상", "단자대", "셀렉터", "온도조절기", "과열 TC", "INT", "전류"]
+    },
+    {
+      name: "필터·전자변 교체",
+      match: q => (q.includes("필터") || q.includes("드라이어") || q.includes("전자변")) && (q.includes("교체") || q.includes("교환") || q.includes("막힘") || q.includes("순서")),
+      terms: ["필터드라이어", "전자밸브", "교환", "퍼지"]
+    }
+  ];
+
+  const flatChapters = [];
+  partsData.forEach(p => {
+    p.chapters.forEach(ch => {
+      flatChapters.push({ ...ch, part: p.part });
+    });
+  });
+
+  let currentChapterId = null;
+  let isDiagramOpen = false;
+
+  function buildExternalQuery(rawQuery) {
+    const trimmed = rawQuery.trim().replace(/\s+/g, " ");
+    const lower = trimmed.toLowerCase();
+    const hasR22 = lower.includes("r-22") || lower.includes("r22");
+    const hasChiller = trimmed.includes("냉동기");
+
+    if (hasR22 && hasChiller) return trimmed;
+    if (hasR22) return `${trimmed} 냉동기`;
+    if (hasChiller) return `R-22 ${trimmed}`;
+    return `R-22 냉동기 ${trimmed}`;
+  }
+
+  function escapeHtmlAttr(str) {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function escapeRegExp(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function highlightHtmlText(htmlStr, keywords) {
+    if (!keywords || keywords.length === 0) return htmlStr;
+    const valid = keywords.filter(k => k && k.trim().length >= 2);
+    if (valid.length === 0) return htmlStr;
+
+    const sorted = Array.from(new Set(valid)).sort((a, b) => b.length - a.length);
+    const regex = new RegExp(`(${sorted.map(escapeRegExp).join("|")})`, "gi");
+
+    return htmlStr
+      .split(/(<[^>]+>)/g)
+      .map(part => {
+        if (part.startsWith("<")) return part;
+        return part.replace(regex, '<mark class="hl">$1</mark>');
+      })
+      .join("");
+  }
+
+  function plainText(htmlStr) {
+    return htmlStr
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function cleanBriefFragment(text, maxLen) {
+    const t = text
+      .replace(/^(정의 및 공식|유입 원인|주요 증상|정확한 판별\(정지 냉각 비교\)|배출 및 후속 점검)\s*:\s*/i, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!t) return "";
+    if (t.length <= maxLen) return t;
+    const cut = t.slice(0, maxLen);
+    const lastSpace = cut.lastIndexOf(" ");
+    return (lastSpace > 25 ? cut.slice(0, lastSpace) : cut) + "…";
+  }
+
+  // 검색어와 매칭된 항목들에서 [무엇인지(정의·기준)] → [왜·어떤 현상(원인·증상)] → [어떻게 조치(대책·순서)] 흐름의 1개 문단 생성
+  function buildBriefingParagraph(rawQ, matchedItems) {
+    if (!matchedItems || matchedItems.length === 0) return "";
+
+    const plains = matchedItems.map(m => ({
+      plain: plainText(m.html),
+      sub: m.sub,
+      chapterShort: m.chapterShort
+    }));
+
+    let definePart = "";
+    let causeSymptomPart = "";
+    let actionPart = "";
+
+    // 1. 무엇인지(정의·기준) 문장 추출
+    for (const p of plains) {
+      if (
+        p.plain.includes("정의") ||
+        p.plain.includes("정상 ") ||
+        p.plain.includes("적정") ||
+        p.plain.includes("장치") ||
+        p.plain.includes("상태") ||
+        p.plain.includes("기준")
+      ) {
+        const afterColon = p.plain.includes(":") ? p.plain.split(":").slice(1).join(":") : p.plain;
+        definePart = cleanBriefFragment(afterColon, 130);
+        if (definePart) break;
+      }
+    }
+    if (!definePart) {
+      const first = plains[0].plain;
+      definePart = cleanBriefFragment(first.includes(":") ? first.split(":").slice(1).join(":") : first, 120);
+    }
+
+    // 2. 왜·어떤 현상(원인·증상) 추출
+    for (const p of plains) {
+      const arrowIdx = p.plain.indexOf("→");
+      if (arrowIdx > 0) {
+        causeSymptomPart = cleanBriefFragment(p.plain.slice(0, arrowIdx), 130);
+        break;
+      }
+      if (
+        p.plain.includes("원인") ||
+        p.plain.includes("증상") ||
+        p.plain.includes("위험") ||
+        p.plain.includes("부족") ||
+        p.plain.includes("과다") ||
+        p.plain.includes("막힘")
+      ) {
+        causeSymptomPart = cleanBriefFragment(p.plain, 125);
+        break;
+      }
+    }
+    if (!causeSymptomPart && plains.length > 1) {
+      causeSymptomPart = cleanBriefFragment(plains[1].plain, 115);
+    }
+
+    // 3. 어떻게 조치하는지(대책·순서) 추출
+    for (const p of plains) {
+      const arrowIdx = p.plain.indexOf("→");
+      if (arrowIdx > 0) {
+        actionPart = cleanBriefFragment(p.plain.slice(arrowIdx + 1), 135);
+        break;
+      }
+      if (
+        p.plain.includes("점검") ||
+        p.plain.includes("조여") ||
+        p.plain.includes("열어") ||
+        p.plain.includes("잠금") ||
+        p.plain.includes("보충") ||
+        p.plain.includes("교체") ||
+        p.plain.includes("배기") ||
+        p.plain.includes("확인")
+      ) {
+        actionPart = cleanBriefFragment(p.plain, 125);
+        break;
+      }
+    }
+    if (!actionPart && plains.length > 2) {
+      actionPart = cleanBriefFragment(plains[2].plain, 115);
+    }
+
+    const parts = [];
+    if (definePart) {
+      parts.push(`<span class="digest-flow-tag">개요·기준</span> ${escapeHtmlAttr(definePart)}`);
+    }
+    if (causeSymptomPart) {
+      parts.push(`<span class="digest-flow-tag">원인·현상</span> ${escapeHtmlAttr(causeSymptomPart)}`);
+    }
+    if (actionPart) {
+      parts.push(`<span class="digest-flow-tag">조치·절차</span> ${escapeHtmlAttr(actionPart)}`);
+    }
+
+    return parts.join(" ");
+  }
+
+  function renderDigestBox(rawQ, matchedItems, hlKeywords) {
+    const paraHtml = buildBriefingParagraph(rawQ, matchedItems);
+    if (!paraHtml) return "";
+
+    return `
+      <div class="summary-digest-card">
+        <div class="digest-header">
+          <div class="digest-title">📌 '${escapeHtmlAttr(rawQ)}' 핵심 브리핑 요약</div>
+          <span class="digest-badge">기준·현상·조치 흐름</span>
+        </div>
+        <div class="digest-paragraph">${highlightHtmlText(paraHtml, hlKeywords)}</div>
+      </div>
+    `;
+  }
+
+  function renderExternalSearchBox(rawQuery) {
+    const extQuery = buildExternalQuery(rawQuery);
+    const encoded = encodeURIComponent(extQuery);
+    const googleUrl = `https://www.google.com/search?q=${encoded}`;
+    const youtubeUrl = `https://www.youtube.com/results?search_query=${encoded}`;
+
+    return `
+      <div class="ext-search-card">
+        <div class="ext-search-title">🌐 인터넷 추가 검색 (내 매뉴얼 외 참고·팩트체크)</div>
+        <div class="ext-search-query">검색어: <b>${escapeHtmlAttr(extQuery)}</b></div>
+        <div class="ext-btn-row">
+          <a class="ext-btn google" href="${googleUrl}" target="_blank" rel="noopener noreferrer">구글 검색</a>
+          <a class="ext-btn youtube" href="${youtubeUrl}" target="_blank" rel="noopener noreferrer">유튜브 검색</a>
+        </div>
+      </div>
+    `;
+  }
+
+  function toggleDiagram() {
+    isDiagramOpen = !isDiagramOpen;
+    render();
+  }
+
+  function openChapter(id) {
+    currentChapterId = id;
+    document.getElementById("search-input").value = "";
+    document.getElementById("btn-clear").style.display = "none";
+    render();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function goHome() {
+    currentChapterId = null;
+    document.getElementById("search-input").value = "";
+    document.getElementById("btn-clear").style.display = "none";
+    render();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function clearSearch() {
+    document.getElementById("search-input").value = "";
+    document.getElementById("btn-clear").style.display = "none";
+    render();
+  }
+
+  function onSearchInput() {
+    const q = document.getElementById("search-input").value;
+    document.getElementById("btn-clear").style.display = q.length > 0 ? "block" : "none";
+    render();
+  }
+
+  function buildQueryPlan(rawQuery) {
+    const lowerRaw = rawQuery.trim().toLowerCase();
+    const cleaned = lowerRaw
+      .replace(/[?!.,~()]/g, " ")
+      .replace(/(이|가|은|는|을|를|에|에서|으로|로|때|할때|할 때|어떻게|왜|뭐야|인가|네|요|좀|같이)/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    const tokens = cleaned.split(" ").filter(t => t.length >= 2);
+    const matchedRules = focusedRules.filter(r => r.match(lowerRaw) || r.match(cleaned));
+
+    const ruleTerms = new Set();
+    matchedRules.forEach(r => r.terms.forEach(t => ruleTerms.add(t.toLowerCase())));
+
+    return {
+      raw: lowerRaw,
+      tokens,
+      ruleTerms: Array.from(ruleTerms),
+      hasRules: matchedRules.length > 0
+    };
+  }
+
+  function evaluateItem(haystack, plan) {
+    let score = 0;
+
+    if (haystack.includes(plan.raw)) {
+      score += 20;
+    }
+
+    const tokenHits = plan.tokens.filter(tk => haystack.includes(tk)).length;
+    if (plan.tokens.length > 0 && tokenHits === plan.tokens.length) {
+      score += 12 * tokenHits;
+    }
+
+    const ruleHits = plan.ruleTerms.filter(rt => haystack.includes(rt)).length;
+    if (plan.hasRules && ruleHits > 0) {
+      if (plan.tokens.length === 0 || tokenHits >= 1) {
+        score += 4 * ruleHits + 3 * tokenHits;
+      }
+    }
+
+    return score;
+  }
+
+  function render() {
+    const root = document.getElementById("view-root");
+    const homeBtn = document.getElementById("btn-home");
+    const rawQ = (document.getElementById("search-input").value || "").trim();
+
+    if (rawQ.length > 0) {
+      homeBtn.style.display = "block";
+      const plan = buildQueryPlan(rawQ);
+      const hlKeywords = [rawQ, ...plan.tokens, ...plan.ruleTerms];
+      const chapterResults = [];
+      const allMatchedItems = [];
+
+      flatChapters.forEach(ch => {
+        let chMaxScore = 0;
+        let chSumScore = 0;
+        const matchedSections = [];
+        const chapterShort = ch.title.split(".")[0];
+
+        ch.sections.forEach(sec => {
+          const keptItems = [];
+          sec.items.forEach(it => {
+            const plain = it.replace(/<[^>]+>/g, " ").toLowerCase();
+            const hay = (ch.title + " " + sec.sub + " " + plain).toLowerCase();
+            const s = evaluateItem(hay, plan);
+            if (s > 0) {
+              keptItems.push(it);
+              allMatchedItems.push({
+                score: s,
+                chapterShort,
+                sub: sec.sub,
+                html: it
+              });
+              if (s > chMaxScore) chMaxScore = s;
+              chSumScore += s;
+            }
+          });
+
+          if (keptItems.length > 0) {
+            matchedSections.push({
+              sub: sec.sub,
+              items: keptItems,
+              note: sec.note,
+              warn: sec.warn
+            });
+          }
+        });
+
+        if (matchedSections.length > 0) {
+          chapterResults.push({
+            chapter: ch,
+            sections: matchedSections,
+            rankScore: chMaxScore * 10 + chSumScore
+          });
+        }
+      });
+
+      chapterResults.sort((a, b) => b.rankScore - a.rankScore);
+      allMatchedItems.sort((a, b) => b.score - a.score);
+
+      const topDigestItems = allMatchedItems.slice(0, 6);
+      const topChapters = chapterResults.slice(0, 4);
+      const shownItems = topChapters.reduce(
+        (acc, cur) => acc + cur.sections.reduce((sAcc, s) => sAcc + s.items.length, 0),
+        0
+      );
+
+      if (topChapters.length === 0) {
+        root.innerHTML = `
+          <div class="empty-box">'${escapeHtmlAttr(rawQ)}'와 정확히 맞물리는 항목이 없습니다.<br>예: <b>펌프다운</b>, <b>고압</b>, <b>과열도</b>, <b>불응축가스</b></div>
+          ${renderExternalSearchBox(rawQ)}
+        `;
+        return;
+      }
+
+      const previewTerms = plan.ruleTerms.slice(0, 6).join(", ");
+      const cardsHtml = topChapters.map(res => {
+        const ch = res.chapter;
+        return `
+          <div class="page-card">
+            <div class="page-part">${ch.part}</div>
+            <h2 class="page-title" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span>${ch.title}</span>
+              <button class="btn-home" onclick="openChapter('${ch.id}')">장 전체 보기</button>
+            </h2>
+            ${res.sections.map(ms => `
+              <div class="sub-head">${ms.sub}</div>
+              ${ms.items.map(it => `<div class="item-row">${highlightHtmlText(it, hlKeywords)}</div>`).join("")}
+              ${ms.note ? `<div class="note-box">참고: ${ms.note}</div>` : ""}
+              ${ms.warn ? `<div class="warn-box">주의: ${ms.warn}</div>` : ""}
+            `).join("")}
+          </div>
+        `;
+      }).join("");
+
+      root.innerHTML = `
+        <div class="search-summary">
+          '${escapeHtmlAttr(rawQ)}' 핵심 검색 결과: <b>${topChapters.length}개 장 / ${shownItems}개 항목</b>
+          ${plan.hasRules ? `<br><span class="matched-terms">적용된 연관어: ${previewTerms}</span>` : ""}
+        </div>
+        ${renderDigestBox(rawQ, topDigestItems, hlKeywords)}
+        ${cardsHtml}
+        ${renderExternalSearchBox(rawQ)}
+      `;
+      return;
+    }
+
+    if (currentChapterId) {
+      homeBtn.style.display = "block";
+      const idx = flatChapters.findIndex(c => c.id === currentChapterId);
+      const ch = flatChapters[idx];
+      const prevCh = idx > 0 ? flatChapters[idx - 1] : null;
+      const nextCh = idx < flatChapters.length - 1 ? flatChapters[idx + 1] : null;
+
+      root.innerHTML = `
+        <div class="page-card">
+          <div class="page-part">${ch.part}</div>
+          <h2 class="page-title">${ch.title}</h2>
+          ${ch.sections.map(sec => `
+            <div class="sub-head">${sec.sub}</div>
+            ${sec.items.map(it => `<div class="item-row">${it}</div>`).join("")}
+            ${sec.note ? `<div class="note-box">참고: ${sec.note}</div>` : ""}
+            ${sec.warn ? `<div class="warn-box">주의: ${sec.warn}</div>` : ""}
+          `).join("")}
+        </div>
+        <div class="nav-footer">
+          <button class="nav-btn" ${prevCh ? `onclick="openChapter('${prevCh.id}')"` : "disabled"}>← 이전 장</button>
+          <button class="nav-btn" onclick="goHome()">목차</button>
+          <button class="nav-btn" ${nextCh ? `onclick="openChapter('${nextCh.id}')"` : "disabled"}>다음 장 →</button>
+        </div>
+      `;
+      return;
+    }
+
+    homeBtn.style.display = "none";
+    const diagramBlock = `
+      <div class="diagram-toggle-wrap">
+        <button class="diagram-toggle-btn" onclick="toggleDiagram()">
+          <span>📐 R-22 냉동기 기본 시스템 계통도 ${isDiagramOpen ? "접기" : "펼쳐 보기"}</span>
+          <span>${isDiagramOpen ? "▲" : "▼"}</span>
+        </button>
+        ${isDiagramOpen ? `<div class="diagram-panel">${cycleDiagramSvg}</div>` : ""}
+      </div>
+    `;
+
+    root.innerHTML = diagramBlock + partsData.map(p => `
+      <div class="part-group">
+        <div class="part-label">${p.part}</div>
+        <div class="toc-list">
+          ${p.chapters.map(ch => `
+            <button class="toc-btn" onclick="openChapter('${ch.id}')">
+              <span>${ch.title}</span>
+              <span class="toc-arrow">→</span>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  render();
+</script>
+</body>
+</html>
