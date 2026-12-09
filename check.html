@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>R-22 냉동기 현장 정밀 진단기 v2.3</title>
+<title>R-22 냉동기 현장 정밀 진단기 v2.4</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
 <style>
   :root {
@@ -302,15 +302,12 @@
 </style>
 </head>
 <body>
-<div style="display:flex; gap:8px; padding:10px; background:#e2e8f0; position:sticky; top:0; z-index:999;">
-  <a href="index.html" style="flex:1; text-align:center; padding:10px; background:#334155; color:#fff; text-decoration:none; border-radius:8px; font-weight:bold; font-size:15px;">🏠 홈</a>
-  <a href="manual.html" style="flex:1; text-align:center; padding:10px; background:#0f766e; color:#fff; text-decoration:none; border-radius:8px; font-weight:bold; font-size:15px;">📘 냉동기술자료</a>
-</div>
+
 <div class="header">
   <div>
     <div class="badges">
       <span class="badge">R-22 · -20°C</span>
-      <span class="badge">10HP / 15HP 현장 정밀 점검</span>
+      <span class="badge">10HP / 15HP 현장 정밀 점검 v2.4</span>
     </div>
     <h1>R-22 냉동기 현장 정밀 진단기</h1>
   </div>
@@ -318,12 +315,12 @@
 </div>
 
 <div class="tabs">
-  <button class="tab-btn active" onclick="switchTab('calc', this)">과냉·과열 계산</button>
+  <button class="tab-btn active" onclick="switchTab('calc', this)">계산·일상점검</button>
   <button class="tab-btn" onclick="switchTab('diag', this)">증상·전기 점검</button>
   <button class="tab-btn" onclick="switchTab('proc', this)">밸브·작업 순서</button>
 </div>
 
-<!-- TAB 1: 계산기 & 운전 기준 -->
+<!-- TAB 1: 계산기 & 일상 순회 점검 & 운전 기준 -->
 <div id="tab-calc" class="section active">
   <div class="card">
     <div class="seg-row">
@@ -442,11 +439,33 @@
     <div class="note-box">운전 중 고압만 높고 정지·냉각 압력이 외기 포화압력과 같으면 응축기 방열(핀·팬)이나 냉매 과충전을 먼저 봅니다.</div>
   </div>
 
-  <!-- 5. R-22 -20°C 정상 운전 & 스위치 기준표 -->
+  <!-- 5. 현장 일상 순회 점검 체크리스트 -->
   <div class="card">
     <div class="card-title">
-      <span>5. R-22 (-20°C) 핵심 기준값</span>
-      <span class="pill">기술자료 반영</span>
+      <span>5. 현장 일상 순회 점검 체크리스트</span>
+      <span class="pill">운전 중 확인</span>
+    </div>
+    <div class="sub-head">① 압축기 · 토출 · 오일 상태</div>
+    <div class="chk-row"><input type="checkbox"><span>토출 배관 온도 70~90°C(최적 75~85°C, 105°C 미만 유지 / 130°C 초과 시 INT 차단 주의) 확인</span></div>
+    <div class="chk-row"><input type="checkbox"><span>크랭크케이스 유면계 오일 높이 및 유분리기·크랭크케이스 거품(포밍) 여부 확인</span></div>
+    <div class="chk-row"><input type="checkbox"><span>압축기 이상 소음·진동 및 후렉시블(방진관) 무리한 꺾임·균열 여부 확인</span></div>
+
+    <div class="sub-head">② 응축기 · 수액기 · 사이트글라스</div>
+    <div class="chk-row"><input type="checkbox"><span>응축기 핀 이물질 막힘·팬 모터 회전 방향 및 풍량·배기 바람 온도 확인</span></div>
+    <div class="chk-row"><input type="checkbox"><span>응축기 출구~전자밸브 액관 온도 흐름(구간별 따뜻함 유지, 국부 냉각·막힘 없음) 확인</span></div>
+    <div class="chk-row"><input type="checkbox"><span>사이트글라스(액면기) 기포 유무 및 수분 인디케이터 색상 변화 확인</span></div>
+
+    <div class="sub-head">③ 증발기(쿨러) · 제어반 전압/전류</div>
+    <div class="chk-row"><input type="checkbox"><span>증발기 팬 회전, 코일 뒷면 과도한 성에(적상), 분배기(디스트리뷰터) 균일 착상 확인</span></div>
+    <div class="chk-row"><input type="checkbox"><span>제상 히터 작동 및 과열 TC 밀착 상태 확인</span></div>
+    <div class="chk-row"><input type="checkbox"><span>제어반 전원·보호장치 단자(N상 기준 220V) 및 압축기·팬 소비전류 정상 여부 확인</span></div>
+  </div>
+
+  <!-- 6. R-22 -20°C 정상 운전 & 스위치 기준표 -->
+  <div class="card">
+    <div class="card-title">
+      <span>6. R-22 (-20°C) 핵심 기준값</span>
+      <span class="pill">현장 기준</span>
     </div>
     <table class="ref-table">
       <tr><th>항목</th><th>정상 / 설정 기준</th><th>비고 · 이상 판단</th></tr>
@@ -469,6 +488,11 @@
         <td>토출 온도</td>
         <td>70~90°C<br>(최적 75~85°C)</td>
         <td>105°C 미만 유지<br>130°C 초과 시 INT 과열 차단</td>
+      </tr>
+      <tr>
+        <td>소비전류</td>
+        <td>정격·평상치 이내</td>
+        <td>고압 상승·과부하 시 전류 증가<br>상별 전류 편차·차단기 발열 확인</td>
       </tr>
       <tr>
         <td>HPS (고압)</td>
@@ -558,18 +582,20 @@
       <span>▼</span>
     </button>
     <div class="acc-body">
-      <div class="chk-row"><input type="checkbox"><span>TXV 과대 개방 여부(과열도 5°C 미만 시 시계 방향 조여 유량 감소)</span></div>
+      <div class="chk-row"><input type="checkbox"><span>TXV 과대 개방 여부(과열도 5°C 미만 시 시계 방향 조여 유량 감소, 3~5°C 구간도 성에·감온통 확인)</span></div>
       <div class="chk-row"><input type="checkbox"><span>TXV 감온통 흡입관 밀착 상태 및 보온 단열재 탈락 여부</span></div>
       <div class="chk-row"><input type="checkbox"><span>증발기 팬 불량·성에 적층·고내 저부하 운전·냉매 과다 충전 점검</span></div>
+      <div class="chk-row"><input type="checkbox"><span>냉매 부족으로 인한 오일 회수 저하 여부 확인(수액기 액면 80% 이상·사이트글라스 기포·토출 90°C 이상 동반 여부)</span></div>
+      <div class="chk-row"><input type="checkbox"><span>원거리 배관 유막 형성·오일 부족 또는 저온(50°C 이하 등) 점도·포밍 현상 점검</span></div>
       <div class="chk-row"><input type="checkbox"><span>크랭크케이스 오일 히터 정상 발열 확인(기동 시 오일 포밍 방지)</span></div>
-      <div class="chk-row"><input type="checkbox"><span>유분리기 오일 리턴 오리피스(모세관)·필터 막힘(유분리기만 뜨겁고 오일 가득 시)</span></div>
+      <div class="chk-row"><input type="checkbox"><span>유분리기 오일 리턴 오리피스(모세관)·필터 막힘(유분리기만 뜨겁고 오일 가득 시) 점검</span></div>
       <div class="chk-row"><input type="checkbox"><span>펌프다운 정지 시 LP 컷아웃이 마이너스(-) 진공 영역까지 내려가 공회전하지 않는지 확인</span></div>
     </div>
   </div>
 
   <div class="acc-item">
     <button class="acc-head" onclick="toggleAcc(this)">
-      <span>7. 제어함 단자대 &amp; 보호장치(후크메터 전압) 점검</span>
+      <span>7. 제어함 단자대 &amp; 보호장치(멀티미터·클램프 전압/전류) 점검</span>
       <span>▼</span>
     </button>
     <div class="acc-body">
@@ -578,6 +604,7 @@
       <div class="chk-row"><input type="checkbox"><span>셀렉터 스위치 ON 상태에서 양단 220V 미출력 시 스위치 불량 점검</span></div>
       <div class="chk-row"><input type="checkbox"><span>전원 투입 즉시 퓨즈 단락 시 온도조절기 불량 우선 점검</span></div>
       <div class="chk-row"><input type="checkbox"><span>과열 TC(제상 히터 과열 방지 스위치) 코일 밀착 및 단선 여부 점검</span></div>
+      <div class="chk-row"><input type="checkbox"><span>클램프 미터로 압축기·응축팬·제상회로 전류 측정 및 이상 과부하·단선 확인</span></div>
       <div class="warn-box">주의: 순수 전원 부위가 섞인 단자대를 임의 커먼(점프)하면 합선으로 퓨즈가 단락됩니다. 반드시 전압 측정(N상 기준 220V)으로 먼저 확인하세요.</div>
     </div>
   </div>
@@ -606,6 +633,7 @@
 
       <div class="sub-head">④ 현장 대처 방법 (배출 및 재발 방지)</div>
       <div class="chk-row"><input type="checkbox"><span><b>상부 고압 포트 미세 퍼지:</b> 설비 정지·냉각 상태에서 응축기 상단 또는 수액기 상부 포트를 아주 살짝 열어 1~2초씩 짧게 끊어 가스를 빼냄</span></div>
+      <div class="chk-row"><input type="checkbox"><span><b>냉매 가스 유출 감지 시 즉시 잠금:</b> 처음엔 공기가 빠지다 차가운 하얀 김이나 순수 냉매 냄새가 나기 시작하면 즉시 밸브를 잠금</span></div>
       <div class="chk-row"><input type="checkbox"><span><b>안정화 후 반복 확인:</b> 배출 후 2~3분 기다려 정지 고압이 외기 포화압력 부근으로 떨어질 때까지만 소량씩 반복 배출</span></div>
       <div class="chk-row"><input type="checkbox"><span><b>재발 방지 점검:</b> 비눗물로 밸브 스템·플레어·캡 미세 누설 부위를 찾아 조이고, 펌프다운 시 저압이 진공(-)으로 내려가지 않게 LPS 컷아웃 압력 조정</span></div>
       <div class="warn-box">주의: 운전 중 고압이 높다는 이유만으로 정지 압력 확인 없이 가스를 빼면 정상 R-22 냉매만 손실됩니다. 또한 한 번에 길게 열지 말고 반드시 짧게 끊어 빼세요.</div>
@@ -641,7 +669,7 @@
     <div class="acc-body">
       <div class="chk-row"><input type="checkbox"><span>냉동기 운전 정지 및 응축기·수액기 열이 외기와 같아지도록 냉각(30분~1시간 이상)</span></div>
       <div class="chk-row"><input type="checkbox"><span>응축기 상단 또는 수액기 상부 고압 서비스 포트에 게이지 연결 후 정지 압력 확인</span></div>
-      <div class="chk-row"><input type="checkbox"><span>상부 포트를 아주 살짝 열어 짧게(1~2초) 끊어 배출한 뒤 즉시 잠금</span></div>
+      <div class="chk-row"><input type="checkbox"><span>상부 포트를 아주 살짝 열어 짧게(1~2초) 끊어 배출하되, 하얀 김이나 냉매 냄새가 나오면 즉시 잠금</span></div>
       <div class="chk-row"><input type="checkbox"><span>2~3분 대기 후 정지 압력이 외기 R-22 포화압력 부근으로 내려왔는지 확인</span></div>
       <div class="chk-row"><input type="checkbox"><span>게이지 분리 후 서비스 포트 캡 단단히 체결 및 비눗물 누설 확인</span></div>
     </div>
@@ -684,7 +712,7 @@
     </button>
     <div class="acc-body">
       <div class="chk-row"><input type="checkbox"><span>운전 중 수액기 출구 밸브 잠금 → LP Cut 자동 정지(펌프다운) 후 메인 차단기 OFF</span></div>
-      <div class="chk-row"><input type="checkbox"><span>즉시 브라켓 밸브 잠금 → 유회수 밸브 잠금(배관 긴 곳은 고·저압 밸브도 잠금)</span></div>
+      <div class="chk-row"><input type="checkbox"><span>즉시 브라켓 밸브 잠금 → 유회수 밸브 잠금(컴프레서 구간 완전 고립, 배관 긴 곳은 고·저압 밸브도 잠금)</span></div>
       <div class="chk-row"><input type="checkbox"><span>잔압 배출 후 폐오일 드레인·자석/유면창 청소·새 오일 주입 (또는 필터 코어·가스켓 교체)</span></div>
       <div class="chk-row"><input type="checkbox"><span>[오일교환 시] 수액기 출구·브라켓 포트 연결해 진공(-0.1 MPa) 후 밸브 잠그고 호스 분리</span></div>
       <div class="chk-row"><input type="checkbox"><span>[필터교환 시] 필터·전자변 측 서비스 포트 진공/퍼지 후 수액기 출구 미세 개방 및 잠금</span></div>
@@ -724,7 +752,6 @@
     return 0;
   }
 
-  // 외기 온도(°C) -> R-22 포화 게이지압력(kgf/cm²) 환산
   function tToKg(tempC) {
     if (tempC <= r22Table[0][1]) return r22Table[0][0];
     const last = r22Table[r22Table.length - 1];
@@ -836,7 +863,7 @@
     if (diffKg >= 1.2) {
       cls = 'c-danger';
       status = '불응축가스 의심 (+' + diffKg.toFixed(2) + ' kgf/cm²)';
-      msg = '냉각 완료 상태에서 압력이 높습니다. 응축기·수액기 상부 포트에서 짧게 끊어 가스를 배출하세요.';
+      msg = '냉각 완료 상태에서 압력이 높습니다. 상부 포트에서 짧게 끊어 빼다 하얀 김·냉매 냄새가 나면 즉시 잠그세요.';
     } else if (diffKg >= 0.6) {
       cls = 'c-warn';
       status = '소폭 높음 (+' + diffKg.toFixed(2) + ' kgf/cm²)';
@@ -897,13 +924,12 @@
     let shCls = 'c-ok', shStatus = '정상 (5~8°C)', shMsg = '증발 및 압축기 흡입 과열도 적정.';
     if (sh < 5) {
       shCls = 'c-danger';
-      shStatus = '과열도 낮음 (< 5°C · 액백 위험)';
-      scMsg = '';
-      shMsg = 'TXV 과다 개방(시계 방향으로 조여 유량 감소), 감온통 밀착·단열 불량, 증발기 팬/성에/저부하 점검.';
+      shStatus = '과열도 낮음 (< 5°C · 액백 주의)';
+      shMsg = 'TXV 과다 개방(시계 방향 조여 유량 감소), 감온통 밀착·단열 불량, 증발기 팬·성에·저부하 점검.';
     } else if (sh > 8) {
       shCls = 'c-warn';
       shStatus = '과열도 높음 (> 8°C · 냉력 저하)';
-      shMsg = 'TXV 개도 부족(반시계 방향으로 열어 유량 증가), 냉매 부족(토출 90°C↑·기포), 감온통 접촉 점검.';
+      shMsg = 'TXV 개도 부족(반시계 방향 열어 유량 증가), 냉매 부족(토출 90°C↑·기포), 감온통 접촉 점검.';
     }
     document.getElementById('sh-result').innerHTML = `
       <div class="result-main">
