@@ -1,11 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>R-22 냉동기 일상점검 기록장 v1.1</title>
+<title>R-22 냉동기 일상점검 기록장 v1.2</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
 <style>
   :root {
@@ -311,7 +311,7 @@
   <div>
     <div class="badges">
       <span class="badge">R-22 · -20°C</span>
-      <span class="badge">구글시트 연동</span>
+      <span class="badge">최근 7일 시트 조회</span>
     </div>
     <h1>냉동기 일상점검 기록</h1>
   </div>
@@ -328,7 +328,7 @@
     <button type="button" class="unit-btn active" data-unit="A냉동고 1호기" onclick="selectUnit(this)">A냉동고 1호기</button>
     <button type="button" class="unit-btn" data-unit="A냉동고 2호기 (10HP)" onclick="selectUnit(this)">A냉동고 2호기 (10HP)</button>
     <button type="button" class="unit-btn" data-unit="B냉동고 1호기" onclick="selectUnit(this)">B냉동고 1호기</button>
-    <button type="button" class="unit-btn" data-unit="B냉동고 2호기 (10HP)" onclick="selectUnit(this)">B냉동고 2호기</button>
+    <button type="button" class="unit-btn" data-unit="B냉동고 2호기 (10HP)" onclick="selectUnit(this)">B냉동고 2호기 (10HP)</button>
     <button type="button" class="unit-btn" data-unit="B냉동고 3호기 (10HP)" onclick="selectUnit(this)" style="grid-column: span 2;">B냉동고 3호기 (10HP)</button>
   </div>
 
@@ -406,7 +406,7 @@
 
 <div class="card">
   <div class="card-title">
-    <span>3. 이 기기 저장 기록</span>
+    <span>3. 최근 7일 저장 기록</span>
     <span class="pill" id="log-count">0건</span>
   </div>
 
@@ -416,11 +416,12 @@
       <option value="A냉동고 1호기">A냉동고 1호기</option>
       <option value="A냉동고 2호기 (10HP)">A냉동고 2호기 (10HP)</option>
       <option value="B냉동고 1호기">B냉동고 1호기</option>
-      <option value="B냉동고 2호기">B냉동고 2호기</option>
+      <option value="B냉동고 2호기 (10HP)">B냉동고 2호기 (10HP)</option>
       <option value="B냉동고 3호기 (10HP)">B냉동고 3호기 (10HP)</option>
     </select>
+    <button type="button" class="btn-sub" onclick="fetchSheetLogs(true)">시트 새로고침</button>
     <button type="button" class="btn-sub" onclick="exportCsv()">CSV 내려받기</button>
-    <button type="button" class="btn-danger-sm" onclick="clearAllLogs()">전체 삭제</button>
+    <button type="button" class="btn-danger-sm" onclick="clearAllLogs()">기기 기록 삭제</button>
   </div>
 
   <div id="log-list"></div>
@@ -432,7 +433,9 @@
   const SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxz5Wilh2frOhU-rW5O62Z1Zfe2kWdQX_khMuoEbRDHBWW6quhHh6riEb_UfVG29c7x/exec';
 
   const STORAGE_KEY = 'r22_daily_inspection_logs_v1';
+  const DAYS_WINDOW = 7;
   let selectedUnit = 'A냉동고 1호기';
+  let sheetLogsCache = [];
 
   const r22Table = [
     [-0.3, -45.0], [0.0, -40.8], [0.2, -37.2], [0.4, -34.0], [0.6, -31.0],
@@ -484,6 +487,13 @@
     if (v === '') return null;
     const n = parseFloat(v);
     return Number.isNaN(n) ? null : n;
+  }
+
+  function isWithinLastDays(dtStr, days) {
+    if (!dtStr) return true;
+    const d = new Date(String(dtStr).replace(' ', 'T'));
+    if (isNaN(d.getTime())) return true;
+    return d.getTime() >= Date.now() - days * 24 * 60 * 60 * 1000;
   }
 
   function analyzeRef(data) {
@@ -628,7 +638,7 @@
     `;
   }
 
-  function loadLogs() {
+  function loadLocalLogs() {
     try {
       return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     } catch (e) {
@@ -636,8 +646,42 @@
     }
   }
 
-  function saveLogs(list) {
+  function saveLocalLogs(list) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  }
+
+  function getCombinedRecentLogs() {
+    const localRecent = loadLocalLogs().filter(x => isWithinLastDays(x.dt, DAYS_WINDOW));
+    const sheetRecent = sheetLogsCache.filter(x => isWithinLastDays(x.dt, DAYS_WINDOW));
+
+    const seen = new Set();
+    const merged = [];
+
+    [...localRecent, ...sheetRecent].forEach(item => {
+      const key = `${item.dt || ''}|${item.unit || ''}|${item.hp ?? ''}|${item.lp ?? ''}|${item.memo || ''}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        merged.push(item);
+      }
+    });
+
+    merged.sort((a, b) => String(b.dt || '').localeCompare(String(a.dt || '')));
+    return merged;
+  }
+
+  async function fetchSheetLogs(notify) {
+    if (!SHEET_WEBHOOK_URL || !SHEET_WEBHOOK_URL.startsWith('http')) return;
+    try {
+      const res = await fetch(`${SHEET_WEBHOOK_URL}?days=${DAYS_WINDOW}`);
+      const data = await res.json();
+      if (data && Array.isArray(data.logs)) {
+        sheetLogsCache = data.logs;
+        renderLogs();
+        if (notify) showToast('최근 7일 시트 기록 갱신됨');
+      }
+    } catch (e) {
+      if (notify) showToast('시트 조회 실패(기기 기록 표시 중)');
+    }
   }
 
   async function sendToSheet(finalData) {
@@ -686,9 +730,9 @@
     }
     finalData.id = Date.now() + '_' + Math.random().toString(36).slice(2, 6);
 
-    const list = loadLogs();
+    const list = loadLocalLogs();
     list.unshift(finalData);
-    saveLogs(list);
+    saveLocalLogs(list);
     renderLogs();
 
     saveBtn.disabled = true;
@@ -699,10 +743,11 @@
 
     if (sheetResult.sent) {
       showToast('저장 완료 · 구글 시트 전송됨');
+      setTimeout(() => fetchSheetLogs(false), 1200);
     } else if (sheetResult.reason === 'no_url') {
       showToast('저장 완료(시트 주소 미입력)');
     } else {
-      showToast('폰 저장 완료 · 시트 전송 실패');
+      showToast('기기 저장 완료 · 시트 전송 실패');
     }
   }
 
@@ -718,34 +763,38 @@
   }
 
   function deleteLog(id) {
-    const next = loadLogs().filter(item => item.id !== id);
-    saveLogs(next);
+    const next = loadLocalLogs().filter(item => item.id !== id);
+    saveLocalLogs(next);
+    sheetLogsCache = sheetLogsCache.filter(item => item.id !== id);
     renderLogs();
-    showToast('이 기기 기록 1건 삭제됨');
+    showToast('기록 1건 삭제됨');
   }
 
   function clearAllLogs() {
-    if (!loadLogs().length) return;
-    if (!confirm('이 기기에 저장된 기록을 모두 삭제할까요? (구글 시트 기록은 유지됩니다)')) return;
-    saveLogs([]);
+    if (!loadLocalLogs().length) {
+      showToast('이 기기에 삭제할 기록이 없습니다');
+      return;
+    }
+    if (!confirm('이 기기에 저장된 기록을 삭제할까요? (구글 시트 기록은 유지됩니다)')) return;
+    saveLocalLogs([]);
     renderLogs();
-    showToast('이 기기 전체 기록 삭제됨');
+    showToast('이 기기 기록 삭제됨');
   }
 
   function fmtVal(v, suffix) {
-    return (v === null || v === undefined) ? '-' : (v + suffix);
+    return (v === null || v === undefined || v === '') ? '-' : (v + suffix);
   }
 
   function renderLogs() {
     const filter = document.getElementById('filter-unit').value;
-    const all = loadLogs();
-    const filtered = filter === 'ALL' ? all : all.filter(x => x.unit === filter);
+    const recent = getCombinedRecentLogs();
+    const filtered = filter === 'ALL' ? recent : recent.filter(x => x.unit === filter);
 
     document.getElementById('log-count').textContent = filtered.length + '건';
     const container = document.getElementById('log-list');
 
     if (!filtered.length) {
-      container.innerHTML = '<div class="empty-box">이 기기에 저장된 기록이 없습니다.<br>기록을 저장하면 구글 시트에도 함께 쌓입니다.</div>';
+      container.innerHTML = '<div class="empty-box">최근 7일 내 표시할 기록이 없습니다.<br>기록을 저장하면 기기와 구글 시트에 함께 쌓입니다.</div>';
       return;
     }
 
@@ -779,16 +828,18 @@
             ${extraCalc.length ? `<br><span style="color:var(--primary);">환산: ${extraCalc.join(' · ')}</span>` : ''}
           </div>
           ${item.memo ? `<div class="log-memo">메모: ${item.memo}</div>` : ''}
-          <div class="log-actions">
-            <button type="button" class="btn-del" onclick="deleteLog('${item.id}')">삭제</button>
-          </div>
+          ${!item.fromSheet ? `
+            <div class="log-actions">
+              <button type="button" class="btn-del" onclick="deleteLog('${item.id}')">삭제</button>
+            </div>
+          ` : ''}
         </div>
       `;
     }).join('');
   }
 
   function exportCsv() {
-    const list = loadLogs();
+    const list = getCombinedRecentLogs();
     if (!list.length) {
       showToast('내려받을 기록이 없습니다');
       return;
@@ -824,7 +875,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'r22_inspection_log.csv';
+    a.download = 'r22_inspection_log_7days.csv';
     a.click();
     URL.revokeObjectURL(url);
     showToast('CSV 파일 다운로드 완료');
@@ -833,6 +884,7 @@
   setNowDateTime();
   updateRefPreview();
   renderLogs();
+  fetchSheetLogs(false);
 </script>
 </body>
 </html>
