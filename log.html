@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>R-22 냉동기 일상점검 기록장 v1.5</title>
+<title>R-22 냉동기 일상점검 기록장 v1.6</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
 <style>
   :root {
@@ -182,12 +182,7 @@
     display: grid;
     grid-template-columns: 1fr;
     gap: 10px;
-  }
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 10px;
+    margin-bottom: 11px;
   }
   .grid-3 {
     display: grid;
@@ -398,17 +393,18 @@
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(2, 6, 23, 0.85);
+    background: rgba(2, 6, 23, 0.88);
     z-index: 1000;
     overflow-y: auto;
-    padding: 16px 10px 40px;
+    overflow-x: hidden;
+    padding: 12px 8px 40px;
   }
   .a4-modal-backdrop.open {
     display: block;
   }
   .a4-toolbar {
     max-width: 210mm;
-    margin: 0 auto 12px;
+    margin: 0 auto 10px;
     background: #131c31;
     border: 1px solid #334155;
     border-radius: 12px;
@@ -449,27 +445,34 @@
     font-weight: 700;
     cursor: pointer;
   }
+  .a4-scale-stage {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
 
-  /* A4 인쇄 시트 양식 (업로드 파일 양식 기반) */
+  /* A4 인쇄 시트 양식 (상단·좌측 서류철 여백 확보 + 글자/칸 높이 확대) */
   .print-sheet {
-    --border-thin: 1px solid #9aa0a6;
+    --border-thin: 1px solid #8c9298;
     --border-thick: 2.5px solid #111111;
     --bg-head: #f1f3f4;
     width: 210mm;
     min-height: 297mm;
-    margin: 0 auto;
     background: #ffffff;
     color: #111111;
-    padding: 10mm 12mm;
+    padding: 18mm 10mm 10mm 15mm;
     font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    transform-origin: top center;
+    flex-shrink: 0;
   }
   .sheet-title {
     text-align: center;
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 700;
-    letter-spacing: 1px;
-    margin: 0 0 8px;
+    letter-spacing: 1.5px;
+    margin: 0 0 10px;
     color: #111;
   }
   .sheet-meta {
@@ -477,29 +480,30 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 6px;
-    font-size: 12px;
+    font-size: 12.5px;
     border-top: var(--border-thick);
     border-bottom: var(--border-thick);
-    padding: 6px 4px;
+    padding: 7px 6px;
     margin-bottom: 8px;
     color: #111;
   }
   .sheet-guide {
-    font-size: 11px;
+    font-size: 11.5px;
     color: #333;
-    margin-bottom: 6px;
+    margin-bottom: 7px;
   }
   table.log-table {
     width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
-    font-size: 11px;
+    font-size: 12px;
+    line-height: 1.35;
     color: #111;
   }
   table.log-table th,
   table.log-table td {
     border: var(--border-thin);
-    padding: 3.5px 4px;
+    padding: 5.5px 5px;
     text-align: center;
     vertical-align: middle;
     word-break: keep-all;
@@ -509,6 +513,7 @@
     border-top: var(--border-thick);
     border-bottom: var(--border-thick);
     font-weight: 700;
+    padding: 6.5px 5px;
   }
   tr.group-start td,
   tr.group-start th {
@@ -520,30 +525,31 @@
   }
   td.item-col {
     text-align: left;
-    padding-left: 6px;
+    padding-left: 8px;
   }
   .action-section-title {
-    font-size: 12.5px;
+    font-size: 13.5px;
     font-weight: 700;
-    margin: 10px 0 4px;
+    margin: 12px 0 5px;
     color: #111;
   }
   table.action-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 11px;
+    font-size: 12px;
     color: #111;
   }
   table.action-table th,
   table.action-table td {
     border: var(--border-thin);
-    padding: 4px 6px;
-    height: 22px;
+    padding: 6px 7px;
+    height: 30px;
   }
   table.action-table thead th {
     background: var(--bg-head);
     border-top: var(--border-thick);
     border-bottom: var(--border-thick);
+    height: 28px;
   }
 
   @media print {
@@ -561,16 +567,21 @@
     .a4-toolbar {
       display: none !important;
     }
+    .a4-scale-stage {
+      height: auto !important;
+      display: block !important;
+    }
     .print-sheet {
       width: 100% !important;
       min-height: auto !important;
       box-shadow: none !important;
       padding: 0 !important;
       margin: 0 !important;
+      transform: none !important;
     }
     @page {
       size: A4 portrait;
-      margin: 8mm;
+      margin: 18mm 9mm 9mm 15mm;
     }
   }
 </style>
@@ -610,18 +621,15 @@
     <button type="button" class="unit-btn" data-unit="B냉동고 3호기 (10HP)" onclick="selectUnit(this)" style="grid-column: span 2;">B냉동고 3호기 (10HP)</button>
   </div>
 
-  <div class="grid-2">
+  <div class="grid-1">
     <div>
       <label>점검 일시</label>
-      <input type="datetime-local" id="log-dt">
+      <input type="datetime-local" id="log-dt" onchange="renderA4Sheet()">
     </div>
     <div>
       <label>점검자 이름</label>
       <input type="text" id="inspector-name" placeholder="이름 입력" oninput="renderA4Sheet()">
     </div>
-  </div>
-
-  <div class="grid-1" style="margin-bottom: 11px;">
     <div>
       <label>고내 온도 (°C · 기본 -20)</label>
       <input type="number" step="0.1" id="room-temp" value="-20.0" oninput="updateRefPreview()">
@@ -814,55 +822,57 @@
     </div>
   </div>
 
-  <main class="print-sheet">
-    <h1 class="sheet-title">냉동창고 일일 점검 일지</h1>
-    <div class="sheet-meta">
-      <div><strong>점검 일자:</strong> <span id="outDate">-</span></div>
-      <div><strong>점검 시각:</strong> <span id="outTime">-</span></div>
-      <div><strong>기준 온도:</strong> -20℃ 고정 (정상 -18~-20℃)</div>
-      <div><strong>점검자:</strong> <span id="outInspector">____________</span> (인)</div>
-    </div>
-    <div class="sheet-guide">
-      ※ 설비별 증상 복수 체크(✓) 가능 / 설비 경계는 굵은 선, 동일 설비 내 세부 항목 사이는 가는 선으로 구분
-    </div>
+  <div class="a4-scale-stage" id="a4-scale-stage">
+    <main class="print-sheet" id="print-sheet">
+      <h1 class="sheet-title">냉동창고 일일 점검 일지</h1>
+      <div class="sheet-meta">
+        <div><strong>점검 일자:</strong> <span id="outDate">-</span></div>
+        <div><strong>점검 시각:</strong> <span id="outTime">-</span></div>
+        <div><strong>기준 온도:</strong> -20℃ 고정 (정상 -18~-20℃)</div>
+        <div><strong>점검자:</strong> <span id="outInspector">____________</span> (인)</div>
+      </div>
+      <div class="sheet-guide">
+        ※ 설비별 증상 복수 체크(✓) 가능 / 설비 경계는 굵은 선, 동일 설비 내 세부 항목 사이는 가는 선으로 구분
+      </div>
 
-    <table class="log-table">
-      <colgroup>
-        <col style="width: 14%;">
-        <col style="width: 31%;">
-        <col style="width: 11%;">
-        <col style="width: 11%;">
-        <col style="width: 11%;">
-        <col style="width: 11%;">
-        <col style="width: 11%;">
-      </colgroup>
-      <thead>
-        <tr>
-          <th>구분</th>
-          <th>점검 항목 (복수 선택)</th>
-          <th>A1호</th>
-          <th>A2호</th>
-          <th>B1호</th>
-          <th>B2호</th>
-          <th>B3호</th>
-        </tr>
-      </thead>
-      <tbody id="sheetBody"></tbody>
-    </table>
+      <table class="log-table">
+        <colgroup>
+          <col style="width: 14%;">
+          <col style="width: 31%;">
+          <col style="width: 11%;">
+          <col style="width: 11%;">
+          <col style="width: 11%;">
+          <col style="width: 11%;">
+          <col style="width: 11%;">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>구분</th>
+            <th>점검 항목 (복수 선택)</th>
+            <th>A1호</th>
+            <th>A2호</th>
+            <th>B1호</th>
+            <th>B2호</th>
+            <th>B3호</th>
+          </tr>
+        </thead>
+        <tbody id="sheetBody"></tbody>
+      </table>
 
-    <div class="action-section-title">이상 발생 및 조치 기록</div>
-    <table class="action-table">
-      <thead>
-        <tr>
-          <th style="width: 12%;">호기</th>
-          <th style="width: 18%;">설비 구분</th>
-          <th style="width: 34%;">이상 증상</th>
-          <th style="width: 36%;">조치 내용</th>
-        </tr>
-      </thead>
-      <tbody id="actionBody"></tbody>
-    </table>
-  </main>
+      <div class="action-section-title">이상 발생 및 조치 기록</div>
+      <table class="action-table">
+        <thead>
+          <tr>
+            <th style="width: 12%;">호기</th>
+            <th style="width: 18%;">설비 구분</th>
+            <th style="width: 34%;">이상 증상</th>
+            <th style="width: 36%;">조치 내용</th>
+          </tr>
+        </thead>
+        <tbody id="actionBody"></tbody>
+      </table>
+    </main>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1294,9 +1304,27 @@
     return map;
   }
 
+  function fitA4PreviewScale() {
+    const modal = document.getElementById('a4-modal');
+    if (!modal.classList.contains('open')) return;
+    const stage = document.getElementById('a4-scale-stage');
+    const sheet = document.getElementById('print-sheet');
+
+    sheet.style.transform = 'none';
+    stage.style.height = 'auto';
+
+    const availW = Math.max(280, window.innerWidth - 16);
+    const sheetW = sheet.offsetWidth || 794;
+    const scale = availW < sheetW ? (availW / sheetW) : 1;
+
+    sheet.style.transform = `scale(${scale})`;
+    stage.style.height = Math.ceil(sheet.offsetHeight * scale) + 'px';
+  }
+
   function openA4Sheet() {
     renderA4Sheet();
     document.getElementById('a4-modal').classList.add('open');
+    requestAnimationFrame(fitA4PreviewScale);
   }
 
   function closeA4Sheet() {
@@ -1304,7 +1332,7 @@
   }
 
   function handleBackdropClick(e) {
-    if (e.target.id === 'a4-modal') {
+    if (e.target.id === 'a4-modal' || e.target.id === 'a4-scale-stage') {
       closeA4Sheet();
     }
   }
@@ -1384,7 +1412,7 @@
     });
 
     const actionBody = document.getElementById('actionBody');
-    const minRows = Math.max(3, actionLogs.length);
+    const minRows = Math.max(4, actionLogs.length);
     let actionHtml = '';
     for (let i = 0; i < minRows; i++) {
       const row = actionLogs[i];
@@ -1402,6 +1430,7 @@
       }
     }
     actionBody.innerHTML = actionHtml;
+    fitA4PreviewScale();
   }
 
   async function fetchSheetLogs(notify) {
@@ -1637,6 +1666,15 @@
     URL.revokeObjectURL(url);
     showToast('CSV 파일 다운로드 완료');
   }
+
+  window.addEventListener('resize', fitA4PreviewScale);
+  window.addEventListener('beforeprint', () => {
+    const sheet = document.getElementById('print-sheet');
+    const stage = document.getElementById('a4-scale-stage');
+    if (sheet) sheet.style.transform = 'none';
+    if (stage) stage.style.height = 'auto';
+  });
+  window.addEventListener('afterprint', fitA4PreviewScale);
 
   const savedInspector = localStorage.getItem(INSPECTOR_KEY);
   if (savedInspector) {
