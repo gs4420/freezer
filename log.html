@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>R-22 냉동기 일상점검 기록장 v1.3</title>
+<title>R-22 냉동기 일상점검 기록장 v1.4</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
 <style>
   :root {
@@ -122,7 +122,7 @@
     border-color: var(--primary);
   }
   .chip-group {
-    margin-bottom: 11px;
+    margin-bottom: 12px;
   }
   .chip-group:last-child {
     margin-bottom: 0;
@@ -170,12 +170,6 @@
     display: grid;
     grid-template-columns: 1fr;
     gap: 10px;
-  }
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 10px;
   }
   .grid-3 {
     display: grid;
@@ -394,7 +388,7 @@
   <div>
     <div class="badges">
       <span class="badge">R-22 · -20°C</span>
-      <span class="badge">일상점검 간편입력</span>
+      <span class="badge">분리점검 · 복수선택</span>
     </div>
     <h1>냉동기 일상점검 기록</h1>
   </div>
@@ -428,8 +422,8 @@
   </div>
 
   <div class="chip-group">
-    <label>운전 상태</label>
-    <div class="chip-row" data-field="runState">
+    <label>운전 상태 (단일 선택)</label>
+    <div class="chip-row" data-field="runState" data-multi="false">
       <button type="button" class="chip-btn active ok" data-val="가동중" data-sev="ok" onclick="selectChip(this)">가동중</button>
       <button type="button" class="chip-btn" data-val="정지(온도도달)" data-sev="info" onclick="selectChip(this)">정지(온도도달)</button>
       <button type="button" class="chip-btn" data-val="제상중" data-sev="info" onclick="selectChip(this)">제상중</button>
@@ -442,7 +436,7 @@
 <div class="card">
   <div class="card-title">
     <span>2. 압력계 · 현장 육안 점검</span>
-    <span class="pill">터치 선택</span>
+    <span class="pill">이상 복수선택</span>
   </div>
 
   <div class="grid-3">
@@ -461,55 +455,81 @@
   </div>
 
   <div class="chip-group">
-    <label>필터 전후단 상태</label>
-    <div class="chip-row" data-field="filterState">
-      <button type="button" class="chip-btn active ok" data-val="정상(온도차없음)" data-sev="ok" onclick="selectChip(this)">정상(온도차없음)</button>
-      <button type="button" class="chip-btn" data-val="온도차·결로" data-sev="warn" onclick="selectChip(this)">온도차·결로</button>
-      <button type="button" class="chip-btn" data-val="성에발생(막힘)" data-sev="danger" onclick="selectChip(this)">성에발생(막힘)</button>
+    <label>필터 전후단 상태 (복수 선택)</label>
+    <div class="chip-row" data-field="filterState" data-multi="true">
+      <button type="button" class="chip-btn active ok" data-val="정상" data-normal="true" data-sev="ok" onclick="selectChip(this)">정상</button>
+      <button type="button" class="chip-btn" data-val="전후단 온도차" data-sev="warn" onclick="selectChip(this)">전후단 온도차</button>
+      <button type="button" class="chip-btn" data-val="결로 발생" data-sev="warn" onclick="selectChip(this)">결로 발생</button>
+      <button type="button" class="chip-btn" data-val="성에 발생(막힘)" data-sev="danger" onclick="selectChip(this)">성에 발생(막힘)</button>
     </div>
   </div>
 
   <div class="chip-group">
-    <label>사이트글라스 상태</label>
-    <div class="chip-row" data-field="sightState">
-      <button type="button" class="chip-btn active ok" data-val="맑음(정상)" data-sev="ok" onclick="selectChip(this)">맑음(정상)</button>
-      <button type="button" class="chip-btn" data-val="기포약간" data-sev="warn" onclick="selectChip(this)">기포약간</button>
-      <button type="button" class="chip-btn" data-val="거품많음·변색" data-sev="danger" onclick="selectChip(this)">거품많음·변색</button>
+    <label>사이트글라스 상태 (복수 선택)</label>
+    <div class="chip-row" data-field="sightState" data-multi="true">
+      <button type="button" class="chip-btn active ok" data-val="맑음(정상)" data-normal="true" data-sev="ok" onclick="selectChip(this)">맑음(정상)</button>
+      <button type="button" class="chip-btn" data-val="기포 발생" data-sev="warn" onclick="selectChip(this)">기포 발생</button>
+      <button type="button" class="chip-btn" data-val="거품 많음" data-sev="danger" onclick="selectChip(this)">거품 많음</button>
+      <button type="button" class="chip-btn" data-val="색상 변색" data-sev="danger" onclick="selectChip(this)">색상 변색</button>
     </div>
   </div>
 
   <div class="chip-group">
-    <label>압축기 상태 (액백 · 유면 · 포밍)</label>
-    <div class="chip-row" data-field="compState">
-      <button type="button" class="chip-btn active ok" data-val="정상(유면1/2이상)" data-sev="ok" onclick="selectChip(this)">정상(유면1/2이상)</button>
-      <button type="button" class="chip-btn" data-val="유면부족·포밍" data-sev="warn" onclick="selectChip(this)">유면부족·포밍</button>
-      <button type="button" class="chip-btn" data-val="액백의심(과다성에)" data-sev="danger" onclick="selectChip(this)">액백의심(과다성에)</button>
+    <label>압축기 상태 · 액백/유면/포밍 (복수 선택)</label>
+    <div class="chip-row" data-field="compState" data-multi="true">
+      <button type="button" class="chip-btn active ok" data-val="정상" data-normal="true" data-sev="ok" onclick="selectChip(this)">정상</button>
+      <button type="button" class="chip-btn" data-val="유면 부족" data-sev="warn" onclick="selectChip(this)">유면 부족</button>
+      <button type="button" class="chip-btn" data-val="오일 포밍" data-sev="warn" onclick="selectChip(this)">오일 포밍</button>
+      <button type="button" class="chip-btn" data-val="액백 의심(과다성에)" data-sev="danger" onclick="selectChip(this)">액백 의심(과다성에)</button>
     </div>
   </div>
 
   <div class="chip-group">
-    <label>응축기 · 증발기 (팬 · 적상 · 오염)</label>
-    <div class="chip-row" data-field="coilState">
-      <button type="button" class="chip-btn active ok" data-val="정상" data-sev="ok" onclick="selectChip(this)">정상</button>
-      <button type="button" class="chip-btn" data-val="핀오염·적상과다" data-sev="warn" onclick="selectChip(this)">핀오염·적상과다</button>
-      <button type="button" class="chip-btn" data-val="팬정지·동결" data-sev="danger" onclick="selectChip(this)">팬정지·동결</button>
+    <label>응축기 · 실외 (팬 · 오염 — 복수 선택)</label>
+    <div class="chip-row" data-field="condState" data-multi="true">
+      <button type="button" class="chip-btn active ok" data-val="정상" data-normal="true" data-sev="ok" onclick="selectChip(this)">정상</button>
+      <button type="button" class="chip-btn" data-val="팬 이상(소음·진동)" data-sev="warn" onclick="selectChip(this)">팬 이상(소음·진동)</button>
+      <button type="button" class="chip-btn" data-val="팬 정지" data-sev="danger" onclick="selectChip(this)">팬 정지</button>
+      <button type="button" class="chip-btn" data-val="핀·코일 오염(먼지·눈)" data-sev="warn" onclick="selectChip(this)">핀·코일 오염(먼지·눈)</button>
     </div>
   </div>
 
   <div class="chip-group">
-    <label>드레인 · 창고 도어 밀폐 상태</label>
-    <div class="chip-row" data-field="doorDrainState">
-      <button type="button" class="chip-btn active ok" data-val="정상" data-sev="ok" onclick="selectChip(this)">정상</button>
-      <button type="button" class="chip-btn" data-val="도어패킹틈새" data-sev="warn" onclick="selectChip(this)">도어패킹틈새</button>
-      <button type="button" class="chip-btn" data-val="드레인결빙·막힘" data-sev="danger" onclick="selectChip(this)">드레인결빙·막힘</button>
+    <label>증발기 · 실내 (팬 · 적상 — 복수 선택)</label>
+    <div class="chip-row" data-field="evapState" data-multi="true">
+      <button type="button" class="chip-btn active ok" data-val="정상" data-normal="true" data-sev="ok" onclick="selectChip(this)">정상</button>
+      <button type="button" class="chip-btn" data-val="팬 이상" data-sev="warn" onclick="selectChip(this)">팬 이상</button>
+      <button type="button" class="chip-btn" data-val="적상 과다(성에·결빙)" data-sev="warn" onclick="selectChip(this)">적상 과다(성에·결빙)</button>
+      <button type="button" class="chip-btn" data-val="증발기 동결" data-sev="danger" onclick="selectChip(this)">증발기 동결</button>
     </div>
   </div>
 
   <div class="chip-group">
-    <label>소음 · 진동 · 제어반 상태</label>
-    <div class="chip-row" data-field="noiseState">
-      <button type="button" class="chip-btn active ok" data-val="이상없음" data-sev="ok" onclick="selectChip(this)">이상없음</button>
-      <button type="button" class="chip-btn" data-val="배관진동·벨트음" data-sev="warn" onclick="selectChip(this)">배관진동·벨트음</button>
+    <label>드레인 배수 상태 (복수 선택)</label>
+    <div class="chip-row" data-field="drainState" data-multi="true">
+      <button type="button" class="chip-btn active ok" data-val="정상" data-normal="true" data-sev="ok" onclick="selectChip(this)">정상</button>
+      <button type="button" class="chip-btn" data-val="배수 막힘·지연" data-sev="warn" onclick="selectChip(this)">배수 막힘·지연</button>
+      <button type="button" class="chip-btn" data-val="배수관 결빙" data-sev="danger" onclick="selectChip(this)">배수관 결빙</button>
+      <button type="button" class="chip-btn" data-val="누수·역류" data-sev="danger" onclick="selectChip(this)">누수·역류</button>
+    </div>
+  </div>
+
+  <div class="chip-group">
+    <label>창고 도어 밀폐 상태 (복수 선택)</label>
+    <div class="chip-row" data-field="doorState" data-multi="true">
+      <button type="button" class="chip-btn active ok" data-val="밀폐정상" data-normal="true" data-sev="ok" onclick="selectChip(this)">밀폐정상</button>
+      <button type="button" class="chip-btn" data-val="패킹 손상·들뜸" data-sev="warn" onclick="selectChip(this)">패킹 손상·들뜸</button>
+      <button type="button" class="chip-btn" data-val="문 처짐·틈새" data-sev="warn" onclick="selectChip(this)">문 처짐·틈새</button>
+      <button type="button" class="chip-btn" data-val="결로·성애 발생" data-sev="warn" onclick="selectChip(this)">결로·성애 발생</button>
+    </div>
+  </div>
+
+  <div class="chip-group">
+    <label>기타 소음 · 진동 · 제어반 상태 (복수 선택)</label>
+    <div class="chip-row" data-field="noiseState" data-multi="true">
+      <button type="button" class="chip-btn active ok" data-val="이상없음" data-normal="true" data-sev="ok" onclick="selectChip(this)">이상없음</button>
+      <button type="button" class="chip-btn" data-val="배관 진동" data-sev="warn" onclick="selectChip(this)">배관 진동</button>
+      <button type="button" class="chip-btn" data-val="벨트·커버 소음" data-sev="warn" onclick="selectChip(this)">벨트·커버 소음</button>
       <button type="button" class="chip-btn" data-val="타격음·경보발생" data-sev="danger" onclick="selectChip(this)">타격음·경보발생</button>
     </div>
   </div>
@@ -588,13 +608,15 @@
   let sheetLogsCache = [];
 
   const chipState = {
-    runState: { val: '가동중', sev: 'ok' },
-    filterState: { val: '정상(온도차없음)', sev: 'ok' },
-    sightState: { val: '맑음(정상)', sev: 'ok' },
-    compState: { val: '정상(유면1/2이상)', sev: 'ok' },
-    coilState: { val: '정상', sev: 'ok' },
-    doorDrainState: { val: '정상', sev: 'ok' },
-    noiseState: { val: '이상없음', sev: 'ok' }
+    runState: ['가동중'],
+    filterState: ['정상'],
+    sightState: ['맑음(정상)'],
+    compState: ['정상'],
+    condState: ['정상'],
+    evapState: ['정상'],
+    drainState: ['정상'],
+    doorState: ['밀폐정상'],
+    noiseState: ['이상없음']
   };
 
   const r22Table = [
@@ -642,28 +664,59 @@
     selectedUnit = btn.dataset.unit;
   }
 
+  function syncChipRowUI(field) {
+    const row = document.querySelector(`.chip-row[data-field="${field}"]`);
+    if (!row) return;
+    const selectedVals = chipState[field] || [];
+    row.querySelectorAll('.chip-btn').forEach(btn => {
+      const isAct = selectedVals.includes(btn.dataset.val);
+      btn.className = 'chip-btn' + (isAct ? ` active ${btn.dataset.sev || 'ok'}` : '');
+    });
+  }
+
   function selectChip(btn) {
     const row = btn.closest('.chip-row');
     const field = row.dataset.field;
-    row.querySelectorAll('.chip-btn').forEach(b => b.className = 'chip-btn');
-    const sev = btn.dataset.sev || 'ok';
-    btn.classList.add('active', sev);
-    chipState[field] = { val: btn.dataset.val, sev };
+    const isMulti = row.dataset.multi === 'true';
+    const val = btn.dataset.val;
+    const isNormal = btn.dataset.normal === 'true';
+
+    if (!isMulti) {
+      chipState[field] = [val];
+      syncChipRowUI(field);
+      updateRefPreview();
+      return;
+    }
+
+    const normalBtn = row.querySelector('.chip-btn[data-normal="true"]');
+    const normalVal = normalBtn ? normalBtn.dataset.val : '정상';
+    let arr = [...(chipState[field] || [])];
+
+    if (isNormal) {
+      arr = [normalVal];
+    } else {
+      arr = arr.filter(x => x !== normalVal);
+      if (arr.includes(val)) {
+        arr = arr.filter(x => x !== val);
+      } else {
+        arr.push(val);
+      }
+      if (arr.length === 0) {
+        arr = [normalVal];
+      }
+    }
+
+    chipState[field] = arr;
+    syncChipRowUI(field);
     updateRefPreview();
   }
 
   function resetChips() {
     document.querySelectorAll('.chip-row').forEach(row => {
       const field = row.dataset.field;
-      const btns = row.querySelectorAll('.chip-btn');
-      btns.forEach((b, idx) => {
-        b.className = 'chip-btn';
-        if (idx === 0) {
-          const sev = b.dataset.sev || 'ok';
-          b.classList.add('active', sev);
-          chipState[field] = { val: b.dataset.val, sev };
-        }
-      });
+      const firstBtn = row.querySelector('.chip-btn');
+      chipState[field] = firstBtn ? [firstBtn.dataset.val] : [];
+      syncChipRowUI(field);
     });
   }
 
@@ -681,15 +734,32 @@
     return d.getTime() >= Date.now() - days * 24 * 60 * 60 * 1000;
   }
 
+  function listToStr(v) {
+    if (Array.isArray(v)) return v.join(', ');
+    return v ? String(v) : '';
+  }
+
   function formatCheckSummary(d) {
     const parts = [];
-    if (d.runState) parts.push('운전:' + d.runState);
-    if (d.filterState) parts.push('필터:' + d.filterState);
-    if (d.sightState) parts.push('액면:' + d.sightState);
-    if (d.compState) parts.push('압축기:' + d.compState);
-    if (d.coilState) parts.push('열교환기:' + d.coilState);
-    if (d.doorDrainState) parts.push('도어/드레인:' + d.doorDrainState);
-    if (d.noiseState) parts.push('소음/진동:' + d.noiseState);
+    const runStr = listToStr(d.runState);
+    const filterStr = listToStr(d.filterState);
+    const sightStr = listToStr(d.sightState);
+    const compStr = listToStr(d.compState);
+    const condStr = listToStr(d.condState);
+    const evapStr = listToStr(d.evapState);
+    const drainStr = listToStr(d.drainState);
+    const doorStr = listToStr(d.doorState);
+    const noiseStr = listToStr(d.noiseState);
+
+    if (runStr) parts.push('운전:' + runStr);
+    if (filterStr) parts.push('필터:' + filterStr);
+    if (sightStr) parts.push('액면:' + sightStr);
+    if (compStr) parts.push('압축기:' + compStr);
+    if (condStr) parts.push('응축기(실외):' + condStr);
+    if (evapStr) parts.push('증발기(실내):' + evapStr);
+    if (drainStr) parts.push('드레인:' + drainStr);
+    if (doorStr) parts.push('도어:' + doorStr);
+    if (noiseStr) parts.push('기타/소음:' + noiseStr);
     return parts.join(' · ');
   }
 
@@ -703,39 +773,34 @@
       else if (lv === 'warn' && level !== 'danger') level = 'warn';
     };
 
-    if (data.runState === '트립정지') {
+    const runArr = Array.isArray(data.runState) ? data.runState : [data.runState || '가동중'];
+    if (runArr.includes('트립정지')) {
       notes.push('트립정지 확인 필요');
       setLevel('danger');
-    } else if (data.runState && data.runState !== '가동중') {
-      notes.push(data.runState + ' 상태');
+    } else if (!runArr.includes('가동중')) {
+      notes.push(runArr.join(', ') + ' 상태');
     }
 
-    if (data.filterState && !data.filterState.startsWith('정상')) {
-      notes.push('필터 ' + data.filterState);
-      setLevel(data.filterState.includes('성에') ? 'danger' : 'warn');
-    }
-    if (data.sightState && !data.sightState.startsWith('맑음')) {
-      notes.push('사이트글라스 ' + data.sightState);
-      setLevel(data.sightState.includes('많음') ? 'danger' : 'warn');
-    }
-    if (data.compState && !data.compState.startsWith('정상')) {
-      notes.push('압축기 ' + data.compState);
-      setLevel(data.compState.includes('액백') ? 'danger' : 'warn');
-    }
-    if (data.coilState && data.coilState !== '정상') {
-      notes.push('열교환기 ' + data.coilState);
-      setLevel(data.coilState.includes('정지') ? 'danger' : 'warn');
-    }
-    if (data.doorDrainState && data.doorDrainState !== '정상') {
-      notes.push(data.doorDrainState);
-      setLevel(data.doorDrainState.includes('결빙') ? 'danger' : 'warn');
-    }
-    if (data.noiseState && data.noiseState !== '이상없음') {
-      notes.push(data.noiseState);
-      setLevel(data.noiseState.includes('타격') ? 'danger' : 'warn');
-    }
+    const checkGroup = (raw, label, normalPrefixes, dangerWords) => {
+      const arr = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+      const abnormal = arr.filter(x => !normalPrefixes.some(p => String(x).startsWith(p)));
+      if (abnormal.length) {
+        notes.push(`${label} ${abnormal.join(', ')}`);
+        const hasDanger = abnormal.some(x => dangerWords.some(w => String(x).includes(w)));
+        setLevel(hasDanger ? 'danger' : 'warn');
+      }
+    };
 
-    const isRunning = !data.runState || data.runState === '가동중';
+    checkGroup(data.filterState, '필터', ['정상'], ['성에', '막힘']);
+    checkGroup(data.sightState, '사이트글라스', ['맑음'], ['거품 많음', '변색']);
+    checkGroup(data.compState, '압축기', ['정상'], ['액백']);
+    checkGroup(data.condState, '응축기(실외)', ['정상'], ['정지']);
+    checkGroup(data.evapState, '증발기(실내)', ['정상'], ['동결']);
+    checkGroup(data.drainState, '드레인', ['정상'], ['결빙', '누수', '역류']);
+    checkGroup(data.doorState, '창고 도어', ['밀폐정상'], []);
+    checkGroup(data.noiseState, '소음/진동', ['이상없음'], ['타격음', '경보']);
+
+    const isRunning = runArr.includes('가동중');
 
     if (data.hp !== null && isRunning) {
       if (data.hp > 17 || data.hp < 9.5) {
@@ -829,13 +894,15 @@
       hp: numOrNull('hp'),
       lp: numOrNull('lp'),
       oilP: numOrNull('oil-p'),
-      runState: chipState.runState.val,
-      filterState: chipState.filterState.val,
-      sightState: chipState.sightState.val,
-      compState: chipState.compState.val,
-      coilState: chipState.coilState.val,
-      doorDrainState: chipState.doorDrainState.val,
-      noiseState: chipState.noiseState.val,
+      runState: [...chipState.runState],
+      filterState: [...chipState.filterState],
+      sightState: [...chipState.sightState],
+      compState: [...chipState.compState],
+      condState: [...chipState.condState],
+      evapState: [...chipState.evapState],
+      drainState: [...chipState.drainState],
+      doorState: [...chipState.doorState],
+      noiseState: [...chipState.noiseState],
       liqT: numOrNull('liq-t'),
       sucT: numOrNull('suc-t'),
       disT: numOrNull('dis-t'),
@@ -1077,7 +1144,7 @@
     const headers = [
       '일시', '설비', '운전상태', '고내온도(C)', '고압(kgf/cm2)', '저압(kgf/cm2)',
       '유압(kgf/cm2)', '순수유압(kgf/cm2)', '필터전후단', '사이트글라스',
-      '압축기상태', '열교환기상태', '드레인도어', '소음진동',
+      '압축기상태', '응축기(실외)', '증발기(실내)', '드레인', '창고도어', '소음진동',
       '액관(C)', '흡입관(C)', '토출관(C)', '과냉도(C)', '과열도(C)', '전류(A)', '참고판정', '메모'
     ];
     const rows = list.map(d => {
@@ -1085,18 +1152,20 @@
       const cols = [
         (d.dt || '').replace('T', ' '),
         d.unit,
-        d.runState || '',
+        listToStr(d.runState),
         d.roomT ?? '',
         d.hp ?? '',
         d.lp ?? '',
         d.oilP ?? '',
         r.oilDiff ?? '',
-        d.filterState || '',
-        d.sightState || '',
-        d.compState || '',
-        d.coilState || '',
-        d.doorDrainState || '',
-        d.noiseState || '',
+        listToStr(d.filterState),
+        listToStr(d.sightState),
+        listToStr(d.compState),
+        listToStr(d.condState),
+        listToStr(d.evapState),
+        listToStr(d.drainState),
+        listToStr(d.doorState),
+        listToStr(d.noiseState),
         d.liqT ?? '',
         d.sucT ?? '',
         d.disT ?? '',
