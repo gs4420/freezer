@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>R-22 냉동기 일상점검 기록장 v1.2</title>
+<title>R-22 냉동기 일상점검 기록장 v1.3</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
 <style>
   :root {
@@ -85,12 +85,12 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    font-size: 16px;
+    font-size: 15.5px;
     font-weight: 800;
     margin-bottom: 10px;
   }
   .pill {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     padding: 3px 9px;
     border-radius: 999px;
@@ -121,6 +121,51 @@
     color: #061326;
     border-color: var(--primary);
   }
+  .chip-group {
+    margin-bottom: 11px;
+  }
+  .chip-group:last-child {
+    margin-bottom: 0;
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip-btn {
+    flex: 1 1 auto;
+    min-width: calc(33.33% - 6px);
+    background: var(--bg);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    word-break: keep-all;
+  }
+  .chip-btn.active.ok {
+    background: rgba(34, 197, 94, 0.18);
+    color: #86efac;
+    border-color: var(--ok);
+  }
+  .chip-btn.active.warn {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fde68a;
+    border-color: var(--warn);
+  }
+  .chip-btn.active.danger {
+    background: rgba(239, 68, 68, 0.22);
+    color: #fecaca;
+    border-color: var(--danger);
+  }
+  .chip-btn.active.info {
+    background: rgba(56, 189, 248, 0.2);
+    color: #bae6fd;
+    border-color: var(--primary);
+  }
   .grid-1 {
     display: grid;
     grid-template-columns: 1fr;
@@ -138,7 +183,6 @@
     gap: 8px;
     margin-bottom: 10px;
   }
-  .field { margin-bottom: 0; }
   label {
     display: block;
     font-size: 12px;
@@ -163,19 +207,44 @@
   }
   input[type="number"] { font-size: 16px; font-weight: 800; }
   input:focus, select:focus { border-color: var(--primary); }
+
+  details.precision-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 11px;
+    margin-top: 10px;
+  }
+  details.precision-box summary {
+    list-style: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--primary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  details.precision-box summary::-webkit-details-marker { display: none; }
+  details.precision-box[open] summary {
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--border);
+  }
+
   .ref-box {
     background: var(--card-sub);
     border: 1px solid var(--border);
     border-radius: 11px;
     padding: 10px 12px;
-    margin-top: 8px;
+    margin-top: 10px;
     font-size: 13px;
   }
   .ref-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 3px 0;
+    padding: 2px 0;
   }
   .c-ok { color: var(--ok); }
   .c-warn { color: var(--warn); }
@@ -250,8 +319,17 @@
   .log-time { font-size: 12px; color: var(--muted); }
   .log-metrics {
     font-size: 13px;
-    line-height: 1.5;
+    line-height: 1.55;
     color: #e2e8f0;
+  }
+  .log-checks {
+    margin-top: 6px;
+    padding: 6px 8px;
+    background: #10192d;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #cbd5e1;
+    line-height: 1.5;
   }
   .log-ref {
     margin-top: 6px;
@@ -316,15 +394,16 @@
   <div>
     <div class="badges">
       <span class="badge">R-22 · -20°C</span>
-      <span class="badge">최근 7일 시트 조회</span>
+      <span class="badge">일상점검 간편입력</span>
     </div>
     <h1>냉동기 일상점검 기록</h1>
   </div>
 </div>
 
+<!-- 1. 설비 및 운전 상태 -->
 <div class="card">
   <div class="card-title">
-    <span>1. 설비 선택 및 일시</span>
+    <span>1. 설비 · 일시 · 운전 상태</span>
     <span class="pill">기본 고내 -20°C</span>
   </div>
 
@@ -337,22 +416,33 @@
     <button type="button" class="unit-btn" data-unit="B냉동고 3호기 (10HP)" onclick="selectUnit(this)" style="grid-column: span 2;">B냉동고 3호기 (10HP)</button>
   </div>
 
-  <div class="grid-1">
-    <div class="field">
+  <div class="grid-1" style="margin-bottom: 11px;">
+    <div>
       <label>점검 일시</label>
       <input type="datetime-local" id="log-dt">
     </div>
-    <div class="field">
+    <div>
       <label>고내 온도 (°C · 기본 -20)</label>
       <input type="number" step="0.1" id="room-temp" value="-20.0" oninput="updateRefPreview()">
     </div>
   </div>
+
+  <div class="chip-group">
+    <label>운전 상태</label>
+    <div class="chip-row" data-field="runState">
+      <button type="button" class="chip-btn active ok" data-val="가동중" data-sev="ok" onclick="selectChip(this)">가동중</button>
+      <button type="button" class="chip-btn" data-val="정지(온도도달)" data-sev="info" onclick="selectChip(this)">정지(온도도달)</button>
+      <button type="button" class="chip-btn" data-val="제상중" data-sev="info" onclick="selectChip(this)">제상중</button>
+      <button type="button" class="chip-btn" data-val="트립정지" data-sev="danger" onclick="selectChip(this)">트립정지</button>
+    </div>
+  </div>
 </div>
 
+<!-- 2. 일상점검 계기 및 육안 상태 -->
 <div class="card">
   <div class="card-title">
-    <span>2. 압력 · 배관 온도 · 전류 입력</span>
-    <span class="pill">kgf/cm² · °C · A</span>
+    <span>2. 압력계 · 현장 육안 점검</span>
+    <span class="pill">터치 선택</span>
   </div>
 
   <div class="grid-3">
@@ -370,38 +460,92 @@
     </div>
   </div>
 
-  <div class="grid-3">
-    <div>
-      <label>액관 온도 (°C)</label>
-      <input type="number" step="0.1" id="liq-t" placeholder="34.0" oninput="updateRefPreview()">
-    </div>
-    <div>
-      <label>흡입관 온도 (°C)</label>
-      <input type="number" step="0.1" id="suc-t" placeholder="-23.0" oninput="updateRefPreview()">
-    </div>
-    <div>
-      <label>토출관 온도 (°C)</label>
-      <input type="number" step="0.1" id="dis-t" placeholder="80.0" oninput="updateRefPreview()">
+  <div class="chip-group">
+    <label>필터 전후단 상태</label>
+    <div class="chip-row" data-field="filterState">
+      <button type="button" class="chip-btn active ok" data-val="정상(온도차없음)" data-sev="ok" onclick="selectChip(this)">정상(온도차없음)</button>
+      <button type="button" class="chip-btn" data-val="온도차·결로" data-sev="warn" onclick="selectChip(this)">온도차·결로</button>
+      <button type="button" class="chip-btn" data-val="성에발생(막힘)" data-sev="danger" onclick="selectChip(this)">성에발생(막힘)</button>
     </div>
   </div>
 
-  <div class="grid-2">
+  <div class="chip-group">
+    <label>사이트글라스 상태</label>
+    <div class="chip-row" data-field="sightState">
+      <button type="button" class="chip-btn active ok" data-val="맑음(정상)" data-sev="ok" onclick="selectChip(this)">맑음(정상)</button>
+      <button type="button" class="chip-btn" data-val="기포약간" data-sev="warn" onclick="selectChip(this)">기포약간</button>
+      <button type="button" class="chip-btn" data-val="거품많음·변색" data-sev="danger" onclick="selectChip(this)">거품많음·변색</button>
+    </div>
+  </div>
+
+  <div class="chip-group">
+    <label>압축기 상태 (액백 · 유면 · 포밍)</label>
+    <div class="chip-row" data-field="compState">
+      <button type="button" class="chip-btn active ok" data-val="정상(유면1/2이상)" data-sev="ok" onclick="selectChip(this)">정상(유면1/2이상)</button>
+      <button type="button" class="chip-btn" data-val="유면부족·포밍" data-sev="warn" onclick="selectChip(this)">유면부족·포밍</button>
+      <button type="button" class="chip-btn" data-val="액백의심(과다성에)" data-sev="danger" onclick="selectChip(this)">액백의심(과다성에)</button>
+    </div>
+  </div>
+
+  <div class="chip-group">
+    <label>응축기 · 증발기 (팬 · 적상 · 오염)</label>
+    <div class="chip-row" data-field="coilState">
+      <button type="button" class="chip-btn active ok" data-val="정상" data-sev="ok" onclick="selectChip(this)">정상</button>
+      <button type="button" class="chip-btn" data-val="핀오염·적상과다" data-sev="warn" onclick="selectChip(this)">핀오염·적상과다</button>
+      <button type="button" class="chip-btn" data-val="팬정지·동결" data-sev="danger" onclick="selectChip(this)">팬정지·동결</button>
+    </div>
+  </div>
+
+  <div class="chip-group">
+    <label>드레인 · 창고 도어 밀폐 상태</label>
+    <div class="chip-row" data-field="doorDrainState">
+      <button type="button" class="chip-btn active ok" data-val="정상" data-sev="ok" onclick="selectChip(this)">정상</button>
+      <button type="button" class="chip-btn" data-val="도어패킹틈새" data-sev="warn" onclick="selectChip(this)">도어패킹틈새</button>
+      <button type="button" class="chip-btn" data-val="드레인결빙·막힘" data-sev="danger" onclick="selectChip(this)">드레인결빙·막힘</button>
+    </div>
+  </div>
+
+  <div class="chip-group">
+    <label>소음 · 진동 · 제어반 상태</label>
+    <div class="chip-row" data-field="noiseState">
+      <button type="button" class="chip-btn active ok" data-val="이상없음" data-sev="ok" onclick="selectChip(this)">이상없음</button>
+      <button type="button" class="chip-btn" data-val="배관진동·벨트음" data-sev="warn" onclick="selectChip(this)">배관진동·벨트음</button>
+      <button type="button" class="chip-btn" data-val="타격음·경보발생" data-sev="danger" onclick="selectChip(this)">타격음·경보발생</button>
+    </div>
+  </div>
+
+  <div style="margin-top: 11px;">
+    <label>추가 메모 (필요 시 입력)</label>
+    <input type="text" id="memo" placeholder="예: 제상 직후 확인, 특이사항 없음">
+  </div>
+
+  <!-- 정밀 측정 접이식 영역 -->
+  <details class="precision-box" id="precision-details">
+    <summary>
+      <span>🌡️ 정밀 측정 입력 (배관 온도 · 소비전류 — 선택)</span>
+      <span style="font-size:11.5px; color:var(--muted);">눌러서 펼치기 ▾</span>
+    </summary>
+    <div class="grid-3">
+      <div>
+        <label>액관 온도 (°C)</label>
+        <input type="number" step="0.1" id="liq-t" placeholder="34.0" oninput="updateRefPreview()">
+      </div>
+      <div>
+        <label>흡입관 온도 (°C)</label>
+        <input type="number" step="0.1" id="suc-t" placeholder="-23.0" oninput="updateRefPreview()">
+      </div>
+      <div>
+        <label>토출관 온도 (°C)</label>
+        <input type="number" step="0.1" id="dis-t" placeholder="80.0" oninput="updateRefPreview()">
+      </div>
+    </div>
     <div>
       <label>소비전류 (A)</label>
       <input type="number" step="0.1" id="amp" placeholder="0.0" oninput="updateRefPreview()">
     </div>
-    <div>
-      <label>특이사항 메모</label>
-      <input type="text" id="memo" placeholder="예: 정상 운전, 제상 후 확인">
-    </div>
-  </div>
+  </details>
 
-  <div class="ref-box" id="ref-preview">
-    <div class="ref-row">
-      <span>참고 판정(고내 기본 -20.0°C)</span>
-      <strong style="color:var(--muted);">수치 입력 대기</strong>
-    </div>
-  </div>
+  <div class="ref-box" id="ref-preview"></div>
 
   <div class="btn-row">
     <button type="button" class="btn-save" id="save-btn" onclick="saveLog()">기록 저장</button>
@@ -409,6 +553,7 @@
   </div>
 </div>
 
+<!-- 3. 최근 7일 저장 기록 -->
 <div class="card">
   <div class="card-title">
     <span>3. 최근 7일 저장 기록</span>
@@ -441,6 +586,16 @@
   const DAYS_WINDOW = 7;
   let selectedUnit = 'A냉동고 1호기';
   let sheetLogsCache = [];
+
+  const chipState = {
+    runState: { val: '가동중', sev: 'ok' },
+    filterState: { val: '정상(온도차없음)', sev: 'ok' },
+    sightState: { val: '맑음(정상)', sev: 'ok' },
+    compState: { val: '정상(유면1/2이상)', sev: 'ok' },
+    coilState: { val: '정상', sev: 'ok' },
+    doorDrainState: { val: '정상', sev: 'ok' },
+    noiseState: { val: '이상없음', sev: 'ok' }
+  };
 
   const r22Table = [
     [-0.3, -45.0], [0.0, -40.8], [0.2, -37.2], [0.4, -34.0], [0.6, -31.0],
@@ -487,6 +642,31 @@
     selectedUnit = btn.dataset.unit;
   }
 
+  function selectChip(btn) {
+    const row = btn.closest('.chip-row');
+    const field = row.dataset.field;
+    row.querySelectorAll('.chip-btn').forEach(b => b.className = 'chip-btn');
+    const sev = btn.dataset.sev || 'ok';
+    btn.classList.add('active', sev);
+    chipState[field] = { val: btn.dataset.val, sev };
+    updateRefPreview();
+  }
+
+  function resetChips() {
+    document.querySelectorAll('.chip-row').forEach(row => {
+      const field = row.dataset.field;
+      const btns = row.querySelectorAll('.chip-btn');
+      btns.forEach((b, idx) => {
+        b.className = 'chip-btn';
+        if (idx === 0) {
+          const sev = b.dataset.sev || 'ok';
+          b.classList.add('active', sev);
+          chipState[field] = { val: b.dataset.val, sev };
+        }
+      });
+    });
+  }
+
   function numOrNull(id) {
     const v = document.getElementById(id).value.trim();
     if (v === '') return null;
@@ -501,6 +681,18 @@
     return d.getTime() >= Date.now() - days * 24 * 60 * 60 * 1000;
   }
 
+  function formatCheckSummary(d) {
+    const parts = [];
+    if (d.runState) parts.push('운전:' + d.runState);
+    if (d.filterState) parts.push('필터:' + d.filterState);
+    if (d.sightState) parts.push('액면:' + d.sightState);
+    if (d.compState) parts.push('압축기:' + d.compState);
+    if (d.coilState) parts.push('열교환기:' + d.coilState);
+    if (d.doorDrainState) parts.push('도어/드레인:' + d.doorDrainState);
+    if (d.noiseState) parts.push('소음/진동:' + d.noiseState);
+    return parts.join(' · ');
+  }
+
   function analyzeRef(data) {
     const notes = [];
     let level = 'ok';
@@ -511,17 +703,51 @@
       else if (lv === 'warn' && level !== 'danger') level = 'warn';
     };
 
-    if (data.hp !== null) {
-      if (data.hp > 17 || data.hp < 10) {
+    if (data.runState === '트립정지') {
+      notes.push('트립정지 확인 필요');
+      setLevel('danger');
+    } else if (data.runState && data.runState !== '가동중') {
+      notes.push(data.runState + ' 상태');
+    }
+
+    if (data.filterState && !data.filterState.startsWith('정상')) {
+      notes.push('필터 ' + data.filterState);
+      setLevel(data.filterState.includes('성에') ? 'danger' : 'warn');
+    }
+    if (data.sightState && !data.sightState.startsWith('맑음')) {
+      notes.push('사이트글라스 ' + data.sightState);
+      setLevel(data.sightState.includes('많음') ? 'danger' : 'warn');
+    }
+    if (data.compState && !data.compState.startsWith('정상')) {
+      notes.push('압축기 ' + data.compState);
+      setLevel(data.compState.includes('액백') ? 'danger' : 'warn');
+    }
+    if (data.coilState && data.coilState !== '정상') {
+      notes.push('열교환기 ' + data.coilState);
+      setLevel(data.coilState.includes('정지') ? 'danger' : 'warn');
+    }
+    if (data.doorDrainState && data.doorDrainState !== '정상') {
+      notes.push(data.doorDrainState);
+      setLevel(data.doorDrainState.includes('결빙') ? 'danger' : 'warn');
+    }
+    if (data.noiseState && data.noiseState !== '이상없음') {
+      notes.push(data.noiseState);
+      setLevel(data.noiseState.includes('타격') ? 'danger' : 'warn');
+    }
+
+    const isRunning = !data.runState || data.runState === '가동중';
+
+    if (data.hp !== null && isRunning) {
+      if (data.hp > 17 || data.hp < 9.5) {
         notes.push('고압 ' + data.hp + 'kgf/cm² 확인');
         setLevel('danger');
-      } else if (data.hp < 13 || data.hp > 15) {
-        notes.push('고압 ' + data.hp + 'kgf/cm² (기준 13~15)');
+      } else if (data.hp < 12.5 || data.hp > 15) {
+        notes.push('고압 ' + data.hp + 'kgf/cm² (기준 12.5~15)');
         setLevel('warn');
       }
     }
 
-    if (data.lp !== null) {
+    if (data.lp !== null && isRunning) {
       if (data.lp < 0.2 || data.lp > 1.5) {
         notes.push('저압 ' + data.lp + 'kgf/cm² 확인');
         setLevel('danger');
@@ -532,7 +758,7 @@
     }
 
     let oilDiff = null;
-    if (data.oilP !== null && data.lp !== null) {
+    if (data.oilP !== null && data.lp !== null && isRunning) {
       oilDiff = +(data.oilP - data.lp).toFixed(2);
       if (oilDiff < 1.0) {
         notes.push('순수유압 ' + oilDiff + 'kgf/cm² 저하');
@@ -591,7 +817,7 @@
       oilDiff,
       sc,
       sh,
-      summary: notes.length ? notes.join(' · ') : '입력된 항목 기준 특이 참고사항 없음'
+      summary: notes.length ? notes.join(' · ') : '일상점검 항목 이상 없음'
     };
   }
 
@@ -603,6 +829,13 @@
       hp: numOrNull('hp'),
       lp: numOrNull('lp'),
       oilP: numOrNull('oil-p'),
+      runState: chipState.runState.val,
+      filterState: chipState.filterState.val,
+      sightState: chipState.sightState.val,
+      compState: chipState.compState.val,
+      coilState: chipState.coilState.val,
+      doorDrainState: chipState.doorDrainState.val,
+      noiseState: chipState.noiseState.val,
       liqT: numOrNull('liq-t'),
       sucT: numOrNull('suc-t'),
       disT: numOrNull('dis-t'),
@@ -613,19 +846,7 @@
 
   function updateRefPreview() {
     const d = currentFormData();
-    const hasAny = [d.hp, d.lp, d.oilP, d.liqT, d.sucT, d.disT, d.amp].some(v => v !== null);
     const box = document.getElementById('ref-preview');
-
-    if (!hasAny) {
-      box.innerHTML = `
-        <div class="ref-row">
-          <span>참고 판정(고내 기본 -20.0°C)</span>
-          <strong style="color:var(--muted);">수치 입력 대기</strong>
-        </div>
-      `;
-      return;
-    }
-
     const r = analyzeRef(d);
     const cls = r.level === 'danger' ? 'c-danger' : (r.level === 'warn' ? 'c-warn' : 'c-ok');
     const calcParts = [];
@@ -635,7 +856,7 @@
 
     box.innerHTML = `
       <div class="ref-row">
-        <span>참고 판정</span>
+        <span>점검 상태 요약</span>
         <strong class="${cls}">${r.badge}</strong>
       </div>
       <div style="color:#cbd5e1; margin-top:3px;">${r.summary}</div>
@@ -663,7 +884,7 @@
     const merged = [];
 
     [...localRecent, ...sheetRecent].forEach(item => {
-      const key = `${item.dt || ''}|${item.unit || ''}|${item.hp ?? ''}|${item.lp ?? ''}|${item.memo || ''}`;
+      const key = `${item.dt || ''}|${item.unit || ''}|${item.hp ?? ''}|${item.lp ?? ''}`;
       if (!seen.has(key)) {
         seen.add(key);
         merged.push(item);
@@ -694,6 +915,9 @@
       return { sent: false, reason: 'no_url' };
     }
     const r = analyzeRef(finalData);
+    const checkLine = formatCheckSummary(finalData);
+    const combinedMemo = [checkLine, finalData.memo].filter(Boolean).join(' / ');
+
     const payload = {
       dt: (finalData.dt || '').replace('T', ' '),
       unit: finalData.unit,
@@ -709,7 +933,7 @@
       sh: r.sh ?? '',
       amp: finalData.amp ?? '',
       judge: r.badge + ' - ' + r.summary,
-      memo: finalData.memo || ''
+      memo: combinedMemo
     };
 
     try {
@@ -763,6 +987,7 @@
     if (resetRoom) {
       document.getElementById('room-temp').value = '-20.0';
     }
+    resetChips();
     setNowDateTime();
     updateRefPreview();
   }
@@ -807,6 +1032,8 @@
       const r = analyzeRef(item);
       const cls = r.level === 'danger' ? 'c-danger' : (r.level === 'warn' ? 'c-warn' : 'c-ok');
       const dtText = (item.dt || '').replace('T', ' ');
+      const checkLine = formatCheckSummary(item);
+      const hasPrecision = [item.liqT, item.sucT, item.disT, item.amp].some(v => v !== null && v !== undefined && v !== '');
       const extraCalc = [];
       if (r.oilDiff !== null) extraCalc.push('순수유압 ' + r.oilDiff + 'kgf/cm²');
       if (r.sc !== null) extraCalc.push('과냉도 ' + r.sc + '°C');
@@ -822,12 +1049,10 @@
             고내 <b>${fmtVal(item.roomT, '°C')}</b> ·
             고압 <b>${fmtVal(item.hp, 'kgf/cm²')}</b> ·
             저압 <b>${fmtVal(item.lp, 'kgf/cm²')}</b> ·
-            유압 <b>${fmtVal(item.oilP, 'kgf/cm²')}</b><br>
-            액관 <b>${fmtVal(item.liqT, '°C')}</b> ·
-            흡입관 <b>${fmtVal(item.sucT, '°C')}</b> ·
-            토출관 <b>${fmtVal(item.disT, '°C')}</b> ·
-            전류 <b>${fmtVal(item.amp, 'A')}</b>
+            유압 <b>${fmtVal(item.oilP, 'kgf/cm²')}</b>
+            ${hasPrecision ? `<br>액관 <b>${fmtVal(item.liqT, '°C')}</b> · 흡입관 <b>${fmtVal(item.sucT, '°C')}</b> · 토출관 <b>${fmtVal(item.disT, '°C')}</b> · 전류 <b>${fmtVal(item.amp, 'A')}</b>` : ''}
           </div>
+          ${checkLine ? `<div class="log-checks">${checkLine}</div>` : ''}
           <div class="log-ref">
             <strong class="${cls}">${r.badge}</strong> · ${r.summary}
             ${extraCalc.length ? `<br><span style="color:var(--primary);">환산: ${extraCalc.join(' · ')}</span>` : ''}
@@ -850,20 +1075,28 @@
       return;
     }
     const headers = [
-      '일시', '설비', '고내온도(C)', '고압(kgf/cm2)', '저압(kgf/cm2)',
-      '유압(kgf/cm2)', '순수유압(kgf/cm2)', '액관(C)', '흡입관(C)',
-      '토출관(C)', '과냉도(C)', '과열도(C)', '전류(A)', '참고판정', '메모'
+      '일시', '설비', '운전상태', '고내온도(C)', '고압(kgf/cm2)', '저압(kgf/cm2)',
+      '유압(kgf/cm2)', '순수유압(kgf/cm2)', '필터전후단', '사이트글라스',
+      '압축기상태', '열교환기상태', '드레인도어', '소음진동',
+      '액관(C)', '흡입관(C)', '토출관(C)', '과냉도(C)', '과열도(C)', '전류(A)', '참고판정', '메모'
     ];
     const rows = list.map(d => {
       const r = analyzeRef(d);
       const cols = [
         (d.dt || '').replace('T', ' '),
         d.unit,
+        d.runState || '',
         d.roomT ?? '',
         d.hp ?? '',
         d.lp ?? '',
         d.oilP ?? '',
         r.oilDiff ?? '',
+        d.filterState || '',
+        d.sightState || '',
+        d.compState || '',
+        d.coilState || '',
+        d.doorDrainState || '',
+        d.noiseState || '',
         d.liqT ?? '',
         d.sucT ?? '',
         d.disT ?? '',
