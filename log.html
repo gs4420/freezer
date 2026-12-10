@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>R-22 냉동기 일상점검 기록장 v1.10</title>
+<title>R-22 냉동기 일상점검 기록장 v1.11</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
 <style>
   :root {
@@ -388,7 +388,7 @@
     white-space: nowrap;
   }
 
-  /* A4 점검일지 보기 오버레이 (버튼 클릭 시에만 표시) */
+  /* A4 점검일지 보기 오버레이 */
   .a4-modal-backdrop {
     display: none;
     position: fixed;
@@ -452,7 +452,7 @@
     align-items: flex-start;
   }
 
-  /* A4 인쇄 시트 양식 (각 줄 높이 미세 확대 + A4 1장 유지) */
+  /* A4 인쇄 시트 양식 */
   .print-sheet {
     --border-thin: 1px solid #8c9298;
     --border-thick: 2.2px solid #111111;
@@ -550,6 +550,7 @@
     border: var(--border-thin);
     padding: 4.5px 6px;
     height: 26px;
+    word-break: keep-all;
   }
   table.action-table thead th {
     background: var(--bg-head);
@@ -604,7 +605,7 @@
   <div>
     <div class="badges">
       <span class="badge">R-22 · -20°C</span>
-      <span class="badge">분리점검 · 복수선택</span>
+      <span class="badge">설비별 메모 · 복수선택</span>
     </div>
     <h1>냉동기 일상점검 기록</h1>
   </div>
@@ -758,8 +759,8 @@
   </div>
 
   <div style="margin-top: 11px;">
-    <label>추가 메모 · 이상 및 조치 내용 (필요 시 입력)</label>
-    <input type="text" id="memo" placeholder="예: A2호 예비기 운행정지, 도어 패킹 점검 완료" oninput="renderA4Sheet()">
+    <label id="memo-label">추가 메모 · 이상 및 조치 내용 [A냉동고 1호기]</label>
+    <input type="text" id="memo" placeholder="선택한 설비의 이상·조치 내용을 입력하세요" oninput="handleMemoInput()">
   </div>
 
   <!-- 정밀 측정 접이식 영역 -->
@@ -820,10 +821,10 @@
   <div id="log-list"></div>
 </div>
 
-<!-- A4 점검일지 보기 모달 (클릭 시에만 표시) -->
+<!-- A4 점검일지 보기 모달 -->
 <div class="a4-modal-backdrop" id="a4-modal" onclick="handleBackdropClick(event)">
   <div class="a4-toolbar">
-    <div class="a4-toolbar-title">📄 냉동창고 일일 점검 일지 (A4 1장 최종)</div>
+    <div class="a4-toolbar-title">📄 냉동창고 일일 점검 일지 (설비별 조치·메모 출력)</div>
     <div class="a4-toolbar-actions">
       <button type="button" class="btn-print-a4" onclick="window.print()">🖨️ A4 인쇄 / PDF 저장</button>
       <button type="button" class="btn-close-a4" onclick="closeA4Sheet()">✕ 닫기</button>
@@ -867,14 +868,14 @@
         <tbody id="sheetBody"></tbody>
       </table>
 
-      <div class="action-section-title">이상 발생 및 조치 기록</div>
+      <div class="action-section-title">이상 발생 및 조치 기록 (설비별 요약)</div>
       <table class="action-table">
         <thead>
           <tr>
-            <th style="width: 12%;">호기</th>
-            <th style="width: 18%;">설비 구분</th>
-            <th style="width: 34%;">이상 증상</th>
-            <th style="width: 36%;">조치 내용</th>
+            <th style="width: 11%;">호기</th>
+            <th style="width: 19%;">설비 구분</th>
+            <th style="width: 32%;">이상 증상 / 상태</th>
+            <th style="width: 38%;">조치 내용 / 메모</th>
           </tr>
         </thead>
         <tbody id="actionBody"></tbody>
@@ -890,6 +891,7 @@
 
   const STORAGE_KEY = 'r22_daily_inspection_logs_v1';
   const INSPECTOR_KEY = 'r22_inspection_inspector_name_v1';
+  const UNIT_MEMOS_KEY = 'r22_inspection_unit_memos_v1';
   const DAYS_WINDOW = 7;
 
   const UNIT_LIST = [
@@ -940,6 +942,13 @@
 
   let selectedUnit = 'A냉동고 1호기';
   let sheetLogsCache = [];
+  let unitMemos = {};
+
+  try {
+    unitMemos = JSON.parse(localStorage.getItem(UNIT_MEMOS_KEY) || '{}') || {};
+  } catch (e) {
+    unitMemos = {};
+  }
 
   const chipState = {
     runState: ['가동중'],
@@ -992,10 +1001,33 @@
     document.getElementById('log-dt').value = localISOTime;
   }
 
+  function persistUnitMemos() {
+    localStorage.setItem(UNIT_MEMOS_KEY, JSON.stringify(unitMemos));
+  }
+
+  function syncMemoInputForUnit(unitKey) {
+    const labelEl = document.getElementById('memo-label');
+    const memoEl = document.getElementById('memo');
+    if (labelEl) labelEl.textContent = `추가 메모 · 이상 및 조치 내용 [${unitKey}]`;
+    if (memoEl) memoEl.value = unitMemos[unitKey] || '';
+  }
+
+  function handleMemoInput() {
+    const val = document.getElementById('memo').value;
+    unitMemos[selectedUnit] = val;
+    persistUnitMemos();
+    renderA4Sheet();
+  }
+
   function selectUnit(btn) {
+    unitMemos[selectedUnit] = document.getElementById('memo').value;
+    persistUnitMemos();
+
     document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     selectedUnit = btn.dataset.unit;
+
+    syncMemoInputForUnit(selectedUnit);
     renderA4Sheet();
   }
 
@@ -1310,7 +1342,13 @@
     const map = {};
     UNIT_LIST.forEach(u => {
       const found = combined.find(x => x.unit === u.key);
-      if (found) map[u.key] = found;
+      if (found) {
+        map[u.key] = { ...found };
+      }
+      if (Object.prototype.hasOwnProperty.call(unitMemos, u.key)) {
+        if (!map[u.key]) map[u.key] = { unit: u.key };
+        map[u.key].memo = (unitMemos[u.key] || '').trim();
+      }
     });
     const cur = currentFormData();
     map[cur.unit] = cur;
@@ -1442,28 +1480,34 @@
     UNIT_LIST.forEach(u => {
       const uLog = byUnit[u.key];
       if (!uLog) return;
+
+      const systems = [];
+      const symptoms = [];
       const runArr = Array.isArray(uLog.runState) ? uLog.runState : (uLog.runState ? [uLog.runState] : []);
       if (runArr.includes('정비중') || runArr.includes('트립정지')) {
-        actionLogs.push({
-          unit: u.short,
-          system: '운전 상태',
-          symptoms: runArr.join(', '),
-          note: uLog.memo || '-'
-        });
+        systems.push('운전 상태');
+        symptoms.push(runArr.join(', '));
       }
+
       A4_GROUPS.forEach(g => {
         const rawVal = uLog[g.field];
         const arr = Array.isArray(rawVal) ? rawVal : (rawVal ? String(rawVal).split(',').map(s => s.trim()) : []);
         const abnormal = arr.filter(x => x && x !== g.normalVal && !String(x).startsWith('정상') && x !== '밀폐정상' && x !== '이상없음');
         if (abnormal.length > 0) {
-          actionLogs.push({
-            unit: u.short,
-            system: g.plainLabel,
-            symptoms: abnormal.join(', '),
-            note: uLog.memo || '-'
-          });
+          systems.push(g.plainLabel);
+          symptoms.push(`${g.plainLabel}: ${abnormal.join(', ')}`);
         }
       });
+
+      const memoText = (uLog.memo || '').trim();
+      if (symptoms.length > 0 || memoText !== '') {
+        actionLogs.push({
+          unit: u.short,
+          system: systems.length > 0 ? systems.join(', ') : (runArr.length ? runArr.join(', ') : '점검 메모'),
+          symptoms: symptoms.length > 0 ? symptoms.join(' / ') : '특이 증상 없음',
+          note: memoText || '-'
+        });
+      }
     });
 
     const actionBody = document.getElementById('actionBody');
@@ -1474,7 +1518,7 @@
       if (row) {
         actionHtml += `
           <tr>
-            <td style="text-align:center;">${row.unit}</td>
+            <td style="text-align:center; font-weight:700;">${row.unit}</td>
             <td style="text-align:center;">${row.system}</td>
             <td>${row.symptoms}</td>
             <td>${row.note}</td>
@@ -1554,6 +1598,9 @@
     if (finalData.inspector) {
       localStorage.setItem(INSPECTOR_KEY, finalData.inspector);
     }
+    unitMemos[finalData.unit] = finalData.memo;
+    persistUnitMemos();
+
     finalData.id = Date.now() + '_' + Math.random().toString(36).slice(2, 6);
 
     const list = loadLocalLogs();
@@ -1582,6 +1629,8 @@
     ['hp', 'lp', 'oil-p', 'liq-t', 'suc-t', 'dis-t', 'amp', 'memo'].forEach(id => {
       document.getElementById(id).value = '';
     });
+    unitMemos[selectedUnit] = '';
+    persistUnitMemos();
     if (resetRoom) {
       document.getElementById('room-temp').value = '-20.0';
     }
@@ -1600,12 +1649,15 @@
   }
 
   function clearAllLogs() {
-    if (!loadLocalLogs().length) {
+    if (!loadLocalLogs().length && !Object.values(unitMemos).some(Boolean)) {
       showToast('이 기기에 삭제할 기록이 없습니다');
       return;
     }
-    if (!confirm('이 기기에 저장된 기록을 삭제할까요? (구글 시트 기록은 유지됩니다)')) return;
+    if (!confirm('이 기기에 저장된 기록과 설비별 메모를 삭제할까요? (구글 시트 기록은 유지됩니다)')) return;
     saveLocalLogs([]);
+    unitMemos = {};
+    persistUnitMemos();
+    syncMemoInputForUnit(selectedUnit);
     renderLogs();
     renderA4Sheet();
     showToast('이 기기 기록 삭제됨');
@@ -1736,6 +1788,7 @@
     document.getElementById('inspector-name').value = savedInspector;
   }
 
+  syncMemoInputForUnit(selectedUnit);
   setNowDateTime();
   updateRefPreview();
   renderLogs();
