@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
@@ -21,11 +21,32 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
-    padding: 14px 12px 60px;
+    padding: 12px 12px 60px;
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     line-height: 1.56;
+  }
+  .top-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .top-nav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-decoration: none;
+    background: var(--card-sub);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 6px;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
   }
   .top-bar {
     position: sticky;
@@ -354,10 +375,13 @@
 </style>
 </head>
 <body>
-<div style="display:flex; gap:8px; padding:10px; margin-bottom:8px; background:#e2e8f0; border-radius:8px;">
-  <a href="index.html" style="flex:1; text-align:center; padding:10px; background:#334155; color:#fff; text-decoration:none; border-radius:8px; font-weight:bold; font-size:15px;">🏠 홈</a>
-  <a href="check.html" style="flex:1; text-align:center; padding:10px; background:#0284c7; color:#fff; text-decoration:none; border-radius:8px; font-weight:bold; font-size:15px;">📋 냉동기점검</a>
-</div>
+
+<nav class="top-nav">
+  <a href="./index.html">🏠 홈</a>
+  <a href="./check.html">🧮 점검계산</a>
+  <a href="./log.html">📋 일상기록</a>
+</nav>
+
 <div class="top-bar">
   <div class="header-row">
     <h1 class="app-title">R-22 냉동기 기술자료 매뉴얼</h1>
@@ -814,7 +838,6 @@
     </svg>
   `;
 
-  // 상황별 좁은 연관어 규칙 (실제 매뉴얼 본문 용어 기준)
   const focusedRules = [
     {
       name: "고압 상승",
@@ -972,7 +995,6 @@
     return (lastSpace > 25 ? cut.slice(0, lastSpace) : cut) + "…";
   }
 
-  // 검색어와 매칭된 항목들에서 [무엇인지(정의·기준)] → [왜·어떤 현상(원인·증상)] → [어떻게 조치(대책·순서)] 흐름의 1개 문단 생성
   function buildBriefingParagraph(rawQ, matchedItems) {
     if (!matchedItems || matchedItems.length === 0) return "";
 
@@ -986,7 +1008,6 @@
     let causeSymptomPart = "";
     let actionPart = "";
 
-    // 1. 무엇인지(정의·기준) 문장 추출
     for (const p of plains) {
       if (
         p.plain.includes("정의") ||
@@ -1006,7 +1027,6 @@
       definePart = cleanBriefFragment(first.includes(":") ? first.split(":").slice(1).join(":") : first, 120);
     }
 
-    // 2. 왜·어떤 현상(원인·증상) 추출
     for (const p of plains) {
       const arrowIdx = p.plain.indexOf("→");
       if (arrowIdx > 0) {
@@ -1029,7 +1049,6 @@
       causeSymptomPart = cleanBriefFragment(plains[1].plain, 115);
     }
 
-    // 3. 어떻게 조치하는지(대책·순서) 추출
     for (const p of plains) {
       const arrowIdx = p.plain.indexOf("→");
       if (arrowIdx > 0) {
