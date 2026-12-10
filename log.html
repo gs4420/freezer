@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>R-22 냉동기 일상점검 기록장 v1.4</title>
+<title>R-22 냉동기 일상점검 기록장 v1.5</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
 <style>
   :root {
@@ -56,6 +56,7 @@
     align-items: flex-start;
     gap: 10px;
     margin-bottom: 12px;
+    flex-wrap: wrap;
   }
   .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
   .badge {
@@ -72,6 +73,17 @@
     font-size: 20px;
     font-weight: 800;
     letter-spacing: -0.3px;
+  }
+  .btn-a4-open {
+    background: var(--card-sub);
+    color: var(--text);
+    border: 1px solid var(--primary);
+    border-radius: 11px;
+    padding: 10px 13px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
   }
   .card {
     background: var(--card);
@@ -170,6 +182,12 @@
     display: grid;
     grid-template-columns: 1fr;
     gap: 10px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
   }
   .grid-3 {
     display: grid;
@@ -370,21 +388,202 @@
     border-radius: 999px;
     font-size: 13px;
     font-weight: 800;
-    z-index: 999;
+    z-index: 1200;
     display: none;
     white-space: nowrap;
+  }
+
+  /* A4 점검일지 보기 오버레이 (버튼 클릭 시에만 표시) */
+  .a4-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.85);
+    z-index: 1000;
+    overflow-y: auto;
+    padding: 16px 10px 40px;
+  }
+  .a4-modal-backdrop.open {
+    display: block;
+  }
+  .a4-toolbar {
+    max-width: 210mm;
+    margin: 0 auto 12px;
+    background: #131c31;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .a4-toolbar-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #f1f5f9;
+  }
+  .a4-toolbar-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-print-a4 {
+    background: #1a73e8;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-close-a4 {
+    background: #1e293b;
+    color: #f1f5f9;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* A4 인쇄 시트 양식 (업로드 파일 양식 기반) */
+  .print-sheet {
+    --border-thin: 1px solid #9aa0a6;
+    --border-thick: 2.5px solid #111111;
+    --bg-head: #f1f3f4;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: #ffffff;
+    color: #111111;
+    padding: 10mm 12mm;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  }
+  .sheet-title {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin: 0 0 8px;
+    color: #111;
+  }
+  .sheet-meta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+    border-top: var(--border-thick);
+    border-bottom: var(--border-thick);
+    padding: 6px 4px;
+    margin-bottom: 8px;
+    color: #111;
+  }
+  .sheet-guide {
+    font-size: 11px;
+    color: #333;
+    margin-bottom: 6px;
+  }
+  table.log-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 11px;
+    color: #111;
+  }
+  table.log-table th,
+  table.log-table td {
+    border: var(--border-thin);
+    padding: 3.5px 4px;
+    text-align: center;
+    vertical-align: middle;
+    word-break: keep-all;
+  }
+  table.log-table thead th {
+    background: var(--bg-head);
+    border-top: var(--border-thick);
+    border-bottom: var(--border-thick);
+    font-weight: 700;
+  }
+  tr.group-start td,
+  tr.group-start th {
+    border-top: var(--border-thick);
+  }
+  tr.group-end td,
+  tr.group-end th {
+    border-bottom: var(--border-thick);
+  }
+  td.item-col {
+    text-align: left;
+    padding-left: 6px;
+  }
+  .action-section-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    margin: 10px 0 4px;
+    color: #111;
+  }
+  table.action-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    color: #111;
+  }
+  table.action-table th,
+  table.action-table td {
+    border: var(--border-thin);
+    padding: 4px 6px;
+    height: 22px;
+  }
+  table.action-table thead th {
+    background: var(--bg-head);
+    border-top: var(--border-thick);
+    border-bottom: var(--border-thick);
+  }
+
+  @media print {
+    body > :not(.a4-modal-backdrop) {
+      display: none !important;
+    }
+    .a4-modal-backdrop {
+      position: static !important;
+      display: block !important;
+      background: #fff !important;
+      padding: 0 !important;
+      overflow: visible !important;
+    }
+    .no-print,
+    .a4-toolbar {
+      display: none !important;
+    }
+    .print-sheet {
+      width: 100% !important;
+      min-height: auto !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
   }
 </style>
 </head>
 <body>
 
-<nav class="top-nav">
+<nav class="top-nav no-print">
   <a href="./index.html">🏠 홈</a>
   <a href="./check.html">🧮 점검계산기</a>
   <a href="./manual.html">📘 기술자료</a>
 </nav>
 
-<div class="header">
+<div class="header no-print">
   <div>
     <div class="badges">
       <span class="badge">R-22 · -20°C</span>
@@ -392,12 +591,13 @@
     </div>
     <h1>냉동기 일상점검 기록</h1>
   </div>
+  <button type="button" class="btn-a4-open" onclick="openA4Sheet()">📄 A4 점검일지 보기</button>
 </div>
 
-<!-- 1. 설비 및 운전 상태 -->
-<div class="card">
+<!-- 1. 설비 · 일시 · 점검자 · 운전 상태 -->
+<div class="card no-print">
   <div class="card-title">
-    <span>1. 설비 · 일시 · 운전 상태</span>
+    <span>1. 설비 · 일시 · 점검자 · 운전 상태</span>
     <span class="pill">기본 고내 -20°C</span>
   </div>
 
@@ -410,11 +610,18 @@
     <button type="button" class="unit-btn" data-unit="B냉동고 3호기 (10HP)" onclick="selectUnit(this)" style="grid-column: span 2;">B냉동고 3호기 (10HP)</button>
   </div>
 
-  <div class="grid-1" style="margin-bottom: 11px;">
+  <div class="grid-2">
     <div>
       <label>점검 일시</label>
       <input type="datetime-local" id="log-dt">
     </div>
+    <div>
+      <label>점검자 이름</label>
+      <input type="text" id="inspector-name" placeholder="이름 입력" oninput="renderA4Sheet()">
+    </div>
+  </div>
+
+  <div class="grid-1" style="margin-bottom: 11px;">
     <div>
       <label>고내 온도 (°C · 기본 -20)</label>
       <input type="number" step="0.1" id="room-temp" value="-20.0" oninput="updateRefPreview()">
@@ -433,7 +640,7 @@
 </div>
 
 <!-- 2. 일상점검 계기 및 육안 상태 -->
-<div class="card">
+<div class="card no-print">
   <div class="card-title">
     <span>2. 압력계 · 현장 육안 점검</span>
     <span class="pill">이상 복수선택</span>
@@ -535,8 +742,8 @@
   </div>
 
   <div style="margin-top: 11px;">
-    <label>추가 메모 (필요 시 입력)</label>
-    <input type="text" id="memo" placeholder="예: 제상 직후 확인, 특이사항 없음">
+    <label>추가 메모 · 이상 및 조치 내용 (필요 시 입력)</label>
+    <input type="text" id="memo" placeholder="예: 제상 직후 확인, 도어 패킹 들뜸 조치 예정" oninput="renderA4Sheet()">
   </div>
 
   <!-- 정밀 측정 접이식 영역 -->
@@ -574,7 +781,7 @@
 </div>
 
 <!-- 3. 최근 7일 저장 기록 -->
-<div class="card">
+<div class="card no-print">
   <div class="card-title">
     <span>3. 최근 7일 저장 기록</span>
     <span class="pill" id="log-count">0건</span>
@@ -597,13 +804,122 @@
   <div id="log-list"></div>
 </div>
 
+<!-- A4 점검일지 보기 모달 (클릭 시에만 표시) -->
+<div class="a4-modal-backdrop" id="a4-modal" onclick="handleBackdropClick(event)">
+  <div class="a4-toolbar">
+    <div class="a4-toolbar-title">📄 냉동창고 일일 점검 일지 (A4 인쇄 미리보기)</div>
+    <div class="a4-toolbar-actions">
+      <button type="button" class="btn-print-a4" onclick="window.print()">🖨️ A4 인쇄 / PDF 저장</button>
+      <button type="button" class="btn-close-a4" onclick="closeA4Sheet()">✕ 닫기</button>
+    </div>
+  </div>
+
+  <main class="print-sheet">
+    <h1 class="sheet-title">냉동창고 일일 점검 일지</h1>
+    <div class="sheet-meta">
+      <div><strong>점검 일자:</strong> <span id="outDate">-</span></div>
+      <div><strong>점검 시각:</strong> <span id="outTime">-</span></div>
+      <div><strong>기준 온도:</strong> -20℃ 고정 (정상 -18~-20℃)</div>
+      <div><strong>점검자:</strong> <span id="outInspector">____________</span> (인)</div>
+    </div>
+    <div class="sheet-guide">
+      ※ 설비별 증상 복수 체크(✓) 가능 / 설비 경계는 굵은 선, 동일 설비 내 세부 항목 사이는 가는 선으로 구분
+    </div>
+
+    <table class="log-table">
+      <colgroup>
+        <col style="width: 14%;">
+        <col style="width: 31%;">
+        <col style="width: 11%;">
+        <col style="width: 11%;">
+        <col style="width: 11%;">
+        <col style="width: 11%;">
+        <col style="width: 11%;">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>구분</th>
+          <th>점검 항목 (복수 선택)</th>
+          <th>A1호</th>
+          <th>A2호</th>
+          <th>B1호</th>
+          <th>B2호</th>
+          <th>B3호</th>
+        </tr>
+      </thead>
+      <tbody id="sheetBody"></tbody>
+    </table>
+
+    <div class="action-section-title">이상 발생 및 조치 기록</div>
+    <table class="action-table">
+      <thead>
+        <tr>
+          <th style="width: 12%;">호기</th>
+          <th style="width: 18%;">설비 구분</th>
+          <th style="width: 34%;">이상 증상</th>
+          <th style="width: 36%;">조치 내용</th>
+        </tr>
+      </thead>
+      <tbody id="actionBody"></tbody>
+    </table>
+  </main>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
   const SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxz5Wilh2frOhU-rW5O62Z1Zfe2kWdQX_khMuoEbRDHBWW6quhHh6riEb_UfVG29c7x/exec';
 
   const STORAGE_KEY = 'r22_daily_inspection_logs_v1';
+  const INSPECTOR_KEY = 'r22_inspection_inspector_name_v1';
   const DAYS_WINDOW = 7;
+
+  const UNIT_LIST = [
+    { key: 'A냉동고 1호기', short: 'A1호' },
+    { key: 'A냉동고 2호기 (10HP)', short: 'A2호' },
+    { key: 'B냉동고 1호기', short: 'B1호' },
+    { key: 'B냉동고 2호기 (10HP)', short: 'B2호' },
+    { key: 'B냉동고 3호기 (10HP)', short: 'B3호' }
+  ];
+
+  const A4_GROUPS = [
+    {
+      field: 'evapState',
+      label: '증발기<br>(실내)',
+      plainLabel: '증발기(실내)',
+      normalVal: '정상',
+      items: ['정상', '팬 이상', '적상 과다(성에·결빙)', '증발기 동결']
+    },
+    {
+      field: 'condState',
+      label: '응축기<br>(실외)',
+      plainLabel: '응축기(실외)',
+      normalVal: '정상',
+      items: ['정상', '팬 이상(소음·진동)', '팬 정지', '핀·코일 오염(먼지·눈)']
+    },
+    {
+      field: 'drainState',
+      label: '드레인<br>(배수)',
+      plainLabel: '드레인(배수)',
+      normalVal: '정상',
+      items: ['정상', '배수 막힘·지연', '배수관 결빙', '누수·역류']
+    },
+    {
+      field: 'doorState',
+      label: '창고 도어<br>(밀폐)',
+      plainLabel: '창고 도어(밀폐)',
+      normalVal: '밀폐정상',
+      items: ['밀폐정상', '패킹 손상·들뜸', '문 처짐·틈새', '결로·성애 발생']
+    },
+    {
+      field: 'noiseState',
+      label: '기타 소음<br>(진동·제어)',
+      plainLabel: '기타 소음·진동',
+      normalVal: '이상없음',
+      items: ['이상없음', '배관 진동', '벨트·커버 소음', '타격음·경보발생']
+    }
+  ];
+
   let selectedUnit = 'A냉동고 1호기';
   let sheetLogsCache = [];
 
@@ -662,6 +978,7 @@
     document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     selectedUnit = btn.dataset.unit;
+    renderA4Sheet();
   }
 
   function syncChipRowUI(field) {
@@ -741,6 +1058,7 @@
 
   function formatCheckSummary(d) {
     const parts = [];
+    if (d.inspector) parts.push('점검자:' + d.inspector);
     const runStr = listToStr(d.runState);
     const filterStr = listToStr(d.filterState);
     const sightStr = listToStr(d.sightState);
@@ -889,6 +1207,7 @@
   function currentFormData() {
     return {
       dt: document.getElementById('log-dt').value,
+      inspector: document.getElementById('inspector-name').value.trim(),
       unit: selectedUnit,
       roomT: numOrNull('room-temp'),
       hp: numOrNull('hp'),
@@ -929,6 +1248,7 @@
       <div style="color:#cbd5e1; margin-top:3px;">${r.summary}</div>
       ${calcParts.length ? `<div style="color:var(--primary); margin-top:4px; font-weight:700;">자동 환산: ${calcParts.join(' · ')}</div>` : ''}
     `;
+    renderA4Sheet();
   }
 
   function loadLocalLogs() {
@@ -962,6 +1282,128 @@
     return merged;
   }
 
+  function getLatestLogPerUnit() {
+    const combined = getCombinedRecentLogs();
+    const map = {};
+    UNIT_LIST.forEach(u => {
+      const found = combined.find(x => x.unit === u.key);
+      if (found) map[u.key] = found;
+    });
+    const cur = currentFormData();
+    map[cur.unit] = cur;
+    return map;
+  }
+
+  function openA4Sheet() {
+    renderA4Sheet();
+    document.getElementById('a4-modal').classList.add('open');
+  }
+
+  function closeA4Sheet() {
+    document.getElementById('a4-modal').classList.remove('open');
+  }
+
+  function handleBackdropClick(e) {
+    if (e.target.id === 'a4-modal') {
+      closeA4Sheet();
+    }
+  }
+
+  function renderA4Sheet() {
+    const cur = currentFormData();
+    const dtRaw = cur.dt || '';
+    const [datePart, timePart] = dtRaw.includes('T') ? dtRaw.split('T') : [dtRaw.slice(0, 10), dtRaw.slice(11, 16)];
+    document.getElementById('outDate').textContent = datePart || '-';
+    document.getElementById('outTime').textContent = (timePart || '').slice(0, 5) || '-';
+    document.getElementById('outInspector').textContent = cur.inspector || '____________';
+
+    const byUnit = getLatestLogPerUnit();
+    const tbody = document.getElementById('sheetBody');
+    let rowsHtml = '';
+
+    rowsHtml += `
+      <tr class="group-start">
+        <th rowspan="2">고내 온도</th>
+        <td class="item-col">기준 온도 (℃)</td>
+        ${UNIT_LIST.map(() => `<td><strong>-20℃</strong></td>`).join('')}
+      </tr>
+      <tr class="group-end">
+        <td class="item-col">현재 온도 (℃)</td>
+        ${UNIT_LIST.map(u => {
+          const item = byUnit[u.key];
+          const v = item && item.roomT !== null && item.roomT !== undefined && item.roomT !== '' ? item.roomT : '';
+          return `<td>${v !== '' ? `${v}℃` : '℃'}</td>`;
+        }).join('')}
+      </tr>
+    `;
+
+    A4_GROUPS.forEach(g => {
+      g.items.forEach((itemText, idx) => {
+        const isFirst = idx === 0;
+        const isLast = idx === g.items.length - 1;
+        const trClass = `${isFirst ? 'group-start' : ''} ${isLast ? 'group-end' : ''}`.trim();
+        const groupCell = isFirst ? `<th rowspan="${g.items.length}">${g.label}</th>` : '';
+
+        const unitCells = UNIT_LIST.map(u => {
+          const uLog = byUnit[u.key];
+          const rawVal = uLog ? uLog[g.field] : [g.normalVal];
+          const arr = Array.isArray(rawVal) ? rawVal : (rawVal ? String(rawVal).split(',').map(s => s.trim()) : [g.normalVal]);
+          const isChecked = arr.includes(itemText);
+          return `<td>${isChecked ? '✓' : '□'}</td>`;
+        }).join('');
+
+        rowsHtml += `
+          <tr class="${trClass}">
+            ${groupCell}
+            <td class="item-col">□ ${itemText}</td>
+            ${unitCells}
+          </tr>
+        `;
+      });
+    });
+
+    tbody.innerHTML = rowsHtml;
+
+    const actionLogs = [];
+    UNIT_LIST.forEach(u => {
+      const uLog = byUnit[u.key];
+      if (!uLog) return;
+      A4_GROUPS.forEach(g => {
+        const rawVal = uLog[g.field];
+        const arr = Array.isArray(rawVal) ? rawVal : (rawVal ? String(rawVal).split(',').map(s => s.trim()) : []);
+        const abnormal = arr.filter(x => x && x !== g.normalVal && !String(x).startsWith('정상') && x !== '밀폐정상' && x !== '이상없음');
+        if (abnormal.length > 0) {
+          actionLogs.push({
+            unit: u.short,
+            system: g.plainLabel,
+            symptoms: abnormal.join(', '),
+            note: uLog.memo || '-'
+          });
+        }
+      });
+    });
+
+    const actionBody = document.getElementById('actionBody');
+    const minRows = Math.max(3, actionLogs.length);
+    let actionHtml = '';
+    for (let i = 0; i < minRows; i++) {
+      const row = actionLogs[i];
+      if (row) {
+        actionHtml += `
+          <tr>
+            <td style="text-align:center;">${row.unit}</td>
+            <td style="text-align:center;">${row.system}</td>
+            <td>${row.symptoms}</td>
+            <td>${row.note}</td>
+          </tr>
+        `;
+      } else {
+        actionHtml += `<tr><td></td><td></td><td></td><td></td></tr>`;
+      }
+    }
+    actionBody.innerHTML = actionHtml;
+  }
+
   async function fetchSheetLogs(notify) {
     if (!SHEET_WEBHOOK_URL || !SHEET_WEBHOOK_URL.startsWith('http')) return;
     try {
@@ -970,6 +1412,7 @@
       if (data && Array.isArray(data.logs)) {
         sheetLogsCache = data.logs;
         renderLogs();
+        renderA4Sheet();
         if (notify) showToast('최근 7일 시트 기록 갱신됨');
       }
     } catch (e) {
@@ -1024,12 +1467,16 @@
       const now = new Date();
       finalData.dt = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     }
+    if (finalData.inspector) {
+      localStorage.setItem(INSPECTOR_KEY, finalData.inspector);
+    }
     finalData.id = Date.now() + '_' + Math.random().toString(36).slice(2, 6);
 
     const list = loadLocalLogs();
     list.unshift(finalData);
     saveLocalLogs(list);
     renderLogs();
+    renderA4Sheet();
 
     saveBtn.disabled = true;
     saveBtn.textContent = '전송 중...';
@@ -1064,6 +1511,7 @@
     saveLocalLogs(next);
     sheetLogsCache = sheetLogsCache.filter(item => item.id !== id);
     renderLogs();
+    renderA4Sheet();
     showToast('기록 1건 삭제됨');
   }
 
@@ -1075,6 +1523,7 @@
     if (!confirm('이 기기에 저장된 기록을 삭제할까요? (구글 시트 기록은 유지됩니다)')) return;
     saveLocalLogs([]);
     renderLogs();
+    renderA4Sheet();
     showToast('이 기기 기록 삭제됨');
   }
 
@@ -1142,7 +1591,7 @@
       return;
     }
     const headers = [
-      '일시', '설비', '운전상태', '고내온도(C)', '고압(kgf/cm2)', '저압(kgf/cm2)',
+      '일시', '점검자', '설비', '운전상태', '고내온도(C)', '고압(kgf/cm2)', '저압(kgf/cm2)',
       '유압(kgf/cm2)', '순수유압(kgf/cm2)', '필터전후단', '사이트글라스',
       '압축기상태', '응축기(실외)', '증발기(실내)', '드레인', '창고도어', '소음진동',
       '액관(C)', '흡입관(C)', '토출관(C)', '과냉도(C)', '과열도(C)', '전류(A)', '참고판정', '메모'
@@ -1151,6 +1600,7 @@
       const r = analyzeRef(d);
       const cols = [
         (d.dt || '').replace('T', ' '),
+        d.inspector || '',
         d.unit,
         listToStr(d.runState),
         d.roomT ?? '',
@@ -1186,6 +1636,11 @@
     a.click();
     URL.revokeObjectURL(url);
     showToast('CSV 파일 다운로드 완료');
+  }
+
+  const savedInspector = localStorage.getItem(INSPECTOR_KEY);
+  if (savedInspector) {
+    document.getElementById('inspector-name').value = savedInspector;
   }
 
   setNowDateTime();
