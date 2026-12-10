@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>R-22 냉동기 일상점검 기록장 v1.6</title>
+<title>R-22 냉동기 일상점검 기록장 v1.7</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
 <style>
   :root {
@@ -452,16 +452,16 @@
     align-items: flex-start;
   }
 
-  /* A4 인쇄 시트 양식 (상단·좌측 서류철 여백 확보 + 글자/칸 높이 확대) */
+  /* A4 인쇄 시트 양식 (상단·좌측 서류철 여백 확보 + A4 1장 고정 비율) */
   .print-sheet {
     --border-thin: 1px solid #8c9298;
-    --border-thick: 2.5px solid #111111;
+    --border-thick: 2.2px solid #111111;
     --bg-head: #f1f3f4;
     width: 210mm;
     min-height: 297mm;
     background: #ffffff;
     color: #111111;
-    padding: 18mm 10mm 10mm 15mm;
+    padding: 15mm 9mm 8mm 14mm;
     font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
     transform-origin: top center;
@@ -469,10 +469,10 @@
   }
   .sheet-title {
     text-align: center;
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 700;
     letter-spacing: 1.5px;
-    margin: 0 0 10px;
+    margin: 0 0 7px;
     color: #111;
   }
   .sheet-meta {
@@ -480,30 +480,30 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 6px;
-    font-size: 12.5px;
+    font-size: 12px;
     border-top: var(--border-thick);
     border-bottom: var(--border-thick);
-    padding: 7px 6px;
-    margin-bottom: 8px;
+    padding: 5px 6px;
+    margin-bottom: 5px;
     color: #111;
   }
   .sheet-guide {
-    font-size: 11.5px;
+    font-size: 11px;
     color: #333;
-    margin-bottom: 7px;
+    margin-bottom: 5px;
   }
   table.log-table {
     width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
-    font-size: 12px;
-    line-height: 1.35;
+    font-size: 11.5px;
+    line-height: 1.25;
     color: #111;
   }
   table.log-table th,
   table.log-table td {
     border: var(--border-thin);
-    padding: 5.5px 5px;
+    padding: 3.8px 5px;
     text-align: center;
     vertical-align: middle;
     word-break: keep-all;
@@ -513,7 +513,7 @@
     border-top: var(--border-thick);
     border-bottom: var(--border-thick);
     font-weight: 700;
-    padding: 6.5px 5px;
+    padding: 5px 5px;
   }
   tr.group-start td,
   tr.group-start th {
@@ -528,28 +528,30 @@
     padding-left: 8px;
   }
   .action-section-title {
-    font-size: 13.5px;
+    font-size: 12.5px;
     font-weight: 700;
-    margin: 12px 0 5px;
+    margin: 8px 0 4px;
     color: #111;
   }
   table.action-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 12px;
+    font-size: 11.5px;
     color: #111;
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
   table.action-table th,
   table.action-table td {
     border: var(--border-thin);
-    padding: 6px 7px;
-    height: 30px;
+    padding: 4px 6px;
+    height: 23px;
   }
   table.action-table thead th {
     background: var(--bg-head);
     border-top: var(--border-thick);
     border-bottom: var(--border-thick);
-    height: 28px;
+    height: 24px;
   }
 
   @media print {
@@ -581,7 +583,7 @@
     }
     @page {
       size: A4 portrait;
-      margin: 18mm 9mm 9mm 15mm;
+      margin: 15mm 9mm 8mm 14mm;
     }
   }
 </style>
@@ -815,7 +817,7 @@
 <!-- A4 점검일지 보기 모달 (클릭 시에만 표시) -->
 <div class="a4-modal-backdrop" id="a4-modal" onclick="handleBackdropClick(event)">
   <div class="a4-toolbar">
-    <div class="a4-toolbar-title">📄 냉동창고 일일 점검 일지 (A4 인쇄 미리보기)</div>
+    <div class="a4-toolbar-title">📄 냉동창고 일일 점검 일지 (A4 1장 맞춤)</div>
     <div class="a4-toolbar-actions">
       <button type="button" class="btn-print-a4" onclick="window.print()">🖨️ A4 인쇄 / PDF 저장</button>
       <button type="button" class="btn-close-a4" onclick="closeA4Sheet()">✕ 닫기</button>
@@ -1412,7 +1414,7 @@
     });
 
     const actionBody = document.getElementById('actionBody');
-    const minRows = Math.max(4, actionLogs.length);
+    const minRows = Math.max(3, actionLogs.length);
     let actionHtml = '';
     for (let i = 0; i < minRows; i++) {
       const row = actionLogs[i];
