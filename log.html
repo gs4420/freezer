@@ -829,7 +829,6 @@
       <h1 class="sheet-title">냉동창고 일일 점검 일지</h1>
       <div class="sheet-meta">
         <div><strong>점검 일자:</strong> <span id="outDate">-</span></div>
-        <div><strong>점검 시각:</strong> <span id="outTime">-</span></div>
         <div><strong>기준 온도:</strong> -20℃ 고정 (정상 -18~-20℃)</div>
         <div><strong>점검자:</strong> <span id="outInspector">____________</span> (인)</div>
       </div>
@@ -1413,9 +1412,8 @@
   function renderA4Sheet() {
     const cur = currentFormData();
     const dtRaw = cur.dt || '';
-    const [datePart, timePart] = dtRaw.includes('T') ? dtRaw.split('T') : [dtRaw.slice(0, 10), dtRaw.slice(11, 16)];
+    const datePart = dtRaw.includes('T') ? dtRaw.split('T')[0] : dtRaw.slice(0, 10);
     document.getElementById('outDate').textContent = datePart || '-';
-    document.getElementById('outTime').textContent = (timePart || '').slice(0, 5) || '-';
     document.getElementById('outInspector').textContent = cur.inspector || '____________';
 
     const byUnit = getLatestLogPerUnit();
@@ -1423,7 +1421,24 @@
     let rowsHtml = '';
 
     rowsHtml += `
-      <tr class="group-start group-end">
+      <tr class="group-start">
+        <th>점검 시간</th>
+        <td class="item-col">설비별 점검 시각</td>
+        ${UNIT_LIST.map(u => {
+          const item = byUnit[u.key];
+          if (!item || !item.isCheckedToday) {
+            return `<td>점검전</td>`;
+          }
+          const raw = String(item.dt || '');
+          const tPart = raw.includes('T') ? raw.split('T')[1] : (raw.includes(' ') ? raw.split(' ')[1] : raw.slice(11, 16));
+          const hhmm = (tPart || '').slice(0, 5) || '-';
+          return `<td><strong>${hhmm}</strong></td>`;
+        }).join('')}
+      </tr>
+    `;
+
+    rowsHtml += `
+      <tr class="group-end">
         <th>운전 상태</th>
         <td class="item-col">가동 · 정지 · 정비 구분</td>
         ${UNIT_LIST.map(u => {
