@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>R-22 냉동기 일상점검 기록장 v1.12</title>
+<title>R-22 냉동기 일상점검 기록장 v1.13</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
 <style>
   :root {
@@ -1099,10 +1099,21 @@
     return v ? String(v) : '';
   }
 
+  function resolveRunStateText(item) {
+    const explicit = listToStr(item && item.runState).trim();
+    if (explicit) return explicit;
+    const judge = String((item && item.judge) || '');
+    if (judge.includes('트립정지')) return '트립정지';
+    if (judge.includes('정비중')) return '정비중';
+    if (judge.includes('운행정지')) return '운행정지';
+    if (judge.includes('제상중')) return '제상중';
+    return '가동중';
+  }
+
   function formatCheckSummary(d) {
     const parts = [];
     if (d.inspector) parts.push('점검자:' + d.inspector);
-    const runStr = listToStr(d.runState);
+    const runStr = listToStr(d.runState) || (d.fromSheet ? resolveRunStateText(d) : '');
     const filterStr = listToStr(d.filterState);
     const sightStr = listToStr(d.sightState);
     const compStr = listToStr(d.compState);
@@ -1419,7 +1430,7 @@
           if (!item || !item.isCheckedToday) {
             return `<td><span class="run-badge-print">점검전</span></td>`;
           }
-          const st = listToStr(item.runState) || '-';
+          const st = resolveRunStateText(item);
           return `<td><span class="run-badge-print">${st}</span></td>`;
         }).join('')}
       </tr>
@@ -1507,10 +1518,10 @@
 
       const systems = [];
       const symptoms = [];
-      const runArr = Array.isArray(uLog.runState) ? uLog.runState : (uLog.runState ? [uLog.runState] : []);
-      if (runArr.includes('정비중') || runArr.includes('트립정지')) {
+      const runText = resolveRunStateText(uLog);
+      if (runText === '정비중' || runText === '트립정지') {
         systems.push('운전 상태');
-        symptoms.push(runArr.join(', '));
+        symptoms.push(runText);
       }
 
       A4_GROUPS.forEach(g => {
@@ -1527,7 +1538,7 @@
       if (symptoms.length > 0 || memoText !== '') {
         actionLogs.push({
           unit: u.short,
-          system: systems.length > 0 ? systems.join(', ') : (runArr.length ? runArr.join(', ') : '점검 메모'),
+          system: systems.length > 0 ? systems.join(', ') : (runText || '점검 메모'),
           symptoms: symptoms.length > 0 ? symptoms.join(' / ') : '특이 증상 없음',
           note: memoText || '-'
         });
