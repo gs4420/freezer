@@ -880,7 +880,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxBmcdzWzAifk57cvAb_H0bPRILl9hHkI56BNdbYVijBewO5pYcYplfhZcdV67IDc3-/exec';
+  const SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyh1scp1AGU7_YpeIR79OyO2Z94vR58Fd02QUlCV7dL2rNQIW_P2lwRvuPlMQmBKDT7/exec';
 
   const STORAGE_KEY = 'r22_daily_inspection_logs_v1';
   const INSPECTOR_KEY = 'r22_inspection_inspector_name_v1';
@@ -1331,20 +1331,32 @@
   }
 
   function getLatestLogPerUnit() {
-    const combined = getCombinedRecentLogs();
+    const cur = currentFormData();
+    const dtRaw = cur.dt || '';
+    const targetDate = dtRaw.includes('T') ? dtRaw.split('T')[0] : dtRaw.slice(0, 10);
+
+    const todayLogs = getCombinedRecentLogs().filter(item => {
+      const itemDt = String(item.dt || '');
+      const itemDate = itemDt.includes('T') ? itemDt.split('T')[0] : itemDt.slice(0, 10);
+      return !targetDate || itemDate === targetDate;
+    });
+
     const map = {};
     UNIT_LIST.forEach(u => {
-      const found = combined.find(x => x.unit === u.key);
+      const found = todayLogs.find(x => x.unit === u.key);
       if (found) {
-        map[u.key] = { ...found };
+        map[u.key] = { ...found, isCheckedToday: true };
+      } else {
+        map[u.key] = { unit: u.key, isCheckedToday: false };
       }
+
       if (Object.prototype.hasOwnProperty.call(unitMemos, u.key)) {
-        if (!map[u.key]) map[u.key] = { unit: u.key };
-        map[u.key].memo = (unitMemos[u.key] || '').trim();
+        const memoVal = (unitMemos[u.key] || '').trim();
+        if (memoVal) {
+          map[u.key].memo = memoVal;
+        }
       }
     });
-    const cur = currentFormData();
-    map[cur.unit] = cur;
     return map;
   }
 
@@ -1404,8 +1416,11 @@
         <td class="item-col">가동 · 정지 · 정비 구분</td>
         ${UNIT_LIST.map(u => {
           const item = byUnit[u.key];
-          const st = item ? listToStr(item.runState) : '-';
-          return `<td><span class="run-badge-print">${st || '-'}</span></td>`;
+          if (!item || !item.isCheckedToday) {
+            return `<td><span class="run-badge-print">점검전</span></td>`;
+          }
+          const st = listToStr(item.runState) || '-';
+          return `<td><span class="run-badge-print">${st}</span></td>`;
         }).join('')}
       </tr>
     `;
@@ -1420,7 +1435,8 @@
         <td class="item-col">현재 온도 (℃)</td>
         ${UNIT_LIST.map(u => {
           const item = byUnit[u.key];
-          const v = item && item.roomT !== null && item.roomT !== undefined && item.roomT !== '' ? item.roomT : '';
+          if (!item || !item.isCheckedToday) return `<td>점검전</td>`;
+          const v = item.roomT !== null && item.roomT !== undefined && item.roomT !== '' ? item.roomT : '';
           return `<td>${v !== '' ? `${v}℃` : '℃'}</td>`;
         }).join('')}
       </tr>
@@ -1430,15 +1446,27 @@
       <tr class="group-start">
         <th rowspan="3">운전 압력<br>(kgf/cm²)</th>
         <td class="item-col">고압 (기준 12.5~15.0)</td>
-        ${UNIT_LIST.map(u => `<td>${formatPrintNum(byUnit[u.key]?.hp, '')}</td>`).join('')}
+        ${UNIT_LIST.map(u => {
+          const item = byUnit[u.key];
+          if (!item || !item.isCheckedToday) return `<td>점검전</td>`;
+          return `<td>${formatPrintNum(item.hp, '')}</td>`;
+        }).join('')}
       </tr>
       <tr>
         <td class="item-col">저압 (기준 0.6~0.8)</td>
-        ${UNIT_LIST.map(u => `<td>${formatPrintNum(byUnit[u.key]?.lp, '')}</td>`).join('')}
+        ${UNIT_LIST.map(u => {
+          const item = byUnit[u.key];
+          if (!item || !item.isCheckedToday) return `<td>점검전</td>`;
+          return `<td>${formatPrintNum(item.lp, '')}</td>`;
+        }).join('')}
       </tr>
       <tr class="group-end">
         <td class="item-col">유압 (게이지 압력)</td>
-        ${UNIT_LIST.map(u => `<td>${formatPrintNum(byUnit[u.key]?.oilP, '')}</td>`).join('')}
+        ${UNIT_LIST.map(u => {
+          const item = byUnit[u.key];
+          if (!item || !item.isCheckedToday) return `<td>점검전</td>`;
+          return `<td>${formatPrintNum(item.oilP, '')}</td>`;
+        }).join('')}
       </tr>
     `;
 
@@ -1451,7 +1479,10 @@
 
         const unitCells = UNIT_LIST.map(u => {
           const uLog = byUnit[u.key];
-          const rawVal = uLog ? uLog[g.field] : [g.normalVal];
+          if (!uLog || !uLog.isCheckedToday) {
+            return `<td>□</td>`;
+          }
+          const rawVal = uLog[g.field];
           const arr = Array.isArray(rawVal) ? rawVal : (rawVal ? String(rawVal).split(',').map(s => s.trim()) : [g.normalVal]);
           const isChecked = arr.includes(itemText);
           return `<td>${isChecked ? '✓' : '□'}</td>`;
@@ -1472,7 +1503,7 @@
     const actionLogs = [];
     UNIT_LIST.forEach(u => {
       const uLog = byUnit[u.key];
-      if (!uLog) return;
+      if (!uLog || !uLog.isCheckedToday) return;
 
       const systems = [];
       const symptoms = [];
