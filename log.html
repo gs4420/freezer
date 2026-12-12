@@ -887,7 +887,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxz5Wilh2frOhU-rW5O62Z1Zfe2kWdQX_khMuoEbRDHBWW6quhHh6riEb_UfVG29c7x/exec';
+  const SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxSQMvieT24f-kuUXZIdePl2CD_DI1GcGuisGNgaePL3QyV6hXmmXi7LnSgwQiH_rw/exec';
 
   const STORAGE_KEY = 'r22_daily_inspection_logs_v1';
   const INSPECTOR_KEY = 'r22_inspection_inspector_name_v1';
@@ -1558,6 +1558,7 @@
 
     const payload = {
       dt: (finalData.dt || '').replace('T', ' '),
+      inspector: finalData.inspector || '',
       unit: finalData.unit,
       roomT: finalData.roomT ?? '',
       hp: finalData.hp ?? '',
