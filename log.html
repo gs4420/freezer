@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>R-22 냉동기 일상점검 기록장 v1.13</title>
+<title>R-22 냉동기 일상점검 기록장 v1.14</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
 <style>
   :root {
@@ -669,6 +669,10 @@
       <label>고내 온도 (°C · 기본 -20)</label>
       <input type="number" step="0.1" id="room-temp" value="-20.0" oninput="updateRefPreview()">
     </div>
+    <div>
+      <label>드레인 호스 온도 (°C · 미입력 시 빈칸)</label>
+      <input type="number" step="0.1" id="drain-temp" placeholder="예: 2.5 (제어함 옆 온도계)" oninput="updateRefPreview()">
+    </div>
   </div>
 
   <div class="chip-group">
@@ -759,9 +763,9 @@
     <label>드레인 배수 상태 (복수 선택)</label>
     <div class="chip-row" data-field="drainState" data-multi="true">
       <button type="button" class="chip-btn active ok" data-val="정상" data-normal="true" data-sev="ok" onclick="selectChip(this)">정상</button>
-      <button type="button" class="chip-btn" data-val="배수 막힘·지연" data-sev="warn" onclick="selectChip(this)">배수 막힘·지연</button>
-      <button type="button" class="chip-btn" data-val="배수관 결빙" data-sev="danger" onclick="selectChip(this)">배수관 결빙</button>
-      <button type="button" class="chip-btn" data-val="누수·역류" data-sev="danger" onclick="selectChip(this)">누수·역류</button>
+      <button type="button" class="chip-btn" data-val="배수구물흐름없음" data-sev="warn" onclick="selectChip(this)">배수구물흐름없음</button>
+      <button type="button" class="chip-btn" data-val="호스온도이상" data-sev="warn" onclick="selectChip(this)">호스온도이상</button>
+      <button type="button" class="chip-btn" data-val="보온재상태불량" data-sev="danger" onclick="selectChip(this)">보온재상태불량</button>
     </div>
   </div>
 
@@ -778,10 +782,10 @@
   <div class="chip-group">
     <label>기타 소음 · 진동 · 제어반 상태 (복수 선택)</label>
     <div class="chip-row" data-field="noiseState" data-multi="true">
-      <button type="button" class="chip-btn active ok" data-val="이상없음" data-normal="true" data-sev="ok" onclick="selectChip(this)">이상없음</button>
+      <button type="button" class="chip-btn active ok" data-val="정상" data-normal="true" data-sev="ok" onclick="selectChip(this)">정상</button>
       <button type="button" class="chip-btn" data-val="배관 진동" data-sev="warn" onclick="selectChip(this)">배관 진동</button>
       <button type="button" class="chip-btn" data-val="커버 소음" data-sev="warn" onclick="selectChip(this)">커버 소음</button>
-      <button type="button" class="chip-btn" data-val="타격음·경보발생" data-sev="danger" onclick="selectChip(this)">타격음·경보발생</button>
+      <button type="button" class="chip-btn" data-val="제어반 이상" data-sev="danger" onclick="selectChip(this)">제어반 이상</button>
     </div>
   </div>
 
@@ -948,7 +952,7 @@
       label: '드레인<br>(배수)',
       plainLabel: '드레인(배수)',
       normalVal: '정상',
-      items: ['정상', '배수 막힘·지연', '배수관 결빙', '누수·역류']
+      items: ['정상', '배수구물흐름없음', '호스온도이상', '보온재상태불량']
     },
     {
       field: 'doorState',
@@ -961,8 +965,8 @@
       field: 'noiseState',
       label: '기타 소음<br>(진동·제어)',
       plainLabel: '기타 소음·진동',
-      normalVal: '이상없음',
-      items: ['이상없음', '배관 진동', '커버 소음', '타격음·경보발생']
+      normalVal: '정상',
+      items: ['정상', '배관 진동', '커버 소음', '제어반 이상']
     }
   ];
 
@@ -987,7 +991,7 @@
     evapState: ['정상'],
     drainState: ['정상'],
     doorState: ['밀폐정상'],
-    noiseState: ['이상없음']
+    noiseState: ['정상']
   };
 
   const r22Table = [
@@ -1151,6 +1155,10 @@
     return Number.isNaN(n) ? null : n;
   }
 
+  function hasValue(v) {
+    return v !== null && v !== undefined && String(v).trim() !== '';
+  }
+
   function isWithinLastDays(dtStr, days) {
     if (!dtStr) return true;
     const d = new Date(String(dtStr).replace(' ', 'T'));
@@ -1236,9 +1244,9 @@
     checkGroup(data.compState, '압축기', ['정상'], ['액백']);
     checkGroup(data.condState, '응축기(실외)', ['정상'], ['정지']);
     checkGroup(data.evapState, '증발기(실내)', ['정상'], ['동결']);
-    checkGroup(data.drainState, '드레인', ['정상'], ['결빙', '누수', '역류']);
+    checkGroup(data.drainState, '드레인', ['정상'], ['보온재상태불량']);
     checkGroup(data.doorState, '창고 도어', ['밀폐정상'], []);
-    checkGroup(data.noiseState, '소음/진동', ['이상없음'], ['타격음', '경보']);
+    checkGroup(data.noiseState, '기타/제어', ['정상'], ['제어반 이상']);
 
     const isRunning = runArr.includes('가동중');
     const isStoppedOutOfService = runArr.includes('운행정지') || runArr.includes('정비중');
@@ -1334,6 +1342,7 @@
       inspector: document.getElementById('inspector-name').value.trim(),
       unit: selectedUnit,
       roomT: numOrNull('room-temp'),
+      drainT: numOrNull('drain-temp'),
       hp: numOrNull('hp'),
       lp: numOrNull('lp'),
       oilP: numOrNull('oil-p'),
@@ -1360,6 +1369,7 @@
     const r = analyzeRef(d);
     const cls = r.level === 'danger' ? 'c-danger' : (r.level === 'warn' ? 'c-warn' : 'c-ok');
     const calcParts = [];
+    if (d.drainT !== null) calcParts.push('드레인 ' + d.drainT + '°C');
     if (r.oilDiff !== null) calcParts.push('순수유압 ' + r.oilDiff + ' kgf/cm²');
     if (r.sc !== null) calcParts.push('과냉도 ' + r.sc + '°C');
     if (r.sh !== null) calcParts.push('과열도 ' + r.sh + '°C');
@@ -1370,7 +1380,7 @@
         <strong class="${cls}">${r.badge}</strong>
       </div>
       <div style="color:#cbd5e1; margin-top:3px;">${r.summary}</div>
-      ${calcParts.length ? `<div style="color:var(--primary); margin-top:4px; font-weight:700;">자동 환산: ${calcParts.join(' · ')}</div>` : ''}
+      ${calcParts.length ? `<div style="color:var(--primary); margin-top:4px; font-weight:700;">측정·환산: ${calcParts.join(' · ')}</div>` : ''}
     `;
     renderA4Sheet();
   }
@@ -1494,7 +1504,7 @@
   }
 
   function formatPrintNum(val, suffix) {
-    if (val === null || val === undefined || val === '') return '-';
+    if (!hasValue(val)) return '';
     return `${val}${suffix}`;
   }
 
@@ -1545,17 +1555,24 @@
 
     rowsHtml += `
       <tr class="group-start">
-        <th rowspan="2">고내 온도</th>
-        <td class="item-col">기준 온도 (℃)</td>
+        <th rowspan="3">온도<br>(℃)</th>
+        <td class="item-col">기준 고내온도 (℃)</td>
         ${UNIT_LIST.map(() => `<td><strong>-20℃</strong></td>`).join('')}
       </tr>
-      <tr class="group-end">
-        <td class="item-col">현재 온도 (℃)</td>
+      <tr>
+        <td class="item-col">현재 고내온도 (℃)</td>
         ${UNIT_LIST.map(u => {
           const item = byUnit[u.key];
-          if (!item || !item.isCheckedToday) return `<td>점검전</td>`;
-          const v = item.roomT !== null && item.roomT !== undefined && item.roomT !== '' ? item.roomT : '';
-          return `<td>${v !== '' ? `${v}℃` : '℃'}</td>`;
+          if (!item || !item.isCheckedToday) return `<td></td>`;
+          return `<td>${formatPrintNum(item.roomT, '℃')}</td>`;
+        }).join('')}
+      </tr>
+      <tr class="group-end">
+        <td class="item-col">드레인 호스온도 (℃)</td>
+        ${UNIT_LIST.map(u => {
+          const item = byUnit[u.key];
+          if (!item || !item.isCheckedToday) return `<td></td>`;
+          return `<td>${formatPrintNum(item.drainT, '℃')}</td>`;
         }).join('')}
       </tr>
     `;
@@ -1566,7 +1583,7 @@
         <td class="item-col">고압 (기준 12.5~15.0)</td>
         ${UNIT_LIST.map(u => {
           const item = byUnit[u.key];
-          if (!item || !item.isCheckedToday) return `<td>점검전</td>`;
+          if (!item || !item.isCheckedToday) return `<td></td>`;
           return `<td>${formatPrintNum(item.hp, '')}</td>`;
         }).join('')}
       </tr>
@@ -1574,7 +1591,7 @@
         <td class="item-col">저압 (기준 0.6~0.8)</td>
         ${UNIT_LIST.map(u => {
           const item = byUnit[u.key];
-          if (!item || !item.isCheckedToday) return `<td>점검전</td>`;
+          if (!item || !item.isCheckedToday) return `<td></td>`;
           return `<td>${formatPrintNum(item.lp, '')}</td>`;
         }).join('')}
       </tr>
@@ -1582,7 +1599,7 @@
         <td class="item-col">유압 (게이지 압력)</td>
         ${UNIT_LIST.map(u => {
           const item = byUnit[u.key];
-          if (!item || !item.isCheckedToday) return `<td>점검전</td>`;
+          if (!item || !item.isCheckedToday) return `<td></td>`;
           return `<td>${formatPrintNum(item.oilP, '')}</td>`;
         }).join('')}
       </tr>
@@ -1634,7 +1651,7 @@
       A4_GROUPS.forEach(g => {
         const rawVal = uLog[g.field];
         const arr = Array.isArray(rawVal) ? rawVal : (rawVal ? String(rawVal).split(',').map(s => s.trim()) : []);
-        const abnormal = arr.filter(x => x && x !== g.normalVal && !String(x).startsWith('정상') && x !== '밀폐정상' && x !== '이상없음');
+        const abnormal = arr.filter(x => x && x !== g.normalVal && !String(x).startsWith('정상') && x !== '밀폐정상');
         if (abnormal.length > 0) {
           systems.push(g.plainLabel);
           symptoms.push(`${g.plainLabel}: ${abnormal.join(', ')}`);
@@ -1701,6 +1718,7 @@
       inspector: finalData.inspector || '',
       unit: finalData.unit,
       roomT: finalData.roomT ?? '',
+      drainT: finalData.drainT ?? '',
       hp: finalData.hp ?? '',
       lp: finalData.lp ?? '',
       oilP: finalData.oilP ?? '',
@@ -1771,7 +1789,7 @@
   }
 
   function clearInputs(resetRoom) {
-    ['hp', 'lp', 'oil-p', 'liq-t', 'suc-t', 'dis-t', 'amp', 'memo'].forEach(id => {
+    ['drain-temp', 'hp', 'lp', 'oil-p', 'liq-t', 'suc-t', 'dis-t', 'amp', 'memo'].forEach(id => {
       document.getElementById(id).value = '';
     });
     unitMemos[selectedUnit] = '';
@@ -1809,7 +1827,7 @@
   }
 
   function fmtVal(v, suffix) {
-    return (v === null || v === undefined || v === '') ? '-' : (v + suffix);
+    return !hasValue(v) ? '-' : (v + suffix);
   }
 
   function renderLogs() {
@@ -1830,7 +1848,7 @@
       const cls = r.level === 'danger' ? 'c-danger' : (r.level === 'warn' ? 'c-warn' : 'c-ok');
       const dtText = (item.dt || '').replace('T', ' ');
       const checkLine = formatCheckSummary(item);
-      const hasPrecision = [item.liqT, item.sucT, item.disT, item.amp].some(v => v !== null && v !== undefined && v !== '');
+      const hasPrecision = [item.liqT, item.sucT, item.disT, item.amp].some(v => hasValue(v));
       const extraCalc = [];
       if (r.oilDiff !== null) extraCalc.push('순수유압 ' + r.oilDiff + 'kgf/cm²');
       if (r.sc !== null) extraCalc.push('과냉도 ' + r.sc + '°C');
@@ -1844,6 +1862,7 @@
           </div>
           <div class="log-metrics">
             고내 <b>${fmtVal(item.roomT, '°C')}</b> ·
+            드레인 <b>${fmtVal(item.drainT, '°C')}</b> ·
             고압 <b>${fmtVal(item.hp, 'kgf/cm²')}</b> ·
             저압 <b>${fmtVal(item.lp, 'kgf/cm²')}</b> ·
             유압 <b>${fmtVal(item.oilP, 'kgf/cm²')}</b>
@@ -1872,7 +1891,7 @@
       return;
     }
     const headers = [
-      '일시', '점검자', '설비', '운전상태', '고내온도(C)', '고압(kgf/cm2)', '저압(kgf/cm2)',
+      '일시', '점검자', '설비', '운전상태', '고내온도(C)', '드레인호스온도(C)', '고압(kgf/cm2)', '저압(kgf/cm2)',
       '유압(kgf/cm2)', '순수유압(kgf/cm2)', '필터전후단', '사이트글라스',
       '압축기상태', '응축기(실외)', '증발기(실내)', '드레인', '창고도어', '소음진동',
       '액관(C)', '흡입관(C)', '토출관(C)', '과냉도(C)', '과열도(C)', '전류(A)', '참고판정', '메모'
@@ -1885,6 +1904,7 @@
         d.unit,
         listToStr(d.runState),
         d.roomT ?? '',
+        d.drainT ?? '',
         d.hp ?? '',
         d.lp ?? '',
         d.oilP ?? '',
