@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>R-22 냉동기 일상점검 기록장 v1.14</title>
+<title>R-22 냉동기 일상점검 기록장 v1.15</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
 <style>
   :root {
@@ -671,7 +671,7 @@
     </div>
     <div>
       <label>드레인 호스 온도 (°C · 미입력 시 빈칸)</label>
-      <input type="number" step="0.1" id="drain-temp" placeholder="예: 45 " oninput="updateRefPreview()">
+      <input type="number" step="0.1" id="drain-temp" placeholder="예: 45" oninput="updateRefPreview()">
     </div>
   </div>
 
@@ -917,7 +917,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxFjWyNuM9T1PmjyzS1KZlyniOyo42cWi0ObZtW1lqHq3YffXcPoDuGDCqi25Hq2QZK/exec';
+  const SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyMXuGxr3pUu7vKTRtXfl4Soltsnz9bzliBGtJ7dHJUt5opt8wJkzOLqH2HtJlorb5L/exec';
 
   const STORAGE_KEY = 'r22_daily_inspection_logs_v1';
   const INSPECTOR_KEY = 'r22_inspection_inspector_name_v1';
@@ -1148,15 +1148,18 @@
     });
   }
 
-  function numOrNull(id) {
-    const v = document.getElementById(id).value.trim();
-    if (v === '') return null;
-    const n = parseFloat(v);
+  function hasValue(v) {
+    return v !== null && v !== undefined && String(v).trim() !== '';
+  }
+
+  function toNumOrNull(v) {
+    if (!hasValue(v)) return null;
+    const n = Number(v);
     return Number.isNaN(n) ? null : n;
   }
 
-  function hasValue(v) {
-    return v !== null && v !== undefined && String(v).trim() !== '';
+  function numOrNull(id) {
+    return toNumOrNull(document.getElementById(id).value);
   }
 
   function isWithinLastDays(dtStr, days) {
@@ -1213,6 +1216,15 @@
     let level = 'ok';
     let badge = '참고: 정상 범위';
 
+    const roomT = toNumOrNull(data.roomT);
+    const drainT = toNumOrNull(data.drainT);
+    const hp = toNumOrNull(data.hp);
+    const lp = toNumOrNull(data.lp);
+    const oilP = toNumOrNull(data.oilP);
+    const liqT = toNumOrNull(data.liqT);
+    const sucT = toNumOrNull(data.sucT);
+    const disT = toNumOrNull(data.disT);
+
     const setLevel = (lv) => {
       if (lv === 'danger') level = 'danger';
       else if (lv === 'warn' && level !== 'danger') level = 'warn';
@@ -1251,29 +1263,29 @@
     const isRunning = runArr.includes('가동중');
     const isStoppedOutOfService = runArr.includes('운행정지') || runArr.includes('정비중');
 
-    if (data.hp !== null && isRunning) {
-      if (data.hp > 17 || data.hp < 9.5) {
-        notes.push('고압 ' + data.hp + 'kgf/cm² 확인');
+    if (hp !== null && isRunning) {
+      if (hp > 17 || hp < 9.5) {
+        notes.push('고압 ' + hp + 'kgf/cm² 확인');
         setLevel('danger');
-      } else if (data.hp < 12.5 || data.hp > 15) {
-        notes.push('고압 ' + data.hp + 'kgf/cm² (기준 12.5~15)');
+      } else if (hp < 12.5 || hp > 15) {
+        notes.push('고압 ' + hp + 'kgf/cm² (기준 12.5~15)');
         setLevel('warn');
       }
     }
 
-    if (data.lp !== null && isRunning) {
-      if (data.lp < 0.2 || data.lp > 1.5) {
-        notes.push('저압 ' + data.lp + 'kgf/cm² 확인');
+    if (lp !== null && isRunning) {
+      if (lp < 0.2 || lp > 1.5) {
+        notes.push('저압 ' + lp + 'kgf/cm² 확인');
         setLevel('danger');
-      } else if (data.lp < 0.6 || data.lp > 0.8) {
-        notes.push('저압 ' + data.lp + 'kgf/cm² (기준 0.6~0.8)');
+      } else if (lp < 0.6 || lp > 0.8) {
+        notes.push('저압 ' + lp + 'kgf/cm² (기준 0.6~0.8)');
         setLevel('warn');
       }
     }
 
     let oilDiff = null;
-    if (data.oilP !== null && data.lp !== null && isRunning) {
-      oilDiff = +(data.oilP - data.lp).toFixed(2);
+    if (oilP !== null && lp !== null && isRunning) {
+      oilDiff = +(oilP - lp).toFixed(2);
       if (oilDiff < 1.0) {
         notes.push('순수유압 ' + oilDiff + 'kgf/cm² 저하');
         setLevel('danger');
@@ -1284,8 +1296,8 @@
     }
 
     let sc = null;
-    if (data.hp !== null && data.liqT !== null) {
-      sc = +(pToT(data.hp) - data.liqT).toFixed(1);
+    if (hp !== null && liqT !== null) {
+      sc = +(pToT(hp) - liqT).toFixed(1);
       if (sc < 3) {
         notes.push('과냉도 ' + sc + '°C 부족');
         setLevel('warn');
@@ -1296,8 +1308,8 @@
     }
 
     let sh = null;
-    if (data.lp !== null && data.sucT !== null) {
-      sh = +(data.sucT - pToT(data.lp)).toFixed(1);
+    if (lp !== null && sucT !== null) {
+      sh = +(sucT - pToT(lp)).toFixed(1);
       if (sh < 5) {
         notes.push('과열도 ' + sh + '°C 낮음(액백 주의)');
         setLevel('warn');
@@ -1307,18 +1319,18 @@
       }
     }
 
-    if (data.disT !== null) {
-      if (data.disT >= 105) {
-        notes.push('토출 ' + data.disT + '°C 고온');
+    if (disT !== null) {
+      if (disT >= 105) {
+        notes.push('토출 ' + disT + '°C 고온');
         setLevel('danger');
-      } else if (data.disT > 90) {
-        notes.push('토출 ' + data.disT + '°C (기준 70~90)');
+      } else if (disT > 90) {
+        notes.push('토출 ' + disT + '°C (기준 70~90)');
         setLevel('warn');
       }
     }
 
-    if (data.roomT !== null && data.roomT > -15 && !isStoppedOutOfService) {
-      notes.push('고내 ' + data.roomT + '°C 상승');
+    if (roomT !== null && roomT > -15 && !isStoppedOutOfService) {
+      notes.push('고내 ' + roomT + '°C 상승');
       setLevel('warn');
     }
 
@@ -1329,6 +1341,7 @@
     return {
       level,
       badge,
+      drainT,
       oilDiff,
       sc,
       sh,
