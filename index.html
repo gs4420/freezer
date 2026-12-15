@@ -59,7 +59,6 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
       transition: transform 0.12s ease;
-      cursor: pointer;
     }
     .menu-btn:active { transform: scale(0.98); }
     .btn-check {
@@ -137,51 +136,13 @@
       </div>
     </a>
 
-    <a href="plc.html" id="plc-link" class="menu-btn btn-plc" onclick="openPlcAuto(event)">
+    <a href="plc.html" class="menu-btn btn-plc">
       <div class="icon-box">🏭</div>
       <div class="btn-text">
         <span class="main-title">한올에프앤비 PLC</span>
-        <span class="sub-text" id="plc-sub">사내·외부망 자동 판별 실시간 조회</span>
+        <span class="sub-text">사내·외부망 접속 페이지 열기</span>
       </div>
     </a>
   </div>
-
-  <script>
-    const PLC_LOCAL_URL = 'http://192.168.1.100:55555/PLC/dashboard.php';
-    const PLC_EXT_URL = 'http://ehiland.ipdisk.co.kr:55555/PLC/dashboard.php';
-    let plcNavigating = false;
-
-    async function openPlcAuto(e) {
-      e.preventDefault();
-      if (plcNavigating) return;
-      plcNavigating = true;
-
-      const subEl = document.getElementById('plc-sub');
-      subEl.textContent = '접속 경로 확인 중...';
-
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 1500);
-
-      try {
-        await fetch(PLC_LOCAL_URL, {
-          mode: 'no-cors',
-          cache: 'no-store',
-          signal: controller.signal
-        });
-        clearTimeout(timer);
-        subEl.textContent = '사내망으로 연결합니다...';
-        window.location.href = PLC_LOCAL_URL;
-      } catch (err) {
-        clearTimeout(timer);
-        subEl.textContent = '외부망으로 연결합니다...';
-        window.location.href = PLC_EXT_URL;
-      } finally {
-        setTimeout(() => {
-          plcNavigating = false;
-          subEl.textContent = '사내·외부망 자동 판별 실시간 조회';
-        }, 3000);
-      }
-    }
-  </script>
 </body>
 </html>
