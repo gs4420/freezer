@@ -3,206 +3,87 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>한올에프앤비 PLC 조회</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏭</text></svg>">
+  <title>한올에프앤비 PLC 이동</title>
   <style>
-    :root {
-      --bg: #0b1220;
-      --card: #131c31;
-      --card-sub: #1a2642;
-      --border: #263554;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --primary: #38bdf8;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      height: 100%;
-      background: var(--bg);
-      color: var(--text);
+      padding: 12px;
+      background: #0b1220;
+      color: #f1f5f9;
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-    }
-    .page-wrap {
-      display: flex;
-      flex-direction: column;
-      height: 100dvh;
-      padding: 10px 10px 10px;
-      gap: 8px;
     }
     .top-nav {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      flex-shrink: 0;
+      margin-bottom: 14px;
     }
     .top-nav a {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
       text-decoration: none;
-      background: var(--card-sub);
-      color: var(--text);
-      border: 1px solid var(--border);
+      background: #1a2642;
+      color: #f1f5f9;
+      border: 1px solid #263554;
       border-radius: 12px;
       padding: 10px 6px;
       font-size: 13px;
       font-weight: 800;
-      white-space: nowrap;
     }
-    .bar-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 10px;
-      flex-shrink: 0;
-      flex-wrap: wrap;
-    }
-    .route-info {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #cbd5e1;
-    }
-    .route-btns {
-      display: flex;
-      gap: 6px;
-    }
-    .mini-btn {
-      background: var(--card-sub);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      text-decoration: none;
-    }
-    .mini-btn.active {
-      background: var(--primary);
-      color: #061326;
-      border-color: var(--primary);
-    }
-    .frame-box {
-      position: relative;
-      flex: 1;
-      min-height: 0;
-      background: var(--card);
-      border: 1px solid var(--border);
+    .box {
+      background: #131c31;
+      border: 1px solid #263554;
       border-radius: 14px;
-      overflow: hidden;
-    }
-    iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      background: #ffffff;
-      display: block;
-    }
-    .fallback-box {
-      position: absolute;
-      inset: 0;
-      display: none;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
+      padding: 18px 14px;
       text-align: center;
-      padding: 20px;
-      gap: 12px;
-      background: var(--card);
     }
-    .fallback-box.show { display: flex; }
-    .fallback-title { font-size: 16px; font-weight: 800; }
-    .fallback-desc { font-size: 13px; color: var(--muted); max-width: 340px; }
-    .open-ext-btn {
+    .msg { font-size: 15px; font-weight: 800; margin-bottom: 12px; }
+    .sub { font-size: 13px; color: #94a3b8; margin-bottom: 14px; }
+    .btn {
+      display: inline-block;
+      margin: 4px;
+      padding: 11px 16px;
+      border-radius: 10px;
       background: #16a34a;
-      color: #ffffff;
+      color: #fff;
       text-decoration: none;
-      padding: 12px 18px;
-      border-radius: 11px;
       font-size: 14px;
       font-weight: 800;
     }
   </style>
 </head>
 <body>
-  <div class="page-wrap">
-    <nav class="top-nav">
-      <a href="./index.html">🏠 홈</a>
-      <a href="./check.html">🧮 점검계산</a>
-      <a href="./log.html">📋 일상기록</a>
-    </nav>
+  <nav class="top-nav">
+    <a href="./index.html">🏠 홈</a>
+    <a href="./check.html">🧮 점검계산</a>
+    <a href="./log.html">📋 일상기록</a>
+  </nav>
 
-    <div class="bar-row">
-      <div class="route-info" id="route-status">외부망 연결 중...</div>
-      <div class="route-btns">
-        <button type="button" class="mini-btn active" id="btn-ext" onclick="loadTarget('ext')">외부망</button>
-        <button type="button" class="mini-btn" id="btn-int" onclick="loadTarget('int')">사내망(1.100)</button>
-        <button type="button" class="mini-btn" onclick="reloadFrame()">새로고침</button>
-      </div>
-    </div>
-
-    <div class="frame-box">
-      <iframe id="plc-frame" referrerpolicy="no-referrer-when-downgrade"></iframe>
-      <div class="fallback-box" id="fallback-box">
-        <div class="fallback-title">화면 내 표시가 차단되었습니다</div>
-        <div class="fallback-desc" id="fallback-desc">보안 설정(HTTPS → HTTP)으로 창 안에 열리지 않으면 아래 버튼으로 바로 여세요.</div>
-        <a class="open-ext-btn" id="direct-open-link" href="http://ehiland.ipdisk.co.kr:55555/PLC/dashboard.php" target="_blank" rel="noopener noreferrer">PLC 페이지 직접 열기</a>
-      </div>
-    </div>
+  <div class="box">
+    <div class="msg">한올에프앤비 PLC 화면으로 이동 중입니다</div>
+    <div class="sub" id="status-text">사내망(192.168.1.100:55555) 우선 연결...</div>
+    <a class="btn" id="btn-int" href="http://192.168.1.100:55555/PLC/dashboard.php">사내망 열기</a>
+    <a class="btn" id="btn-ext" href="http://ehiland.ipdisk.co.kr:55555/PLC/dashboard.php" style="background:#0284c7;">외부망 열기</a>
   </div>
 
   <script>
-    const EXT_URL = 'http://ehiland.ipdisk.co.kr:55555/PLC/dashboard.php';
     const INT_URL = 'http://192.168.1.100:55555/PLC/dashboard.php';
-    let currentMode = 'ext';
-    let loadTimer = null;
+    const EXT_URL = 'http://ehiland.ipdisk.co.kr:55555/PLC/dashboard.php';
 
-    function loadTarget(mode) {
-      currentMode = mode;
-      const isInt = mode === 'int';
-      const targetUrl = isInt ? INT_URL : EXT_URL;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 1200);
 
-      document.getElementById('btn-ext').classList.toggle('active', !isInt);
-      document.getElementById('btn-int').classList.toggle('active', isInt);
-      document.getElementById('route-status').textContent = isInt
-        ? '사내망 주소 (192.168.1.100:55555)'
-        : '외부망 주소 (ehiland.ipdisk.co.kr:55555)';
-      document.getElementById('direct-open-link').href = targetUrl;
-
-      const fb = document.getElementById('fallback-box');
-      fb.classList.remove('show');
-
-      const frame = document.getElementById('plc-frame');
-      frame.src = targetUrl;
-
-      clearTimeout(loadTimer);
-      loadTimer = setTimeout(() => {
-        try {
-          const doc = frame.contentDocument;
-          if (!doc || !doc.body || doc.body.innerHTML.trim() === '') {
-            fb.classList.add('show');
-          }
-        } catch (e) {
-          // 크로스오리진 보안 제한으로 DOM 접근만 막힌 상태일 수 있으므로 정상 로드 간주
-        }
-      }, 2500);
-    }
-
-    function reloadFrame() {
-      loadTarget(currentMode);
-    }
-
-    // 버벅거림 방지를 위해 대기 없이 바로 열기 (사내망은 버튼으로 즉시 전환 가능)
-    loadTarget('ext');
+    fetch(INT_URL, { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal })
+      .then(() => {
+        clearTimeout(t);
+        window.location.href = INT_URL;
+      })
+      .catch(() => {
+        clearTimeout(t);
+        document.getElementById('status-text').textContent = '외부망(ehiland.ipdisk.co.kr:55555)으로 이동합니다';
+        window.location.href = EXT_URL;
+      });
   </script>
 </body>
 </html>
