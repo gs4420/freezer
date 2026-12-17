@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>창고 온도 데이터 분석</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f4f6f9;
+      color: #222;
+      line-height: 1.45;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 14px 18px;
+      background: #1f3b2c;
+      color: #fff;
+      border-radius: 10px;
+    }
+    header h1 { margin: 0; font-size: 20px; }
+    header .sub { font-size: 12px; color: #cde2d4; margin-top: 2px; }
+    .card {
+      background: #fff;
+      border: 1px solid #dde3ea;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 16px;
+      color: #1f3b2c;
+      border-bottom: 2px solid #e7eee9;
+      padding-bottom: 8px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: bold; color: #555; }
+    select, input[type="date"], input[type="file"], textarea {
+      padding: 8px 10px;
+      border: 1px solid #cbd3dc;
+      border-radius: 6px;
+      font-size: 14px;
+      background: #fff;
+      font-family: inherit;
+    }
+    textarea { width: 100%; resize: vertical; min-height: 58px; }
+    .btn {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #fff;
+      background: #2f6f4e;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-blue { background: #2563eb; }
+    .btn-gray { background: #64748b; }
+    .btn-orange { background: #d97706; }
+    .btn-red { background: #dc2626; padding: 4px 8px; font-size: 12px; }
+    .btn-outline {
+      background: #fff;
+      color: #2f6f4e;
+      border: 1px solid #2f6f4e;
+    }
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #2f6f4e;
+    }
+    .status-msg.err { color: #dc2626; }
+
+    /* 그래프 & 요약 배치 */
+    .chart-box {
+      position: relative;
+      height: 250px;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .metric {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .metric .label { font-size: 12px; color: #64748b; }
+    .metric .val { font-size: 19px; font-weight: bold; color: #1e293b; margin-top: 2px; }
+    .metric .desc { font-size: 11px; color: #64748b; margin-top: 2px; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .b-ok { background: #dcfce7; color: #166534; }
+    .b-defrost { background: #fef3c7; color: #92400e; }
+    .b-door { background: #e0f2fe; color: #075985; }
+    .b-fault { background: #fee2e2; color: #991b1b; }
+
+    .wh-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .wh-panel {
+      border: 1px solid #d5e0d8;
+      border-radius: 10px;
+      padding: 14px;
+      background: #fcfdfc;
+      page-break-inside: avoid;
+    }
+    .wh-panel h3 {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #1f3b2c;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #d8dee6;
+      padding: 7px 8px;
+      text-align: center;
+    }
+    th { background: #eef3f0; color: #1f3b2c; }
+    td.left { text-align: left; }
+    .table-wrap { overflow-x: auto; }
+    .empty-box {
+      padding: 24px;
+      text-align: center;
+      color: #64748b;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .print-header { display: none; }
+
+    @media print {
+      body { background: #fff; padding: 0; font-size: 11px; }
+      header, .no-print { display: none !important; }
+      .print-header {
+        display: block;
+        margin-bottom: 12px;
+        border-bottom: 2px solid #222;
+        padding-bottom: 6px;
+      }
+      .print-header h1 { margin: 0; font-size: 18px; }
+      .print-header p { margin: 4px 0 0 0; font-size: 12px; color: #444; }
+      .card { border: none; box-shadow: none; padding: 0; margin-bottom: 10px; }
+      .chart-box { height: 190px; }
+      body.print-current #savedSection { display: none !important; }
+      body.print-saved #uploadSection { display: none !important; }
+      .wh-panel, tr { page-break-inside: avoid; }
+      table { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header class="no-print">
+    <div>
+      <h1>냉동·예냉 창고 온도 데이터 분석</h1>
+      <div class="sub">A/B창고(-20℃~-18℃, 초과 -17.5℃) · 예냉실(0℃~+2℃, 초과 +3.0℃) · 알람 30분</div>
+    </div>
+    <div>
+      <button class="btn btn-gray" onclick="window.close()">창 닫기</button>
+    </div>
+  </header>
+
+  <div class="print-header" id="printHeader">
+    <h1 id="printTitle">창고 온도 분석 리포트</h1>
+    <p id="printSub"></p>
+  </div>
+
+  <!-- 1. CSV 업로드 및 일일 분석 -->
+  <section class="card" id="uploadSection">
+    <h2>1. CSV 파일 업로드 및 일일 분석</h2>
+    <div class="controls no-print">
+      <div class="field">
+        <label for="upWarehouse">창고 선택</label>
+        <select id="upWarehouse">
+          <option value="A창고">A창고 (-20℃ / 기준 -17.5℃)</option>
+          <option value="B창고">B창고 (-20℃ / 기준 -17.5℃)</option>
+          <option value="예냉실">예냉실 (0℃ / 기준 +3.0℃)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="upDate">분석 날짜</label>
+        <input type="date" id="upDate" />
+      </div>
+      <div class="field">
+        <label for="csvFile">CSV 파일 선택</label>
+        <input type="file" id="csvFile" accept=".csv,text/csv" />
+      </div>
+      <button class="btn" onclick="analyzeSelectedFile()">분석 실행</button>
+    </div>
+    <div id="upStatus" class="status-msg no-print"></div>
+
+    <div id="currentResultArea" style="display:none; margin-top:14px;">
+      <div class="wh-panel">
+        <h3>
+          <span id="curTitle">분석 결과</span>
+          <span id="curBadge" class="badge b-ok">정상</span>
+        </h3>
+        <div class="chart-box">
+          <canvas id="currentChart"></canvas>
+        </div>
+        <div class="metrics-grid" id="curMetrics"></div>
+
+        <div id="curExceedTableWrap"></div>
+
+        <div class="controls no-print" style="margin-top:12px;">
+          <div class="field" style="min-width:200px;">
+            <label for="curJudgment">최종 판정 구분 (수정 가능)</label>
+            <select id="curJudgment">
+              <option value="정상">정상</option>
+              <option value="제상 추정">제상 추정</option>
+              <option value="제상">제상 (확인됨)</option>
+              <option value="문열림·입출고 추정">문열림·입출고 추정</option>
+              <option value="기계·전기 이상 의심">기계·전기 이상 의심</option>
+              <option value="기계·전기 이상">기계·전기 이상 (확인됨)</option>
+            </select>
+          </div>
+          <div class="field" style="flex:1; min-width:260px;">
+            <label for="curNote">참고사항 (자동 요약 + 현장 메모)</label>
+            <textarea id="curNote" placeholder="제상, 문열림, 기계·전기 점검 내용 등"></textarea>
+          </div>
+        </div>
+
+        <div id="curPrintNote" style="display:none; margin-top:8px; padding:8px; background:#f8fafc; border:1px solid #ddd;"></div>
+
+        <div class="action-bar no-print">
+          <button class="btn btn-blue" onclick="saveCurrentToSheet()">구글 시트 저장</button>
+          <button class="btn btn-outline" onclick="downloadCurrentCsv()">분석결과 CSV 저장</button>
+          <button class="btn btn-orange" onclick="printSection('current')">현재 분석 인쇄</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 저장된 분석 자료 조회 (창고/날짜 선택) -->
+  <section class="card" id="savedSection">
+    <h2>2. 저장된 분석 자료 조회 및 인쇄</h2>
+    <div class="controls no-print">
+      <div class="field">
+        <label for="qWarehouse">창고</label>
+        <select id="qWarehouse">
+          <option value="전체">전체 (A창고 · B창고 · 예냉실)</option>
+          <option value="A창고">A창고</option>
+          <option value="B창고">B창고</option>
+          <option value="예냉실">예냉실</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="qStart">시작일</label>
+        <input type="date" id="qStart" />
+      </div>
+      <div class="field">
+        <label for="qEnd">종료일</label>
+        <input type="date" id="qEnd" />
+      </div>
+      <button class="btn btn-outline" onclick="setRangeDays(7)">1주일</button>
+      <button class="btn btn-outline" onclick="setRangeDays(14)">2주일</button>
+      <button class="btn btn-blue" onclick="loadSavedRecords()">자료 조회</button>
+      <button class="btn btn-orange" onclick="printSection('saved')">저장 자료 인쇄</button>
+      <button class="btn btn-gray" onclick="downloadSavedCsv()">조회 CSV 백업</button>
+    </div>
+    <div id="qStatus" class="status-msg no-print"></div>
+
+    <div id="savedContent" style="margin-top:14px;">
+      <div class="empty-box">날짜와 창고를 선택한 뒤 [자료 조회]를 눌러주세요.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+  // ★ 1단계에서 배포한 새 구글 Apps Script 웹 앱 URL을 여기에 붙여넣으세요.
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwiZHrOsMfE5DxLZ7JyqW5AFFdDMXdg6BJV5-CWWjgAvDyP1hJ0JMo3yTzHZdPFL-rP/exec';
+
+  const WAREHOUSE_CFG = {
+    'A창고': { onTemp: -18.0, offTemp: -20.0, threshold: -17.5, alarmMin: 30, defrostPeak: -10.0 },
+    'B창고': { onTemp: -18.0, offTemp: -20.0, threshold: -17.5, alarmMin: 30, defrostPeak: -10.0 },
+    '예냉실': { onTemp: 2.0, offTemp: 0.0, threshold: 3.0, alarmMin: 30, defrostPeak: 12.0 }
+  };
+
+  let currentAnalysis = null;
+  let currentChartInst = null;
+  let savedRecordsCache = [];
+  let savedChartInsts = [];
+
+  // 초기 날짜 세팅 (최근 7일)
+  window.addEventListener('DOMContentLoaded', () => {
+    setRangeDays(7);
+    document.getElementById('upDate').value = formatDateInput(new Date());
+
+    document.getElementById('csvFile').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      // 파일명에서 창고/날짜 자동 인식 (예: A창고_2026-12-17.csv)
+      const name = f.name;
+      if (name.includes('A창고') || name.toUpperCase().startsWith('A')) document.getElementById('upWarehouse').value = 'A창고';
+      else if (name.includes('B창고') || name.toUpperCase().startsWith('B')) document.getElementById('upWarehouse').value = 'B창고';
+      else if (name.includes('예냉') || name.includes('숙성')) document.getElementById('upWarehouse').value = '예냉실';
+
+      const m = name.match(/(\d{4}-\d{2}-\d{2})/);
+      if (m) document.getElementById('upDate').value = m[1];
+      analyzeSelectedFile();
+    });
+
+    if (isScriptConfigured()) {
+      loadSavedRecords();
+    }
+  });
+
+  function isScriptConfigured() {
+    return SCRIPT_URL && SCRIPT_URL.startsWith('https://script.google.com/');
+  }
+
+  function formatDateInput(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function setRangeDays(days) {
+    const end = new Date();
+    const start = new Date();
+    start.setDate(end.getDate() - (days - 1));
+    document.getElementById('qStart').value = formatDateInput(start);
+    document.getElementById('qEnd').value = formatDateInput(end);
+  }
+
+  function setStatus(id, msg, isErr = false) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = 'status-msg no-print' + (isErr ? ' err' : '');
+  }
+
+  // CSV 파일 읽기 (UTF-8 / EUC-KR 자동 판별)
+  async function readCsvText(file) {
+    const buf = await file.arrayBuffer();
+    try {
+      const txt = new TextDecoder('utf-8', { fatal: true }).decode(buf);
+      return txt.replace(/^\uFEFF/, '');
+    } catch (_) {
+      return new TextDecoder('euc-kr').decode(buf);
+    }
+  }
+
+  function parseCsvLines(text) {
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (lines.length < 2) return [];
+    const header = splitCsvRow(lines[0]);
+
+    const idxTime = findCol(header, ['측정시각', '시각', '시간'], 0);
+    const idxTemp = findCol(header, ['온도'], 1);
+    const idxStd = findCol(header, ['기준온도', '기준'], 2);
+    const idxStat = findCol(header, ['상태'], 3);
+    const idxAcc = findCol(header, ['초과누적', '누적'], 4);
+    const idxAlarm = findCol(header, ['알림발송', '알림'], 5);
+
+    const rows = [];
+    for (let i = 1; i < lines.length; i++) {
+      const cols = splitCsvRow(lines[i]);
+      const timeStr = (cols[idxTime] || '').trim();
+      const temp = parseFloat(cols[idxTemp]);
+      if (!timeStr || isNaN(temp)) continue;
+
+      const dt = new Date(timeStr.replace(' ', 'T'));
+      if (isNaN(dt.getTime())) continue;
+
+      const stdVal = parseFloat(cols[idxStd]);
+      const status = (cols[idxStat] || '').trim();
+      const acc = parseFloat(cols[idxAcc]);
+      const alarm = (cols[idxAlarm] || '').trim();
+
+      rows.push({
+        timeStr,
+        dt,
+        temp,
+        threshold: isNaN(stdVal) ? null : stdVal,
+        status,
+        acc: isNaN(acc) ? 0 : acc,
+        alarm
+      });
+    }
+    rows.sort((a, b) => a.dt - b.dt);
+    return rows;
+  }
+
+  function splitCsvRow(line) {
+    const res = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { inQ = !inQ; }
+      else if (ch === ',' && !inQ) { res.push(cur.trim()); cur = ''; }
+      else { cur += ch; }
+    }
+    res.push(cur.trim());
+    return res;
+  }
+
+  function findCol(header, keywords, fallback) {
+    for (let i = 0; i < header.length; i++) {
+      const h = header[i].replace(/\s+/g, '');
+      if (keywords.some(k => h.includes(k))) return i;
+    }
+    return fallback;
+  }
+
+  // 일일 CSV 분석
+  async function analyzeSelectedFile() {
+    const fileInput = document.getElementById('csvFile');
+    const file = fileInput.files[0];
+    if (!file) {
+      setStatus('upStatus', '먼저 CSV 파일을 선택해 주세요.', true);
+      return;
+    }
+
+    try {
+      const text = await readCsvText(file);
+      const rows = parseCsvLines(text);
+      if (rows.length < 2) {
+        setStatus('upStatus', '분석할 온도 데이터가 부족합니다.', true);
+        return;
+      }
+
+      const warehouse = document.getElementById('upWarehouse').value;
+      const cfg = WAREHOUSE_CFG[warehouse];
+      const threshold = rows[0].threshold !== null ? rows[0].threshold : cfg.threshold;
+
+      // 날짜 자동 보정 (CSV 첫 행 기준)
+      const detectedDate = rows[0].timeStr.slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(detectedDate)) {
+        document.getElementById('upDate').value = detectedDate;
+      }
+      const dateStr = document.getElementById('upDate').value || detectedDate;
+
+      // 1. 기본 통계
+      let sumAll = 0, sumNorm = 0, cntNorm = 0;
+      let minTemp = Infinity, maxTemp = -Infinity;
+      let maxExceedMin = 0, alarmCount = 0;
+      const gapNotes = [];
+
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        sumAll += r.temp;
+        if (r.temp < minTemp) minTemp = r.temp;
+        if (r.temp > maxTemp) maxTemp = r.temp;
+        if (r.acc > maxExceedMin) maxExceedMin = r.acc;
+        if (r.alarm && r.alarm !== '미발송' && r.alarm !== '대기' && r.alarm !== '0') alarmCount++;
+
+        const isExceed = (r.status === '초과') || (r.temp > threshold);
+        if (!isExceed) {
+          sumNorm += r.temp;
+          cntNorm++;
+        }
+        if (i > 0) {
+          const gapMin = (r.dt - rows[i - 1].dt) / 60000;
+          if (gapMin >= 5) {
+            gapNotes.push(`${rows[i-1].timeStr.slice(11,16)}~${r.timeStr.slice(11,16)}(${gapMin.toFixed(0)}분 끊김)`);
+          }
+        }
+      }
+
+      const avgAll = round1(sumAll / rows.length);
+      const avgNormal = cntNorm > 0 ? round1(sumNorm / cntNorm) : avgAll;
+
+      // 2. 가동/정지 주기 추정 (정상 구간 온도 하강=가동, 상승=정지)
+      const cycleStat = detectCycles(rows, threshold);
+
+      // 3. 기준초과 구간 추출 및 제상/문열림/이상 추정
+      const episodes = detectExceedEpisodes(rows, warehouse, cfg, threshold);
+
+      let judgment = '정상';
+      const autoNotes = [];
+      if (episodes.length > 0) {
+        const hasFault = episodes.some(e => e.type === '기계·전기 이상 의심');
+        const hasDoor = episodes.some(e => e.type === '문열림·입출고 추정');
+        const hasDefrost = episodes.some(e => e.type === '제상 추정');
+        if (hasFault) judgment = '기계·전기 이상 의심';
+        else if (hasDoor && !hasDefrost) judgment = '문열림·입출고 추정';
+        else if (hasDefrost) judgment = '제상 추정';
+        else judgment = episodes[0].type;
+
+        episodes.forEach((ep, idx) => {
+          const recText = ep.recoveryMin !== null ? `복귀 ${ep.recoveryMin}분` : '미복귀';
+          autoNotes.push(`초과${idx+1}: ${ep.start}~${ep.end}(최고 ${ep.peakTemp}℃, ${ep.durMin}분, ${recText} → ${ep.type})`);
+        });
+      } else {
+        autoNotes.push('기준온도 초과 없음(정상 운전)');
+      }
+
+      if (gapNotes.length > 0) {
+        autoNotes.push(`기록 끊김 ${gapNotes.length}건: ${gapNotes.slice(0, 3).join(', ')}`);
+      }
+      if (alarmCount > 0) {
+        autoNotes.push(`알림 발송 ${alarmCount}건 확인 필요`);
+      }
+
+      // 4. 시트 저장용 축약 그래프 데이터 (10분 간격 + 초과 최고점)
+      const compactGraph = compressGraphPoints(rows, episodes);
+
+      currentAnalysis = {
+        date: dateStr,
+        warehouse,
+        startTime: rows[0].timeStr.slice(11, 16),
+        endTime: rows[rows.length - 1].timeStr.slice(11, 16),
+        count: rows.length,
+        threshold,
+        avgAll,
+        avgNormal,
+        minTemp: round1(minTemp),
+        maxTemp: round1(maxTemp),
+        avgCoolMin: cycleStat.avgCoolMin,
+        avgWarmMin: cycleStat.avgWarmMin,
+        cycles: cycleStat.cycles,
+        runRatio: cycleStat.runRatio,
+        exceedCount: episodes.length,
+        maxExceedMin: Math.round(maxExceedMin),
+        alarmCount,
+        judgment,
+        exceedDetail: episodes.map(e => `${e.start}~${e.end}|${e.peakTemp}℃|${e.durMin}분|${e.type}`).join(' / '),
+        note: autoNotes.join(' / '),
+        graphData: JSON.stringify(compactGraph),
+        fullRows: rows,
+        episodes
+      };
+
+      renderCurrentAnalysis(currentAnalysis);
+      setStatus('upStatus', `${file.name} 분석 완료 (${rows.length}건)`);
+    } catch (err) {
+      setStatus('upStatus', '분석 오류: ' + err.message, true);
+    }
+  }
+
+  function detectCycles(rows, threshold) {
+    const step = 0.5; // 0.5℃ 반전 기준
+    const coolDurs = [];
+    const warmDurs = [];
+
+    const segments = [];
+    let seg = [];
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const isNormal = (r.status !== '초과') && (r.temp <= threshold);
+      if (!isNormal) {
+        if (seg.length) { segments.push(seg); seg = []; }
+        continue;
+      }
+      if (seg.length && (r.dt - seg[seg.length - 1].dt) / 60000 > 10) {
+        segments.push(seg);
+        seg = [];
+      }
+      seg.push(r);
+    }
+    if (seg.length) segments.push(seg);
+
+    for (const s of segments) {
+      if (s.length < 3) continue;
+      const turns = [];
+      let curMin = s[0].temp, curMinIdx = 0;
+      let curMax = s[0].temp, curMaxIdx = 0;
+      let dir = 0;
+
+      for (let i = 1; i < s.length; i++) {
+        const t = s[i].temp;
+        if (dir === 0) {
+          if (t <= curMax - step) {
+            turns.push({ type: 'high', dt: s[curMaxIdx].dt });
+            dir = -1; curMin = t; curMinIdx = i;
+          } else if (t >= curMin + step) {
+            turns.push({ type: 'low', dt: s[curMinIdx].dt });
+            dir = 1; curMax = t; curMaxIdx = i;
+          } else {
+            if (t > curMax) { curMax = t; curMaxIdx = i; }
+            if (t < curMin) { curMin = t; curMinIdx = i; }
+          }
+        } else if (dir === -1) {
+          if (t < curMin) { curMin = t; curMinIdx = i; }
+          else if (t >= curMin + step) {
+            turns.push({ type: 'low', dt: s[curMinIdx].dt });
+            dir = 1; curMax = t; curMaxIdx = i;
+          }
+        } else if (dir === 1) {
+          if (t > curMax) { curMax = t; curMaxIdx = i; }
+          else if (t <= curMax - step) {
+            turns.push({ type: 'high', dt: s[curMaxIdx].dt });
+            dir = -1; curMin = t; curMinIdx = i;
+          }
+        }
+      }
+
+      for (let j = 0; j < turns.length - 1; j++) {
+        const dur = (turns[j + 1].dt - turns[j].dt) / 60000;
+        if (dur <= 0 || dur > 180) continue;
+        if (turns[j].type === 'high' && turns[j + 1].type === 'low') coolDurs.push(dur);
+        else if (turns[j].type === 'low' && turns[j + 1].type === 'high') warmDurs.push(dur);
+      }
+    }
+
+    const sumCool = coolDurs.reduce((a, b) => a + b, 0);
+    const sumWarm = warmDurs.reduce((a, b) => a + b, 0);
+    const avgCoolMin = coolDurs.length ? round1(sumCool / coolDurs.length) : 0;
+    const avgWarmMin = warmDurs.length ? round1(sumWarm / warmDurs.length) : 0;
+    const runRatio = (sumCool + sumWarm) > 0 ? round1((sumCool / (sumCool + sumWarm)) * 100) : 0;
+    return { avgCoolMin, avgWarmMin, cycles: coolDurs.length, runRatio };
+  }
+
+  function detectExceedEpisodes(rows, warehouse, cfg, threshold) {
+    const episodes = [];
+    let inEp = false;
+    let startIdx = -1;
+
+    for (let i = 0; i < rows.length; i++) {
+      const isEx = (rows[i].status === '초과') || (rows[i].temp > threshold);
+      if (isEx && !inEp) {
+        inEp = true;
+        startIdx = i;
+      } else if (!isEx && inEp) {
+        episodes.push(buildEpisode(rows, startIdx, i - 1, warehouse, cfg));
+        inEp = false;
+      }
+    }
+    if (inEp) {
+      episodes.push(buildEpisode(rows, startIdx, rows.length - 1, warehouse, cfg));
+    }
+    return episodes;
+  }
+
+  function buildEpisode(rows, startIdx, endIdx, warehouse, cfg) {
+    let peakIdx = startIdx;
+    let maxAcc = 0;
+    let hasAlarm = false;
+    for (let i = startIdx; i <= endIdx; i++) {
+      if (rows[i].temp > rows[peakIdx].temp) peakIdx = i;
+      if (rows[i].acc > maxAcc) maxAcc = rows[i].acc;
+      if (rows[i].alarm && rows[i].alarm !== '미발송' && rows[i].alarm !== '대기') hasAlarm = true;
+    }
+
+    const durByTime = Math.round((rows[endIdx].dt - rows[startIdx].dt) / 60000);
+    const durMin = Math.max(durByTime, Math.round(maxAcc), 1);
+
+    // 최고점 이후 정상 가동 상한(onTemp)까지 복귀 시간
+    let recoveryMin = null;
+    for (let j = peakIdx + 1; j < rows.length; j++) {
+      if (rows[j].temp <= cfg.onTemp) {
+        recoveryMin = round1((rows[j].dt - rows[peakIdx].dt) / 60000);
+        break;
+      }
+    }
+
+    const peakTemp = round1(rows[peakIdx].temp);
+    let type = '문열림·입출고 추정';
+    if (hasAlarm || durMin >= cfg.alarmMin || recoveryMin === null) {
+      type = '기계·전기 이상 의심';
+    } else if ((warehouse === 'A창고' || warehouse === 'B창고') && peakTemp >= cfg.defrostPeak && durMin < cfg.alarmMin) {
+      type = '제상 추정';
+    }
+
+    return {
+      startIdx, peakIdx, endIdx,
+      start: rows[startIdx].timeStr.slice(11, 16),
+      end: rows[endIdx].timeStr.slice(11, 16),
+      peakTemp,
+      durMin,
+      recoveryMin,
+      type
+    };
+  }
+
+  function compressGraphPoints(rows, episodes) {
+    const keep = new Set([0, rows.length - 1]);
+    episodes.forEach(ep => { keep.add(ep.startIdx); keep.add(ep.peakIdx); keep.add(ep.endIdx); });
+    let lastTs = rows[0].dt.getTime();
+    for (let i = 1; i < rows.length - 1; i++) {
+      const ts = rows[i].dt.getTime();
+      if (ts - lastTs >= 10 * 60000) {
+        keep.add(i);
+        lastTs = ts;
+      }
+    }
+    return Array.from(keep).sort((a, b) => a - b).map(i => [rows[i].timeStr.slice(11, 16), round1(rows[i].temp)]);
+  }
+
+  function badgeClass(judgment) {
+    if (!judgment || judgment === '정상') return 'b-ok';
+    if (judgment.includes('이상')) return 'b-fault';
+    if (judgment.includes('제상')) return 'b-defrost';
+    return 'b-door';
+  }
+
+  function renderCurrentAnalysis(a) {
+    document.getElementById('currentResultArea').style.display = 'block';
+    document.getElementById('curTitle').textContent = `${a.warehouse} · ${a.date} (${a.startTime} ~ ${a.endTime}, ${a.count}건)`;
+
+    const badge = document.getElementById('curBadge');
+    badge.textContent = a.judgment;
+    badge.className = 'badge ' + badgeClass(a.judgment);
+
+    document.getElementById('curMetrics').innerHTML = `
+      <div class="metric">
+        <div class="label">평균 가동시간</div>
+        <div class="val">${a.avgCoolMin}분</div>
+        <div class="desc">기동 ${a.cycles}회 · 추정 가동률 ${a.runRatio}%</div>
+      </div>
+      <div class="metric">
+        <div class="label">평균 정지시간</div>
+        <div class="val">${a.avgWarmMin}분</div>
+        <div class="desc">정상 온도 구간 기준</div>
+      </div>
+      <div class="metric">
+        <div class="label">기준초과 횟수 (${a.threshold}℃)</div>
+        <div class="val">${a.exceedCount}회</div>
+        <div class="desc">${a.judgment} · 최대 ${a.maxExceedMin}분</div>
+      </div>
+      <div class="metric">
+        <div class="label">평균 온도 (정상 / 전체)</div>
+        <div class="val">${a.avgNormal}℃ / ${a.avgAll}℃</div>
+        <div class="desc">최저 ${a.minTemp}℃ · 최고 ${a.maxTemp}℃</div>
+      </div>
+    `;
+
+    // 초과 상세 표
+    const wrap = document.getElementById('curExceedTableWrap');
+    if (a.episodes.length > 0) {
+      let html = `<div class="table-wrap"><table>
+        <thead><tr><th>순번</th><th>초과 시작</th><th>초과 종료</th><th>지속시간</th><th>최고온도</th><th>정상 복귀</th><th>자동 판정</th></tr></thead><tbody>`;
+      a.episodes.forEach((ep, i) => {
+        html += `<tr>
+          <td>${i + 1}</td>
+          <td>${ep.start}</td>
+          <td>${ep.end}</td>
+          <td>${ep.durMin}분</td>
+          <td>${ep.peakTemp}℃</td>
+          <td>${ep.recoveryMin !== null ? ep.recoveryMin + '분' : '미복귀'}</td>
+          <td><span class="badge ${badgeClass(ep.type)}">${ep.type}</span></td>
+        </tr>`;
+      });
+      html += `</tbody></table></div>`;
+      wrap.innerHTML = html;
+    } else {
+      wrap.innerHTML = '';
+    }
+
+    document.getElementById('curJudgment').value = a.judgment;
+    document.getElementById('curNote').value = a.note;
+
+    // 그래프 그리기
+    if (currentChartInst) currentChartInst.destroy();
+    const labels = a.fullRows.map(r => r.timeStr.slice(11, 16));
+    const temps = a.fullRows.map(r => r.temp);
+    const stdLine = a.fullRows.map(() => a.threshold);
+
+    currentChartInst = new Chart(document.getElementById('currentChart'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: `${a.warehouse} 온도(℃)`,
+            data: temps,
+            borderColor: '#1f6f4a',
+            backgroundColor: 'rgba(31,111,74,0.08)',
+            borderWidth: 2,
+            pointRadius: 0,
+            tension: 0.15
+          },
+          {
+            label: `기준온도(${a.threshold}℃)`,
+            data: stdLine,
+            borderColor: '#dc2626',
+            borderDash: [6, 4],
+            borderWidth: 1.5,
+            pointRadius: 0
+          }
+        ]
+      },
+      options: chartOptions()
+    });
+  }
+
+  function chartOptions() {
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'top', labels: { boxWidth: 14, font: { size: 12 } } }
+      },
+      scales: {
+        x: { ticks: { maxTicksLimit: 12, font: { size: 11 } } },
+        y: { ticks: { font: { size: 11 }, callback: v => v + '℃' } }
+      }
+    };
+  }
+
+  // 구글 시트 저장
+  async function saveCurrentToSheet() {
+    if (!currentAnalysis) return;
+    if (!isScriptConfigured()) {
+      setStatus('upStatus', '코드 상단의 SCRIPT_URL에 구글 Apps Script 웹 앱 URL을 먼저 입력해 주세요.', true);
+      return;
+    }
+
+    const payload = {
+      action: 'save',
+      record: {
+        date: currentAnalysis.date,
+        warehouse: currentAnalysis.warehouse,
+        startTime: currentAnalysis.startTime,
+        endTime: currentAnalysis.endTime,
+        count: currentAnalysis.count,
+        threshold: currentAnalysis.threshold,
+        avgAll: currentAnalysis.avgAll,
+        avgNormal: currentAnalysis.avgNormal,
+        minTemp: currentAnalysis.minTemp,
+        maxTemp: currentAnalysis.maxTemp,
+        avgCoolMin: currentAnalysis.avgCoolMin,
+        avgWarmMin: currentAnalysis.avgWarmMin,
+        cycles: currentAnalysis.cycles,
+        runRatio: currentAnalysis.runRatio,
+        exceedCount: currentAnalysis.exceedCount,
+        maxExceedMin: currentAnalysis.maxExceedMin,
+        alarmCount: currentAnalysis.alarmCount,
+        judgment: document.getElementById('curJudgment').value,
+        exceedDetail: currentAnalysis.exceedDetail,
+        note: document.getElementById('curNote').value.trim(),
+        graphData: currentAnalysis.graphData
+      }
+    };
+
+    setStatus('upStatus', '구글 시트에 저장 중...');
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '저장 실패');
+      setStatus('upStatus', `저장 완료: ${data.message}`);
+      loadSavedRecords();
+    } catch (err) {
+      setStatus('upStatus', '저장 오류: ' + err.message, true);
+    }
+  }
+
+  // 저장된 자료 조회
+  async function loadSavedRecords() {
+    if (!isScriptConfigured()) {
+      setStatus('qStatus', 'SCRIPT_URL을 설정하면 구글 시트에 저장된 공용 자료를 조회할 수 있습니다.', true);
+      return;
+    }
+    const wh = document.getElementById('qWarehouse').value;
+    const start = document.getElementById('qStart').value;
+    const end = document.getElementById('qEnd').value;
+
+    setStatus('qStatus', '저장된 분석 자료를 불러오는 중...');
+    try {
+      const qs = new URLSearchParams({ action: 'list', warehouse: wh, start, end });
+      const res = await fetch(`${SCRIPT_URL}?${qs.toString()}`);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '조회 실패');
+
+      savedRecordsCache = data.records || [];
+      renderSavedRecords(savedRecordsCache, wh);
+      setStatus('qStatus', `조회 완료: 총 ${savedRecordsCache.length}건 (${start} ~ ${end})`);
+    } catch (err) {
+      setStatus('qStatus', '조회 오류: ' + err.message, true);
+    }
+  }
+
+  function renderSavedRecords(records, selectedWh) {
+    savedChartInsts.forEach(c => c.destroy());
+    savedChartInsts = [];
+
+    const container = document.getElementById('savedContent');
+    if (!records.length) {
+      container.innerHTML = '<div class="empty-box">선택한 기간에 저장된 분석 자료가 없습니다.</div>';
+      return;
+    }
+
+    const whList = selectedWh === '전체' ? ['A창고', 'B창고', '예냉실'] : [selectedWh];
+    let html = '<div class="wh-grid">';
+
+    whList.forEach((wh, idx) => {
+      const list = records.filter(r => r.warehouse === wh);
+      if (!list.length) return;
+
+      const avgCool = round1(list.reduce((s, r) => s + r.avgCoolMin, 0) / list.length);
+      const avgWarm = round1(list.reduce((s, r) => s + r.avgWarmMin, 0) / list.length);
+      const avgNorm = round1(list.reduce((s, r) => s + r.avgNormal, 0) / list.length);
+      const totalExceed = list.reduce((s, r) => s + r.exceedCount, 0);
+
+      let defrostDays = 0, faultDays = 0, doorDays = 0;
+      list.forEach(r => {
+        if (r.judgment.includes('이상')) faultDays++;
+        else if (r.judgment.includes('제상')) defrostDays++;
+        else if (r.judgment.includes('문열림')) doorDays++;
+      });
+
+      const exceedSummary = totalExceed === 0
+        ? '정상 (초과 없음)'
+        : `제상 ${defrostDays}일 · 문열림 ${doorDays}일 · 이상 ${faultDays}일`;
+      const topBadge = faultDays > 0 ? '기계·전기 이상 의심' : (defrostDays > 0 ? '제상 포함' : (doorDays > 0 ? '문열림 포함' : '정상'));
+
+      html += `
+        <div class="wh-panel">
+          <h3>
+            <span>${wh} 운전 분석 (${list.length}일)</span>
+            <span class="badge ${badgeClass(topBadge)}">${topBadge}</span>
+          </h3>
+          <div class="chart-box"><canvas id="savedChart_${idx}"></canvas></div>
+          <div class="metrics-grid">
+            <div class="metric">
+              <div class="label">평균 가동시간</div>
+              <div class="val">${avgCool}분</div>
+            </div>
+            <div class="metric">
+              <div class="label">평균 정지시간</div>
+              <div class="val">${avgWarm}분</div>
+            </div>
+            <div class="metric">
+              <div class="label">기준초과 횟수</div>
+              <div class="val">${totalExceed}회</div>
+              <div class="desc">${exceedSummary}</div>
+            </div>
+            <div class="metric">
+              <div class="label">정상 평균온도</div>
+              <div class="val">${avgNorm}℃</div>
+              <div class="desc">기준 ${WAREHOUSE_CFG[wh].threshold}℃</div>
+            </div>
+          </div>
+        </div>`;
+    });
+
+    html += '</div>';
+
+    // 일자별 요약표
+    html += `<div class="table-wrap" style="margin-top:16px;"><table>
+      <thead>
+        <tr>
+          <th>날짜</th><th>창고</th><th>정상평균</th><th>최저/최고</th>
+          <th>평균가동</th><th>평균정지</th><th>기준초과</th><th>판정</th><th>참고사항</th>
+          <th class="no-print">삭제</th>
+        </tr>
+      </thead><tbody>`;
+
+    records.forEach(r => {
+      html += `<tr>
+        <td>${r.date}</td>
+        <td><b>${r.warehouse}</b></td>
+        <td>${r.avgNormal}℃</td>
+        <td>${r.minTemp} / ${r.maxTemp}℃</td>
+        <td>${r.avgCoolMin}분</td>
+        <td>${r.avgWarmMin}분</td>
+        <td>${r.exceedCount}회</td>
+        <td><span class="badge ${badgeClass(r.judgment)}">${r.judgment}</span></td>
+        <td class="left">${escapeHtml(r.note)}</td>
+        <td class="no-print"><button class="btn btn-red" onclick="deleteRecord('${r.date}','${r.warehouse}')">삭제</button></td>
+      </tr>`;
+    });
+    html += '</tbody></table></div>';
+    container.innerHTML = html;
+
+    // 창고별 저장 그래프 렌더링
+    whList.forEach((wh, idx) => {
+      const list = records.filter(r => r.warehouse === wh);
+      if (!list.length) return;
+      const canvas = document.getElementById(`savedChart_${idx}`);
+      if (!canvas) return;
+
+      const labels = [];
+      const temps = [];
+      const threshold = WAREHOUSE_CFG[wh].threshold;
+
+      list.forEach(r => {
+        try {
+          const pts = JSON.parse(r.graphData || '[]');
+          pts.forEach(p => {
+            labels.push(`${r.date.slice(5)} ${p[0]}`);
+            temps.push(p[1]);
+          });
+        } catch (_) {}
+      });
+
+      const inst = new Chart(canvas, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: `${wh} 온도(℃)`,
+              data: temps,
+              borderColor: wh === '예냉실' ? '#2563eb' : '#1f6f4a',
+              borderWidth: 1.8,
+              pointRadius: 0,
+              tension: 0.15
+            },
+            {
+              label: `기준온도(${threshold}℃)`,
+              data: labels.map(() => threshold),
+              borderColor: '#dc2626',
+              borderDash: [5, 4],
+              borderWidth: 1.3,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: chartOptions()
+      });
+      savedChartInsts.push(inst);
+    });
+  }
+
+  async function deleteRecord(date, warehouse) {
+    if (!confirm(`${date} ${warehouse} 분석 기록을 삭제할까요?`)) return;
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'delete', date, warehouse })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '삭제 실패');
+      loadSavedRecords();
+    } catch (err) {
+      alert('삭제 오류: ' + err.message);
+    }
+  }
+
+  // 분석결과 CSV 백업
+  function downloadCurrentCsv() {
+    if (!currentAnalysis) return;
+    const r = {
+      ...currentAnalysis,
+      judgment: document.getElementById('curJudgment').value,
+      note: document.getElementById('curNote').value.trim()
+    };
+    exportSummaryCsv([r], `온도분석_${r.warehouse}_${r.date}.csv`);
+  }
+
+  function downloadSavedCsv() {
+    if (!savedRecordsCache.length) { alert('조회된 자료가 없습니다.'); return; }
+    const s = document.getElementById('qStart').value;
+    const e = document.getElementById('qEnd').value;
+    exportSummaryCsv(savedRecordsCache, `온도분석_조회_${s}_${e}.csv`);
+  }
+
+  function exportSummaryCsv(list, filename) {
+    const header = ['날짜','창고','측정시작','측정종료','기준온도','전체평균','정상평균','최저온도','최고온도','평균가동(분)','평균정지(분)','기동횟수','추정가동률(%)','기준초과횟수','초과최대누적(분)','판정구분','참고사항'];
+    const lines = [header.join(',')];
+    list.forEach(r => {
+      const row = [
+        r.date, r.warehouse, r.startTime, r.endTime, r.threshold, r.avgAll, r.avgNormal,
+        r.minTemp, r.maxTemp, r.avgCoolMin, r.avgWarmMin, r.cycles, r.runRatio,
+        r.exceedCount, r.maxExceedMin, r.judgment, r.note
+      ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`);
+      lines.push(row.join(','));
+    });
+    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+  }
+
+  // 인쇄 (현재 분석 / 저장 자료 선택 인쇄)
+  function printSection(mode) {
+    const titleEl = document.getElementById('printTitle');
+    const subEl = document.getElementById('printSub');
+
+    if (mode === 'current') {
+      if (!currentAnalysis) return;
+      titleEl.textContent = `일일 온도 분석 보고서 - ${currentAnalysis.warehouse}`;
+      subEl.textContent = `분석일자: ${currentAnalysis.date} | 판정: ${document.getElementById('curJudgment').value} | 인쇄시각: ${new Date().toLocaleString('ko-KR')}`;
+      const pNote = document.getElementById('curPrintNote');
+      pNote.style.display = 'block';
+      pNote.textContent = '참고사항: ' + (document.getElementById('curNote').value.trim() || '없음');
+      document.body.className = 'print-current';
+    } else {
+      if (!savedRecordsCache.length) { alert('먼저 저장된 자료를 조회해 주세요.'); return; }
+      const wh = document.getElementById('qWarehouse').value;
+      const s = document.getElementById('qStart').value;
+      const e = document.getElementById('qEnd').value;
+      titleEl.textContent = `기간별 창고 온도 분석 보고서 (${wh})`;
+      subEl.textContent = `조회기간: ${s} ~ ${e} | 총 ${savedRecordsCache.length}건 | 인쇄시각: ${new Date().toLocaleString('ko-KR')}`;
+      document.body.className = 'print-saved';
+    }
+
+    window.print();
+    setTimeout(() => {
+      document.body.className = '';
+      document.getElementById('curPrintNote').style.display = 'none';
+    }, 300);
+  }
+
+  function round1(n) { return Math.round(n * 10) / 10; }
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+</script>
+</body>
+</html>
