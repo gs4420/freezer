@@ -9,126 +9,155 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      height: 100%;
-    }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background-color: #0b1220;
+    color: #f1f5f9;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    min-height: 100dvh;
+    padding: clamp(10px, 2.2vh, 22px) clamp(12px, 3vw, 24px);
+  }
+  .container {
+    width: 100%;
+    max-width: 560px;
+    min-height: calc(100dvh - clamp(20px, 4.4vh, 44px));
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 1.5vh, 14px);
+  }
+  .title-area {
+    text-align: center;
+    flex-shrink: 0;
+    padding-bottom: 2px;
+  }
+  .badge {
+    display: inline-block;
+    background: #0f2942;
+    color: #38bdf8;
+    border: 1px solid #1e4976;
+    font-size: clamp(11px, 1.6vh, 13px);
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  h1 {
+    font-size: clamp(20px, 3.2vh, 28px);
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    color: #f8fafc;
+    line-height: 1.15;
+  }
+  .menu-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 1.4vh, 13px);
+    min-height: 0;
+  }
+  .menu-btn {
+    flex: 1;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 2.6vw, 18px);
+    padding: clamp(10px, 1.8vh, 18px) clamp(14px, 3vw, 20px);
+    border-radius: 16px;
+    text-decoration: none;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    transition: transform 0.12s ease;
+  }
+  .menu-btn:active { transform: scale(0.985); }
+  .btn-plc {
+    background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+    border-color: #4ade80;
+  }
+  .btn-log {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+    border-color: #60a5fa;
+  }
+  .btn-check {
+    background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
+    border-color: #38bdf8;
+  }
+  .btn-manual {
+    background: linear-gradient(135deg, #115e59 0%, #0f766e 100%);
+    border-color: #2dd4bf;
+  }
+  .btn-repair {
+    background: linear-gradient(135deg, #9a3412 0%, #ea580c 100%);
+    border-color: #fb923c;
+  }
+  .icon-box {
+    width: clamp(44px, 6.2vh, 58px);
+    height: clamp(44px, 6.2vh, 58px);
+    border-radius: 13px;
+    background: rgba(11, 18, 32, 0.32);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: clamp(22px, 3.2vh, 30px);
+    flex-shrink: 0;
+  }
+  .btn-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .main-title {
+    font-size: clamp(17px, 2.5vh, 22px);
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+  .sub-text {
+    font-size: clamp(12px, 1.7vh, 14px);
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (orientation: landscape) and (max-height: 600px) {
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-      background-color: #0b1220;
-      color: #f1f5f9;
-      display: flex;
-      justify-content: center;
-      align-items: stretch;
-      min-height: 100dvh;
-      padding: clamp(10px, 2.2vh, 22px) clamp(12px, 3vw, 24px);
+      align-items: flex-start;
     }
     .container {
-      width: 100%;
-      max-width: 560px;
-      min-height: calc(100dvh - clamp(20px, 4.4vh, 44px));
-      display: flex;
-      flex-direction: column;
-      gap: clamp(8px, 1.5vh, 14px);
-    }
-    .title-area {
-      text-align: center;
-      flex-shrink: 0;
-      padding-bottom: 2px;
-    }
-    .badge {
-      display: inline-block;
-      background: #0f2942;
-      color: #38bdf8;
-      border: 1px solid #1e4976;
-      font-size: clamp(11px, 1.6vh, 13px);
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-bottom: 4px;
-    }
-    h1 {
-      font-size: clamp(20px, 3.2vh, 28px);
-      font-weight: 800;
-      letter-spacing: -0.4px;
-      color: #f8fafc;
-      line-height: 1.15;
+      max-width: 960px;
+      min-height: auto;
     }
     .menu-list {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: clamp(8px, 1.4vh, 13px);
-      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      flex: none;
     }
     .menu-btn {
-      flex: 1;
-      min-height: 64px;
-      display: flex;
-      align-items: center;
-      gap: clamp(12px, 2.6vw, 18px);
-      padding: clamp(10px, 1.8vh, 18px) clamp(14px, 3vw, 20px);
-      border-radius: 16px;
-      text-decoration: none;
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-      transition: transform 0.12s ease;
+      flex: none;
+      min-height: 52px;
+      padding: 8px 14px;
     }
-    .menu-btn:active { transform: scale(0.985); }
-    .btn-plc {
-      background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
-      border-color: #4ade80;
-    }
-    .btn-log {
-      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
-      border-color: #60a5fa;
-    }
-    .btn-check {
-      background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
-      border-color: #38bdf8;
-    }
-    .btn-manual {
-      background: linear-gradient(135deg, #115e59 0%, #0f766e 100%);
-      border-color: #2dd4bf;
-    }
-    .btn-repair {
-      background: linear-gradient(135deg, #9a3412 0%, #ea580c 100%);
-      border-color: #fb923c;
+    .menu-list > .menu-btn:last-child {
+      grid-column: 1 / -1;
     }
     .icon-box {
-      width: clamp(44px, 6.2vh, 58px);
-      height: clamp(44px, 6.2vh, 58px);
-      border-radius: 13px;
-      background: rgba(11, 18, 32, 0.32);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: clamp(22px, 3.2vh, 30px);
-      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      font-size: 20px;
     }
-    .btn-text {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-    .main-title {
-      font-size: clamp(17px, 2.5vh, 22px);
-      font-weight: 800;
-      letter-spacing: -0.3px;
-      line-height: 1.2;
-    }
-    .sub-text {
-      font-size: clamp(12px, 1.7vh, 14px);
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.9);
-      line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-  </style>
+  }
+</style>
 </head>
 <body>
   <div class="container">
