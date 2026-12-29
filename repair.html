@@ -129,7 +129,7 @@
             </span>
           </div>
           <p id="syncStatusText" class="text-[11px] text-slate-400 mt-0.5 truncate">
-            로컬 저장 모드 (브라우저 즉시 동작)
+            구글 시트 연동 준비 중...
           </p>
         </div>
       </div>
@@ -284,12 +284,12 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
-            <label class="block text-xs font-bold text-amber-300 mb-1.5">수리 전 사진 (여러 장)</label>
+            <label class="block text-xs font-bold text-amber-300 mb-1.5">수리 전 사진 (최대 2장 권장)</label>
             <input id="repBeforeFiles" type="file" accept="image/*" multiple class="text-[11px] text-slate-300 w-full file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-amber-500/20 file:text-amber-300 file:font-bold" />
             <div id="repBeforePreview" class="flex flex-wrap gap-1.5 mt-2"></div>
           </div>
           <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
-            <label class="block text-xs font-bold text-emerald-300 mb-1.5">수리 후 사진 (여러 장)</label>
+            <label class="block text-xs font-bold text-emerald-300 mb-1.5">수리 후 사진 (최대 2장 권장)</label>
             <input id="repAfterFiles" type="file" accept="image/*" multiple class="text-[11px] text-slate-300 w-full file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-emerald-500/20 file:text-emerald-300 file:font-bold" />
             <div id="repAfterPreview" class="flex flex-wrap gap-1.5 mt-2"></div>
           </div>
@@ -381,8 +381,8 @@
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">단가 (선택)</label>
-            <input id="invPrice" type="text" placeholder="예: 12,000원" class="field-input" />
+            <label class="block text-xs font-bold text-slate-300 mb-1">단가 (숫자, 선택)</label>
+            <input id="invPrice" type="text" placeholder="예: 12000" class="field-input" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">구입처 (선택)</label>
@@ -468,11 +468,11 @@
 
       <div class="space-y-3 text-sm">
         <p class="text-xs text-slate-300 leading-relaxed">
-          Google Apps Script 웹앱 URL을 입력하면 구글 시트와 데이터를 불러오기/저장할 수 있습니다. 비워두면 <strong class="text-emerald-300">로컬 저장 모드</strong>로 브라우저에서 즉시 동작합니다.
+          Google Apps Script 웹앱 URL이 연결되면 등록·수정·삭제 시 구글 시트에 <strong class="text-emerald-300">자동 저장</strong>됩니다. 비워두면 로컬 저장 모드로 동작합니다.
         </p>
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1">Apps Script Web App URL</label>
-          <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycbzWlXwIArPWaDiRYiTVtXiy9jMTXQIms2RMf6SVIPDuSv9B6niee0ZHD8t0IMX0f4TivQ/exec" class="field-input text-xs" />
+          <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="field-input text-xs" />
         </div>
         <div class="grid grid-cols-3 gap-2">
           <button id="saveSettingsBtn" class="py-2.5 rounded-xl bg-[#3b82f6] hover:bg-blue-400 text-white font-bold text-xs transition">URL 저장</button>
@@ -494,9 +494,27 @@
     const EQUIPMENTS = ['공통', '냉동기', '냉면기', '찐빵기', '지게차', '콤프레셔', '전기', '기타'];
     const STORAGE_KEY = 'hanol_repair_inventory_v2';
     const GAS_URL_KEY = 'hanol_repair_gas_url';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzWlXwIArPWaDiRYiTVtXiy9jMTXQIms2RMf6SVIPDuSv9B6niee0ZHD8t0IMX0f4TivQ/exec';
+    const MAX_CELL_CHARS = 46000;
 
     function getDefaultData() {
       return { repairs: [], inventory: [] };
+    }
+
+    function loadGasUrl() {
+      const saved = localStorage.getItem(GAS_URL_KEY);
+      if (saved === null) return DEFAULT_GAS_URL;
+      return saved.trim();
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+
+    function nowTimeStr() {
+      const d = new Date();
+      return d.toTimeString().slice(0, 8);
     }
 
     function toDateStr(val) {
@@ -508,6 +526,25 @@
         return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
       }
       return s.slice(0, 10);
+    }
+
+    function parseNumericPrice(val) {
+      if (val === '' || val === null || val === undefined) return '';
+      const cleaned = String(val).replace(/[^\d.-]/g, '');
+      if (!cleaned) return '';
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : '';
+    }
+
+    function formatDisplayPrice(val) {
+      if (val === '' || val === null || val === undefined) return '';
+      const s = String(val).trim();
+      if (!s) return '';
+      const num = parseNumericPrice(s);
+      if (num !== '' && /^[\d,.\s원]+$/.test(s)) {
+        return `${num.toLocaleString('ko-KR')}원`;
+      }
+      return s;
     }
 
     function safeParseArray(val) {
@@ -523,6 +560,48 @@
       return [];
     }
 
+    function unpackRepairPhotos(r) {
+      const hasSeparate = Array.isArray(r.beforePhotos) || Array.isArray(r.afterPhotos);
+      if (hasSeparate) {
+        return {
+          beforePhotos: safeParseArray(r.beforePhotos).filter(Boolean),
+          afterPhotos: safeParseArray(r.afterPhotos).filter(Boolean)
+        };
+      }
+      const list = safeParseArray(r.photos);
+      const beforePhotos = [];
+      const afterPhotos = [];
+      list.forEach(item => {
+        if (typeof item === 'string' && item) {
+          afterPhotos.push(item);
+        } else if (item && typeof item === 'object' && item.src) {
+          if (item.type === 'before') beforePhotos.push(String(item.src));
+          else afterPhotos.push(String(item.src));
+        }
+      });
+      return { beforePhotos, afterPhotos };
+    }
+
+    function packRepairPhotos(beforePhotos, afterPhotos) {
+      const combined = [
+        ...(beforePhotos || []).filter(Boolean).map(src => ({ type: 'before', src })),
+        ...(afterPhotos || []).filter(Boolean).map(src => ({ type: 'after', src }))
+      ];
+      const safe = [];
+      for (const item of combined) {
+        const candidate = [...safe, item];
+        if (JSON.stringify(candidate).length <= MAX_CELL_CHARS) {
+          safe.push(item);
+        }
+      }
+      return safe;
+    }
+
+    function capSingleCellPhoto(photo) {
+      const s = String(photo || '');
+      return s.length <= MAX_CELL_CHARS ? s : '';
+    }
+
     function calcQtyStatus(qty) {
       const n = Number(qty || 0);
       return n <= 0 ? '없음' : '충분';
@@ -535,58 +614,104 @@
       return Number(item.qty || 0) <= 0;
     }
 
-    function normalizeData(raw) {
+    // Apps Script 시트 컬럼(snake_case)과 로컬 저장(camelCase) 모두 완벽 호환
+    function normalizeData(raw, existingData = null) {
       const repairsRaw = Array.isArray(raw?.repairs) ? raw.repairs : [];
       const invRaw = Array.isArray(raw?.inventory)
         ? raw.inventory
         : (Array.isArray(raw?.parts) ? raw.parts : []);
 
-      const repairs = repairsRaw.map((r, idx) => ({
-        id: String(r.id || `rep_${Date.now()}_${idx}`),
-        date: toDateStr(r.date) || todayISO(),
-        equipment: EQUIPMENTS.includes(r.equipment) ? r.equipment : '공통',
-        status: r.status || '조치완료',
-        worker: String(r.worker || ''),
-        title: String(r.title || ''),
-        action: String(r.action || ''),
-        usedParts: safeParseArray(r.usedParts),
-        memo: String(r.memo || ''),
-        beforePhotos: safeParseArray(r.beforePhotos),
-        afterPhotos: safeParseArray(r.afterPhotos)
-      }));
+      const prevRepMap = new Map((existingData?.repairs || []).map(x => [String(x.id), x]));
+      const prevInvMap = new Map((existingData?.inventory || []).map(x => [String(x.id), x]));
+
+      const repairs = repairsRaw.map((r, idx) => {
+        const id = String(r.id || `rep_${Date.now()}_${idx}`);
+        const prev = prevRepMap.get(id);
+        const eq = r.equipment || r.facility || '공통';
+        const { beforePhotos, afterPhotos } = unpackRepairPhotos(r);
+        return {
+          id,
+          date: toDateStr(r.date) || todayISO(),
+          equipment: EQUIPMENTS.includes(eq) ? eq : '공통',
+          status: r.status || prev?.status || '조치완료',
+          worker: String(r.worker ?? prev?.worker ?? ''),
+          title: String(r.title ?? r.symptom ?? ''),
+          action: String(r.action ?? ''),
+          usedParts: safeParseArray(r.usedParts ?? r.parts),
+          memo: String(r.memo ?? ''),
+          beforePhotos,
+          afterPhotos,
+          updatedAt: String(r.updatedAt || r.updated_at || new Date().toISOString())
+        };
+      });
 
       const inventory = invRaw.map((item, idx) => {
-        const mode = item.mode === 'status' ? 'status' : 'qty';
+        const id = String(item.id || `inv_${Date.now()}_${idx}`);
+        const prev = prevInvMap.get(id);
+        const rawMode = item.mode ?? item.track_type;
+        const mode = rawMode === 'status' ? 'status' : 'qty';
         const qty = mode === 'qty' ? Math.max(0, Number(item.qty || 0)) : 0;
         const status = mode === 'qty'
           ? calcQtyStatus(qty)
           : (['충분', '여유', '부족', '없음'].includes(item.status) ? item.status : '충분');
+        const eq = item.equipment || item.facility || '공통';
+        const regDate = toDateStr(item.regDate ?? item.reg_date) || todayISO();
+        const updatedDate = toDateStr(item.updatedDate ?? item.updated_date) || regDate;
 
         return {
-          id: String(item.id || `inv_${Date.now()}_${idx}`),
-          regDate: toDateStr(item.regDate) || todayISO(),
-          updatedDate: toDateStr(item.updatedDate) || toDateStr(item.regDate) || todayISO(),
+          id,
+          regDate,
+          updatedDate,
           category: ['부품', '소모품', '공구'].includes(item.category) ? item.category : '부품',
-          equipment: EQUIPMENTS.includes(item.equipment) ? item.equipment : '공통',
+          equipment: EQUIPMENTS.includes(eq) ? eq : '공통',
           name: String(item.name || ''),
           spec: String(item.spec || ''),
           mode,
           qty,
-          unit: String(item.unit || (mode === 'qty' ? '개' : '')),
+          unit: String(item.unit || prev?.unit || (mode === 'qty' ? '개' : '')),
           status,
-          price: String(item.price || ''),
+          price: item.price === '' || item.price == null ? '' : String(item.price),
           vendor: String(item.vendor || ''),
           memo: String(item.memo || ''),
-          photo: String(item.photo || '')
+          photo: String(item.photo ?? item.photo_data ?? '')
         };
       });
 
       return { repairs, inventory };
     }
 
-    function todayISO() {
-      const d = new Date();
-      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    // Apps Script doPost(sync_all) 규격에 정확히 맞춰 변환
+    function buildSheetPayload() {
+      return {
+        action: 'sync_all',
+        repairs: state.data.repairs.map(r => ({
+          id: r.id || '',
+          date: r.date || '',
+          facility: r.equipment || '공통',
+          symptom: r.title || '',
+          action: r.action || '',
+          parts: Array.isArray(r.usedParts) ? r.usedParts : [],
+          memo: r.memo || '',
+          photos: packRepairPhotos(r.beforePhotos, r.afterPhotos),
+          updated_at: r.updatedAt || new Date().toISOString()
+        })),
+        parts: state.data.inventory.map(p => ({
+          id: p.id || '',
+          reg_date: p.regDate || '',
+          updated_date: p.updatedDate || p.regDate || '',
+          facility: p.equipment || '공통',
+          category: p.category || '부품',
+          name: p.name || '',
+          spec: p.spec || '',
+          track_type: p.mode === 'status' ? 'status' : 'qty',
+          qty: p.mode === 'qty' ? Math.max(0, Number(p.qty || 0)) : 0,
+          status: p.status || '충분',
+          price: parseNumericPrice(p.price),
+          vendor: p.vendor || '',
+          memo: p.memo || '',
+          photo_data: capSingleCellPhoto(p.photo)
+        }))
+      };
     }
 
     function loadData() {
@@ -610,14 +735,18 @@
       selectedEquipment: '전체',
       selectedCategory: '전체',
       searchQuery: '',
-      gasUrl: localStorage.getItem(GAS_URL_KEY) || '',
+      gasUrl: loadGasUrl(),
       data: loadData(),
       tmpBeforePhotos: [],
       tmpAfterPhotos: [],
       tmpInvPhoto: ''
     };
 
-    function saveData(toastMsg) {
+    let syncTimer = null;
+    let syncInProgress = false;
+    let syncQueued = false;
+
+    function saveData(toastMsg, { autoSync = true } = {}) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
       } catch (e) {
@@ -627,6 +756,17 @@
       }
       renderAll();
       if (toastMsg) showToast(toastMsg);
+      if (autoSync && state.gasUrl) {
+        scheduleAutoPush();
+      }
+    }
+
+    function scheduleAutoPush() {
+      clearTimeout(syncTimer);
+      updateSyncText('구글 시트 자동 저장 대기 중...');
+      syncTimer = setTimeout(() => {
+        pushToGoogleSheet({ silentSuccess: true });
+      }, 350);
     }
 
     function escapeHtml(str) {
@@ -648,7 +788,7 @@
       toastTimer = setTimeout(() => {
         t.classList.add('opacity-0', 'translate-y-3');
         t.classList.remove('opacity-100', 'translate-y-0');
-      }, 2400);
+      }, 2600);
     }
 
     function updateSyncText(custom) {
@@ -658,31 +798,42 @@
         return;
       }
       el.textContent = state.gasUrl
-        ? '구글 시트 URL 연결됨 (설정에서 불러오기/저장)'
+        ? '구글 시트 자동 연동 활성 (등록/수정 시 자동 저장)'
         : '로컬 저장 모드 (브라우저 즉시 동작)';
     }
 
-    function resizeImageToBase64(file, maxSize = 640, quality = 0.6) {
+    // 구글 시트 1셀 50,000자 제한을 넘지 않도록 자동 압축
+    function resizeImageToBase64(file, maxSize = 480, quality = 0.55, maxChars = 14000) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = ev => {
           const img = new Image();
           img.onload = () => {
-            let { width, height } = img;
-            if (width > maxSize || height > maxSize) {
-              if (width >= height) {
-                height = Math.round((height * maxSize) / width);
-                width = maxSize;
-              } else {
-                width = Math.round((width * maxSize) / height);
-                height = maxSize;
+            let curMax = maxSize;
+            let curQ = quality;
+            let result = '';
+
+            for (let attempt = 0; attempt < 5; attempt++) {
+              let { width, height } = img;
+              if (width > curMax || height > curMax) {
+                if (width >= height) {
+                  height = Math.round((height * curMax) / width);
+                  width = curMax;
+                } else {
+                  width = Math.round((width * curMax) / height);
+                  height = curMax;
+                }
               }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+              result = canvas.toDataURL('image/jpeg', curQ);
+              if (result.length <= maxChars) break;
+              curQ = Math.max(0.25, curQ - 0.1);
+              curMax = Math.max(240, Math.round(curMax * 0.8));
             }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
+            resolve(result);
           };
           img.onerror = reject;
           img.src = ev.target.result;
@@ -692,49 +843,60 @@
       });
     }
 
-    // 구글 시트 연동 (inventory / parts 호환 + 응답 검증)
-    async function pullFromGoogleSheet() {
-      if (!state.gasUrl) return showToast('먼저 Apps Script URL을 입력해 주세요.');
+    async function pullFromGoogleSheet({ silent = false, keepLocalIfSheetEmpty = false } = {}) {
+      if (!state.gasUrl) {
+        if (!silent) showToast('먼저 Apps Script URL을 입력해 주세요.');
+        return;
+      }
       try {
         updateSyncText('구글 시트 불러오는 중...');
         const sep = state.gasUrl.includes('?') ? '&' : '?';
-        const res = await fetch(`${state.gasUrl}${sep}action=load`, { cache: 'no-store' });
+        const res = await fetch(`${state.gasUrl}${sep}action=load&_t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
+        if (json?.ok === false) throw new Error(json.error || '응답 오류');
+
         const hasRepairs = Array.isArray(json?.repairs);
         const hasInv = Array.isArray(json?.inventory) || Array.isArray(json?.parts);
 
         if (hasRepairs && hasInv) {
-          state.data = normalizeData(json);
-          saveData('구글 시트 데이터를 불러왔습니다.');
-          updateSyncText('구글 시트 동기화 완료');
+          const nextData = normalizeData(json, state.data);
+          const sheetIsEmpty = nextData.repairs.length === 0 && nextData.inventory.length === 0;
+          const localHasData = state.data.repairs.length > 0 || state.data.inventory.length > 0;
+
+          if (keepLocalIfSheetEmpty && sheetIsEmpty && localHasData) {
+            updateSyncText('구글 시트 연결됨 (로컬 데이터 유지 중 · 저장 시 시트 반영)');
+            return;
+          }
+
+          state.data = nextData;
+          saveData(silent ? '' : '구글 시트 데이터를 불러왔습니다.', { autoSync: false });
+          updateSyncText(`구글 시트 동기화 완료 (${nowTimeStr()})`);
         } else {
-          showToast('시트 응답 형식을 확인해 주세요.');
+          if (!silent) showToast('시트 응답 형식을 확인해 주세요.');
           updateSyncText();
         }
       } catch (err) {
-        console.error(err);
-        showToast('불러오기 실패 (URL 또는 배포 권한 확인)');
-        updateSyncText('불러오기 실패');
+        console.error('구글 시트 불러오기 오류:', err);
+        if (!silent) showToast(`불러오기 실패: ${err.message}`);
+        updateSyncText('불러오기 실패 (URL/권한 확인)');
       }
     }
 
-    async function pushToGoogleSheet() {
-      if (!state.gasUrl) return showToast('먼저 Apps Script URL을 입력해 주세요.');
+    async function pushToGoogleSheet({ silentSuccess = false } = {}) {
+      if (!state.gasUrl) {
+        if (!silentSuccess) showToast('먼저 Apps Script URL을 입력해 주세요.');
+        return;
+      }
+      if (syncInProgress) {
+        syncQueued = true;
+        return;
+      }
+
+      syncInProgress = true;
       try {
-        updateSyncText('구글 시트로 저장 중...');
-        const bodyData = {
-          action: 'save',
-          repairs: state.data.repairs,
-          parts: state.data.inventory,
-          inventory: state.data.inventory,
-          payload: {
-            repairs: state.data.repairs,
-            parts: state.data.inventory,
-            inventory: state.data.inventory
-          },
-          updatedAt: new Date().toISOString()
-        };
+        updateSyncText('구글 시트에 저장 중...');
+        const bodyData = buildSheetPayload();
 
         const res = await fetch(state.gasUrl, {
           method: 'POST',
@@ -746,16 +908,22 @@
         let json = null;
         try { json = JSON.parse(text); } catch (_) {}
 
-        if (!res.ok || (json && json.ok === false)) {
+        if (!res.ok || !json || json.ok !== true) {
           throw new Error(json?.error || `HTTP ${res.status}`);
         }
 
-        updateSyncText('구글 시트 저장 완료');
-        showToast('구글 시트에 저장되었습니다.');
+        updateSyncText(`구글 시트 저장 완료 (${nowTimeStr()})`);
+        if (!silentSuccess) showToast('구글 시트에 저장되었습니다.');
       } catch (err) {
-        console.error(err);
-        showToast('시트 저장 실패 (Apps Script 응답/권한 확인)');
-        updateSyncText('시트 저장 실패');
+        console.error('구글 시트 저장 오류:', err);
+        showToast(`시트 저장 실패: ${err.message}`);
+        updateSyncText(`시트 저장 실패 (${err.message})`);
+      } finally {
+        syncInProgress = false;
+        if (syncQueued) {
+          syncQueued = false;
+          pushToGoogleSheet({ silentSuccess: true });
+        }
       }
     }
 
@@ -901,6 +1069,7 @@
         const safeId = escapeHtml(item.id);
         const out = isOutOfStock(item);
         const isStatusLow = item.mode === 'status' && item.status === '부족';
+        const priceLabel = formatDisplayPrice(item.price);
 
         const alertBadge = out
           ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-red-500/25 text-red-300 border border-red-500/40">⚠ 없음</span>`
@@ -948,9 +1117,9 @@
                 <span class="text-emerald-300/90 font-semibold">변경: ${escapeHtml(item.updatedDate || item.regDate || '-')}</span>
               </div>
 
-              ${(item.price || item.vendor) ? `
+              ${(priceLabel || item.vendor) ? `
                 <div class="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-300">
-                  ${item.price ? `<span>💰 ${escapeHtml(item.price)}</span>` : ''}
+                  ${priceLabel ? `<span>💰 ${escapeHtml(priceLabel)}</span>` : ''}
                   ${item.vendor ? `<span>🏪 ${escapeHtml(item.vendor)}</span>` : ''}
                 </div>` : ''}
 
@@ -970,7 +1139,6 @@
     }
 
     function renderAll() {
-      updateSyncText();
       renderSummary();
       renderFilterBar();
       renderDatalist();
@@ -1063,6 +1231,42 @@
       openModal('imageModal');
     };
 
+    window.removeRepairPhoto = function (kind, idx) {
+      if (kind === 'before') {
+        state.tmpBeforePhotos.splice(idx, 1);
+        renderPhotoPreviews('repBeforePreview', state.tmpBeforePhotos, 'border-amber-400/50', 'before');
+      } else {
+        state.tmpAfterPhotos.splice(idx, 1);
+        renderPhotoPreviews('repAfterPreview', state.tmpAfterPhotos, 'border-emerald-400/50', 'after');
+      }
+    };
+
+    window.removeInvPhoto = function () {
+      state.tmpInvPhoto = '';
+      document.getElementById('invPhotoFile').value = '';
+      renderInvPhotoPreview();
+    };
+
+    function renderInvPhotoPreview() {
+      const el = document.getElementById('invPhotoPreview');
+      el.innerHTML = state.tmpInvPhoto
+        ? `<div class="relative inline-block">
+            <img src="${state.tmpInvPhoto}" class="w-14 h-14 object-cover rounded border border-blue-400/50" />
+            <button type="button" onclick="removeInvPhoto()" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">×</button>
+          </div>`
+        : '';
+    }
+
+    function renderPhotoPreviews(elId, photos, borderClass, kind) {
+      const el = document.getElementById(elId);
+      el.innerHTML = photos.map((src, idx) => `
+        <div class="relative inline-block">
+          <img src="${src}" class="w-12 h-10 object-cover rounded border ${borderClass}" />
+          <button type="button" onclick="removeRepairPhoto('${kind}', ${idx})" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">×</button>
+        </div>
+      `).join('');
+    }
+
     window.openEditRepair = function (id) {
       const r = state.data.repairs.find(x => x.id === id);
       if (!r) return;
@@ -1084,8 +1288,8 @@
 
       state.tmpBeforePhotos = [...(r.beforePhotos || [])];
       state.tmpAfterPhotos = [...(r.afterPhotos || [])];
-      renderPhotoPreviews('repBeforePreview', state.tmpBeforePhotos, 'border-amber-400/50');
-      renderPhotoPreviews('repAfterPreview', state.tmpAfterPhotos, 'border-emerald-400/50');
+      renderPhotoPreviews('repBeforePreview', state.tmpBeforePhotos, 'border-amber-400/50', 'before');
+      renderPhotoPreviews('repAfterPreview', state.tmpAfterPhotos, 'border-emerald-400/50', 'after');
 
       openModal('repairModal');
     };
@@ -1122,9 +1326,7 @@
       document.getElementById('invStatus').value = ['충분', '여유', '부족', '없음'].includes(item.status) ? item.status : '충분';
 
       state.tmpInvPhoto = item.photo || '';
-      document.getElementById('invPhotoPreview').innerHTML = state.tmpInvPhoto
-        ? `<img src="${state.tmpInvPhoto}" class="w-14 h-14 object-cover rounded border border-blue-400/50" />`
-        : '';
+      renderInvPhotoPreview();
 
       openModal('inventoryModal');
     };
@@ -1163,11 +1365,6 @@
       item.updatedDate = todayISO();
       saveData(`'${item.name}' 상태 → ${status}`);
     };
-
-    function renderPhotoPreviews(elId, photos, borderClass) {
-      const el = document.getElementById(elId);
-      el.innerHTML = photos.map(src => `<img src="${src}" class="w-12 h-10 object-cover rounded border ${borderClass}" />`).join('');
-    }
 
     function initEvents() {
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1224,7 +1421,7 @@
         document.getElementById('invQtyGroup').classList.remove('hidden');
         document.getElementById('invStatusGroup').classList.add('hidden');
         state.tmpInvPhoto = '';
-        document.getElementById('invPhotoPreview').innerHTML = '';
+        renderInvPhotoPreview();
         openModal('inventoryModal');
       });
 
@@ -1244,9 +1441,9 @@
       document.getElementById('repBeforeFiles').addEventListener('change', async e => {
         try {
           for (const file of e.target.files) {
-            state.tmpBeforePhotos.push(await resizeImageToBase64(file));
+            state.tmpBeforePhotos.push(await resizeImageToBase64(file, 480, 0.55, 14000));
           }
-          renderPhotoPreviews('repBeforePreview', state.tmpBeforePhotos, 'border-amber-400/50');
+          renderPhotoPreviews('repBeforePreview', state.tmpBeforePhotos, 'border-amber-400/50', 'before');
         } catch (err) {
           console.error(err);
           showToast('사진 처리에 실패했습니다.');
@@ -1256,9 +1453,9 @@
       document.getElementById('repAfterFiles').addEventListener('change', async e => {
         try {
           for (const file of e.target.files) {
-            state.tmpAfterPhotos.push(await resizeImageToBase64(file));
+            state.tmpAfterPhotos.push(await resizeImageToBase64(file, 480, 0.55, 14000));
           }
-          renderPhotoPreviews('repAfterPreview', state.tmpAfterPhotos, 'border-emerald-400/50');
+          renderPhotoPreviews('repAfterPreview', state.tmpAfterPhotos, 'border-emerald-400/50', 'after');
         } catch (err) {
           console.error(err);
           showToast('사진 처리에 실패했습니다.');
@@ -1269,8 +1466,8 @@
         const file = e.target.files[0];
         if (!file) return;
         try {
-          state.tmpInvPhoto = await resizeImageToBase64(file);
-          document.getElementById('invPhotoPreview').innerHTML = `<img src="${state.tmpInvPhoto}" class="w-14 h-14 object-cover rounded border border-blue-400/50" />`;
+          state.tmpInvPhoto = await resizeImageToBase64(file, 540, 0.6, 40000);
+          renderInvPhotoPreview();
         } catch (err) {
           console.error(err);
           showToast('사진 처리에 실패했습니다.');
@@ -1327,7 +1524,8 @@
           usedParts,
           memo: document.getElementById('repMemo').value.trim(),
           beforePhotos: [...state.tmpBeforePhotos],
-          afterPhotos: [...state.tmpAfterPhotos]
+          afterPhotos: [...state.tmpAfterPhotos],
+          updatedAt: new Date().toISOString()
         };
 
         if (editId) {
@@ -1407,20 +1605,24 @@
         updateSyncText();
         showToast(state.gasUrl ? '구글 시트 URL이 저장되었습니다.' : '로컬 저장 모드로 전환되었습니다.');
       });
-      document.getElementById('pullSheetBtn').addEventListener('click', pullFromGoogleSheet);
-      document.getElementById('pushSheetBtn').addEventListener('click', pushToGoogleSheet);
+      document.getElementById('pullSheetBtn').addEventListener('click', () => pullFromGoogleSheet({ silent: false, keepLocalIfSheetEmpty: false }));
+      document.getElementById('pushSheetBtn').addEventListener('click', () => pushToGoogleSheet({ silentSuccess: false }));
       document.getElementById('resetDemoBtn').addEventListener('click', () => {
         if (!confirm('이 기기 브라우저의 캐시 데이터만 삭제합니다.\n(구글 시트 데이터는 지워지지 않습니다)\n계속할까요?')) return;
         state.data = getDefaultData();
         closeModal('settingsModal');
-        saveData('로컬 캐시를 삭제했습니다.');
+        saveData('로컬 캐시를 삭제했습니다.', { autoSync: false });
       });
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       populateSelects();
       initEvents();
+      updateSyncText();
       renderAll();
+      if (state.gasUrl) {
+        pullFromGoogleSheet({ silent: true, keepLocalIfSheetEmpty: true });
+      }
     });
   </script>
 </body>
