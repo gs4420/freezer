@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>한올에프앤비 설비 수리 · 부품재고</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #0d1b2a;
+      --bg-card: #1b263b;
+      --bg-card-hover: #22304a;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --accent-green: #10b981;
+      --accent-blue: #3b82f6;
+      --accent-red: #ef4444;
+      --accent-amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: #f1f5f9;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .card-surface {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1rem;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .chip-active {
+      background-color: #10b981;
+      color: #052e16;
+      border-color: #10b981;
+      font-weight: 700;
+    }
+    .chip-inactive {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    .chip-inactive:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+    }
+
+    .modal-backdrop {
+      background-color: rgba(5, 11, 20, 0.8);
+      backdrop-filter: blur(4px);
+    }
+    .modal-panel {
+      background-color: #142235;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 1.25rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    .field-input {
+      background-color: #0d1b2a;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      border-radius: 0.75rem;
+      padding: 0.6rem 0.8rem;
+      width: 100%;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field-input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    .thumb-img {
+      width: 78px;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 0.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .thumb-img:hover {
+      transform: scale(1.05);
+      border-color: #10b981;
+    }
+
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="pb-24">
+
+  <!-- 상단 고정 헤더 -->
+  <header class="sticky top-0 z-30 bg-[#0d1b2a]/95 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="index.html" title="메인으로 돌아가기" class="shrink-0 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-200 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold text-white truncate">한올에프앤비 설비 수리 · 부품재고</h1>
+            <span class="shrink-0 text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30">
+              현장 연동
+            </span>
+          </div>
+          <p id="syncStatusText" class="text-[11px] text-slate-400 mt-0.5 truncate">
+            로컬 저장 모드 (브라우저 즉시 동작)
+          </p>
+        </div>
+      </div>
+
+      <button id="openSettingsBtn" title="구글 시트 연동 설정" class="shrink-0 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-200 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- 딱 2개 탭으로 통합 -->
+    <div class="max-w-5xl mx-auto px-4 flex border-t border-white/10">
+      <button data-tab="repairs" class="tab-btn flex-1 py-3 text-sm font-bold border-b-2 border-[#10b981] text-[#10b981] transition">
+        1. 수리·점검 이력
+      </button>
+      <button data-tab="inventory" class="tab-btn flex-1 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">
+        2. 부품·공구 구매/재고
+      </button>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="max-w-5xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- 상단 요약 배지 -->
+    <section class="grid grid-cols-3 gap-2.5 sm:gap-3">
+      <button id="summaryRepairBtn" class="card-surface px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col items-center justify-center text-center hover:bg-white/5 transition">
+        <span class="text-[11px] sm:text-xs text-slate-400 font-medium">수리 건수</span>
+        <span class="text-lg sm:text-xl font-extrabold text-white mt-0.5"><span id="summaryRepairCount">0</span><span class="text-xs font-normal text-slate-400 ml-0.5">건</span></span>
+      </button>
+      <button id="summaryItemBtn" class="card-surface px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col items-center justify-center text-center hover:bg-white/5 transition">
+        <span class="text-[11px] sm:text-xs text-slate-400 font-medium">보유 품목</span>
+        <span class="text-lg sm:text-xl font-extrabold text-blue-300 mt-0.5"><span id="summaryItemCount">0</span><span class="text-xs font-normal text-slate-400 ml-0.5">종</span></span>
+      </button>
+      <button id="summaryAlertBtn" class="card-surface px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col items-center justify-center text-center border-red-500/40 hover:bg-red-500/10 transition">
+        <span class="text-[11px] sm:text-xs text-red-300 font-semibold">⚠ 부족/없음</span>
+        <span class="text-lg sm:text-xl font-extrabold text-red-400 mt-0.5"><span id="summaryLowCount">0</span><span class="text-xs font-normal text-red-300/80 ml-0.5">건</span></span>
+      </button>
+    </section>
+
+    <!-- 8종 설비 필터 칩 + 통합 검색창 -->
+    <section class="space-y-3">
+      <div id="equipmentFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <div class="relative">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+        </svg>
+        <input id="searchInput" type="search" placeholder="품명, 규격, 증상, 조치, 작업자, 비고/메모 통합 검색..." class="field-input pl-10 pr-9" />
+        <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-sm font-bold">✕</button>
+      </div>
+    </section>
+
+    <!-- 1번 탭: 수리·점검 이력 -->
+    <section id="tab-repairs" class="tab-panel space-y-3">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h2 class="text-sm font-bold text-slate-300">수리·점검 목록 <span id="repairFilteredCount" class="text-emerald-400 ml-1">0</span>건</h2>
+        <button id="openRepairModalBtn" class="px-4 py-2.5 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-[#052e16] font-extrabold text-sm shadow-lg shadow-emerald-900/40 transition flex items-center gap-1.5">
+          <span>+</span> 새 수리이력 등록
+        </button>
+      </div>
+      <div id="repairList" class="space-y-3"></div>
+    </section>
+
+    <!-- 2번 탭: 부품·공구 구매/재고 (기존 구매·입고 통합) -->
+    <section id="tab-inventory" class="tab-panel hidden space-y-3">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-bold text-slate-300">구매/재고 <span id="inventoryFilteredCount" class="text-blue-400 ml-1">0</span>종</h2>
+          <select id="categoryFilter" class="bg-[#1b263b] text-xs font-semibold text-slate-200 border border-white/15 rounded-lg px-2 py-1 outline-none">
+            <option value="전체">전체 구분</option>
+            <option value="부품">부품</option>
+            <option value="소모품">소모품</option>
+            <option value="공구">공구</option>
+          </select>
+        </div>
+        <button id="openInventoryModalBtn" class="px-4 py-2.5 rounded-xl bg-[#3b82f6] hover:bg-blue-400 text-white font-extrabold text-sm shadow-lg shadow-blue-900/40 transition flex items-center gap-1.5">
+          <span>+</span> 부품·공구 구매/재고 등록
+        </button>
+      </div>
+      <div id="inventoryList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+  </main>
+
+  <!-- 기존 부품명 자동완성 -->
+  <datalist id="inventoryNameList"></datalist>
+
+  <!-- =========================================================
+       모달 1: 수리·점검 이력 등록 / 수정
+       ========================================================= -->
+  <div id="repairModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel w-full max-w-2xl max-h-[92vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 id="repairModalTitle" class="text-lg font-extrabold text-white">새 수리·점검 이력 등록</h3>
+        <button data-close="repairModal" class="text-slate-400 hover:text-white text-2xl leading-none px-1">×</button>
+      </div>
+
+      <form id="repairForm" class="space-y-3.5">
+        <input type="hidden" id="repEditId" />
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">날짜 *</label>
+            <input id="repDate" type="date" required class="field-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">설비 *</label>
+            <select id="repEquipment" required class="field-input"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">상태 *</label>
+            <select id="repStatus" required class="field-input">
+              <option value="조치완료">조치완료</option>
+              <option value="진행중">진행중</option>
+              <option value="관찰필요">관찰필요</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">작업자</label>
+            <input id="repWorker" type="text" placeholder="예: 김기사" class="field-input" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">제목 / 증상 *</label>
+          <input id="repTitle" type="text" required placeholder="예: B냉동고 2호기 고압 볼밸브 누설 교체" class="field-input" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">조치 내용</label>
+          <textarea id="repAction" rows="2" placeholder="예: 미세 누설 부위 교체 및 진공 작업 후 R-22 보충" class="field-input resize-none"></textarea>
+        </div>
+
+        <!-- 사용 부품·소모품 다중 선택 & 수량 차감 -->
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="block text-xs font-bold text-emerald-300">사용 부품 · 소모품 (여러 개 추가 가능)</span>
+              <span class="text-[11px] text-slate-400">수량 관리 품목은 저장 시 재고에서 자동 차감됩니다.</span>
+            </div>
+            <button type="button" id="addPartRowBtn" class="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 text-xs font-bold transition">
+              + 부품 추가
+            </button>
+          </div>
+          <div id="usedPartsContainer" class="space-y-2"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">비고 / 메모</label>
+          <input id="repMemo" type="text" placeholder="다음 점검 시 주의사항, 관련 메모 등" class="field-input" />
+        </div>
+
+        <!-- 전/후 사진 업로드 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+            <label class="block text-xs font-bold text-amber-300 mb-1.5">수리 전 사진 (여러 장)</label>
+            <input id="repBeforeFiles" type="file" accept="image/*" multiple class="text-[11px] text-slate-300 w-full file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-amber-500/20 file:text-amber-300 file:font-bold" />
+            <div id="repBeforePreview" class="flex flex-wrap gap-1.5 mt-2"></div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+            <label class="block text-xs font-bold text-emerald-300 mb-1.5">수리 후 사진 (여러 장)</label>
+            <input id="repAfterFiles" type="file" accept="image/*" multiple class="text-[11px] text-slate-300 w-full file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-emerald-500/20 file:text-emerald-300 file:font-bold" />
+            <div id="repAfterPreview" class="flex flex-wrap gap-1.5 mt-2"></div>
+          </div>
+        </div>
+
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" data-close="repairModal" class="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 font-bold text-sm transition">취소</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-[#052e16] font-extrabold text-sm transition">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       모달 2: 부품·공구 구매/재고 등록 / 수정
+       ========================================================= -->
+  <div id="inventoryModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 id="inventoryModalTitle" class="text-lg font-extrabold text-white">부품·공구 구매/재고 등록</h3>
+        <button data-close="inventoryModal" class="text-slate-400 hover:text-white text-2xl leading-none px-1">×</button>
+      </div>
+
+      <form id="inventoryForm" class="space-y-3.5">
+        <input type="hidden" id="invEditId" />
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">구매/등록일 *</label>
+            <input id="invDate" type="date" required class="field-input text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">구분 *</label>
+            <select id="invCategory" required class="field-input">
+              <option value="부품">부품</option>
+              <option value="소모품">소모품</option>
+              <option value="공구">공구</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">설비 *</label>
+            <select id="invEquipment" required class="field-input"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">품명 *</label>
+            <input id="invName" type="text" required placeholder="예: 6204ZZ 베어링" class="field-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">규격 / 모델명</label>
+            <input id="invSpec" type="text" placeholder="예: 내경20 / SUS 4×25" class="field-input" />
+          </div>
+        </div>
+
+        <!-- 재고 관리 방식 이원화 -->
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2.5">
+          <span class="block text-xs font-bold text-slate-300">재고 관리 방식 *</span>
+          <div class="flex flex-wrap gap-4">
+            <label class="flex items-center gap-2 text-sm text-white cursor-pointer">
+              <input type="radio" name="invMode" value="qty" checked class="accent-[#3b82f6] w-4 h-4" />
+              수량 관리 (정밀 부품/공구)
+            </label>
+            <label class="flex items-center gap-2 text-sm text-white cursor-pointer">
+              <input type="radio" name="invMode" value="status" class="accent-[#10b981] w-4 h-4" />
+              상태 관리 (대량 소모품)
+            </label>
+          </div>
+
+          <div id="invQtyGroup" class="grid grid-cols-2 gap-2.5 pt-1">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">현재 수량</label>
+              <input id="invQty" type="number" min="0" step="1" value="1" class="field-input" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">단위</label>
+              <input id="invUnit" type="text" value="개" placeholder="개, kg, L, set" class="field-input" />
+            </div>
+          </div>
+
+          <div id="invStatusGroup" class="hidden pt-1">
+            <label class="block text-[11px] text-slate-400 mb-1">현재 상태</label>
+            <select id="invStatus" class="field-input">
+              <option value="충분">충분</option>
+              <option value="여유">여유</option>
+              <option value="부족">부족 (구매 필요)</option>
+              <option value="없음">없음 (긴급 구매)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">단가 (선택)</label>
+            <input id="invPrice" type="text" placeholder="예: 12,000원" class="field-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">구입처 (선택)</label>
+            <input id="invVendor" type="text" placeholder="예: OO상사, 네이버" class="field-input" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">보관위치 / 비고 / 메모</label>
+          <input id="invMemo" type="text" placeholder="예: 공구함 2단, 창고 A선반, 대체품 메모" class="field-input" />
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+          <label class="block text-xs font-bold text-blue-300 mb-1.5">품목 사진 (선택)</label>
+          <input id="invPhotoFile" type="file" accept="image/*" class="text-[11px] text-slate-300 w-full file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-blue-500/20 file:text-blue-300 file:font-bold" />
+          <div id="invPhotoPreview" class="flex items-center gap-2 mt-2"></div>
+        </div>
+
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" data-close="inventoryModal" class="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 font-bold text-sm transition">취소</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-[#3b82f6] hover:bg-blue-400 text-white font-extrabold text-sm transition">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       모달 3: 간편 입고 (+ 입고 버튼 클릭 시)
+       ========================================================= -->
+  <div id="restockModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="modal-panel w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="text-base font-extrabold text-white">빠른 입고 처리</h3>
+        <button data-close="restockModal" class="text-slate-400 hover:text-white text-2xl leading-none px-1">×</button>
+      </div>
+      <form id="restockForm" class="space-y-3">
+        <input type="hidden" id="restockId" />
+        <p id="restockItemName" class="text-sm font-bold text-blue-300"></p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">추가 수량 *</label>
+            <input id="restockQty" type="number" min="1" step="1" value="1" required class="field-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">입고일 *</label>
+            <input id="restockDate" type="date" required class="field-input text-xs" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">단가 (갱신 시)</label>
+            <input id="restockPrice" type="text" placeholder="변경 없으면 비움" class="field-input text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">구입처 (갱신 시)</label>
+            <input id="restockVendor" type="text" placeholder="변경 없으면 비움" class="field-input text-xs" />
+          </div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" data-close="restockModal" class="flex-1 py-2.5 rounded-xl bg-white/10 text-slate-200 font-bold text-sm">취소</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-[#052e16] font-extrabold text-sm">입고 반영</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       모달 4: 사진 크게 보기 (Lightbox)
+       ========================================================= -->
+  <div id="imageModal" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4">
+    <div class="relative max-w-3xl w-full flex flex-col items-center gap-3">
+      <div class="w-full flex items-center justify-between px-1">
+        <span id="imageModalCaption" class="text-sm font-bold text-white">사진 미리보기</span>
+        <button data-close="imageModal" class="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-sm">닫기 ✕</button>
+      </div>
+      <img id="imageModalImg" src="" alt="확대 사진" class="max-h-[78vh] max-w-full rounded-xl border border-white/20 shadow-2xl object-contain bg-black/40" />
+    </div>
+  </div>
+
+  <!-- =========================================================
+       모달 5: 구글 시트 Apps Script 연동 설정
+       ========================================================= -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="modal-panel w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="text-lg font-extrabold text-white">구글 시트 연동 설정</h3>
+        <button data-close="settingsModal" class="text-slate-400 hover:text-white text-2xl leading-none px-1">×</button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Google Apps Script 웹앱 URL을 입력하면 구글 시트와 데이터를 불러오기/저장할 수 있습니다. 비워두면 <strong class="text-emerald-300">로컬 저장 모드</strong>로 브라우저에서 즉시 동작합니다.
+        </p>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Apps Script Web App URL</label>
+          <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="field-input text-xs" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button id="saveSettingsBtn" class="py-2.5 rounded-xl bg-[#3b82f6] hover:bg-blue-400 text-white font-bold text-xs transition">URL 저장</button>
+          <button id="pullSheetBtn" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition">불러오기</button>
+          <button id="pushSheetBtn" class="py-2.5 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-[#052e16] font-bold text-xs transition">시트 저장</button>
+        </div>
+        <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+          <span class="text-xs text-slate-400">예시 데이터로 다시 초기화합니다.</span>
+          <button id="resetDemoBtn" class="px-3 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 text-xs font-bold transition">초기화</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-full bg-slate-900/95 border border-emerald-400/50 text-emerald-300 text-sm font-bold shadow-xl opacity-0 pointer-events-none translate-y-3 whitespace-nowrap"></div>
+
+  <script>
+    // =========================================================
+    // 1. 상수 및 샘플 데이터
+    // =========================================================
+    const EQUIPMENTS = ['공통', '냉동기', '냉면기', '찐빵기', '지게차', '콤프레셔', '전기', '기타'];
+    const STORAGE_KEY = 'hanol_repair_inventory_v2';
+    const GAS_URL_KEY = 'hanol_repair_gas_url';
+
+    function makeSampleThumb(label, bgHex, accentHex) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240">
+        <rect width="320" height="240" fill="${bgHex}"/>
+        <circle cx="160" cy="100" r="42" fill="${accentHex}" opacity="0.22"/>
+        <circle cx="160" cy="100" r="24" fill="none" stroke="${accentHex}" stroke-width="5"/>
+        <path d="M148 100 L172 100 M160 88 L160 112" stroke="${accentHex}" stroke-width="4" stroke-linecap="round"/>
+        <text x="160" y="182" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="21" font-weight="700">${label}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function getDefaultData() {
+      return {
+        repairs: [
+          {
+            id: 'rep_1',
+            date: '2026-12-24',
+            equipment: '냉동기',
+            status: '조치완료',
+            worker: '김기사',
+            title: 'B냉동고 2호기 고압 볼밸브 누설 교체',
+            action: '고압 측 볼밸브 미세 누설 확인, 신품 볼밸브 교체 및 진공 작업 후 냉매 보충 완료.',
+            usedParts: [
+              { itemId: 'inv_2', name: '고압 볼밸브', mode: 'qty', qty: 1, unit: '개', statusChange: '유지' }
+            ],
+            memo: '1주일 뒤 고압 게이지 재확인',
+            beforePhotos: [makeSampleThumb('수리 전: 볼밸브 누설', '#2b1818', '#ef4444')],
+            afterPhotos: [makeSampleThumb('수리 후: 교체 완료', '#102a22', '#10b981')]
+          },
+          {
+            id: 'rep_2',
+            date: '2026-12-18',
+            equipment: '찐빵기',
+            status: '관찰필요',
+            worker: '박대리',
+            title: '구동 모터 베어링 소음 발생 교체',
+            action: '구동 축 소음·진동 발생으로 6204ZZ 베어링 교체 및 직결 피스 재고정.',
+            usedParts: [
+              { itemId: 'inv_3', name: '6204ZZ 베어링', mode: 'qty', qty: 2, unit: '개', statusChange: '유지' },
+              { itemId: 'inv_5', name: '스테인리스 피스', mode: 'status', qty: 0, unit: '', statusChange: '부족' }
+            ],
+            memo: '가동 중 발열 여부 3일간 관찰',
+            beforePhotos: [makeSampleThumb('수리 전: 베어링 마모', '#261e14', '#f59e0b')],
+            afterPhotos: [makeSampleThumb('수리 후: 신품 장착', '#102a22', '#10b981')]
+          }
+        ],
+        inventory: [
+          {
+            id: 'inv_1',
+            regDate: '2026-11-10',
+            updatedDate: '2026-12-20',
+            category: '부품',
+            equipment: '냉동기',
+            name: 'A냉동고 제상히터',
+            spec: '1.5kW / 220V',
+            mode: 'qty',
+            qty: 1,
+            unit: '개',
+            status: '부족',
+            price: '45,000원',
+            vendor: '한국냉동상사',
+            memo: '창고 A선반 2단 · 예비 1개 더 구매 권장',
+            photo: ''
+          },
+          {
+            id: 'inv_2',
+            regDate: '2026-10-05',
+            updatedDate: '2026-12-24',
+            category: '부품',
+            equipment: '냉동기',
+            name: '고압 볼밸브',
+            spec: '3/4" 황동 (B냉동고용)',
+            mode: 'qty',
+            qty: 0,
+            unit: '개',
+            status: '없음',
+            price: '28,000원',
+            vendor: '태백냉동자재',
+            memo: '창고 A선반 · 긴급 발주 필요',
+            photo: ''
+          },
+          {
+            id: 'inv_3',
+            regDate: '2026-12-01',
+            updatedDate: '2026-12-18',
+            category: '부품',
+            equipment: '찐빵기',
+            name: '6204ZZ 베어링',
+            spec: '내경20×외경47',
+            mode: 'qty',
+            qty: 4,
+            unit: '개',
+            status: '충분',
+            price: '6,000원',
+            vendor: '태백베어링상사',
+            memo: '공구함 2단 좌측',
+            photo: ''
+          },
+          {
+            id: 'inv_4',
+            regDate: '2026-11-22',
+            updatedDate: '2026-11-22',
+            category: '부품',
+            equipment: '냉면기',
+            name: '냉면기 벨트',
+            spec: 'V벨트 A-48',
+            mode: 'qty',
+            qty: 2,
+            unit: '개',
+            status: '충분',
+            price: '9,500원',
+            vendor: '동일벨트',
+            memo: '기계실 벽면 걸이',
+            photo: ''
+          },
+          {
+            id: 'inv_5',
+            regDate: '2026-09-15',
+            updatedDate: '2026-12-18',
+            category: '소모품',
+            equipment: '공통',
+            name: '스테인리스 피스',
+            spec: 'SUS 4×25 직결피스',
+            mode: 'status',
+            qty: 0,
+            unit: '',
+            status: '부족',
+            price: '12,000원',
+            vendor: '네이버 스마트스토어',
+            memo: '작업대 아래 2번째 서랍',
+            photo: ''
+          }
+        ]
+      };
+    }
+
+    // =========================================================
+    // 2. 상태 관리 및 유틸
+    // =========================================================
+    let state = {
+      activeTab: 'repairs',
+      selectedEquipment: '전체',
+      selectedCategory: '전체',
+      searchQuery: '',
+      gasUrl: localStorage.getItem(GAS_URL_KEY) || '',
+      data: loadData(),
+      tmpBeforePhotos: [],
+      tmpAfterPhotos: [],
+      tmpInvPhoto: ''
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.error('로컬 데이터 읽기 오류:', e);
+      }
+      const def = getDefaultData();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+      return def;
+    }
+
+    function saveData(toastMsg) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      renderAll();
+      if (toastMsg) showToast(toastMsg);
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function isLowStock(item) {
+      if (item.mode === 'status') {
+        return item.status === '부족' || item.status === '없음';
+      }
+      return Number(item.qty) <= 1 || item.status === '부족' || item.status === '없음';
+    }
+
+    function calcQtyStatus(qty) {
+      const n = Number(qty || 0);
+      if (n <= 0) return '없음';
+      if (n <= 1) return '부족';
+      return '충분';
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-3');
+      t.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add('opacity-0', 'translate-y-3');
+        t.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function updateSyncText(custom) {
+      const el = document.getElementById('syncStatusText');
+      if (custom) {
+        el.textContent = custom;
+        return;
+      }
+      el.textContent = state.gasUrl
+        ? '구글 시트 URL 연결됨 (설정에서 불러오기/저장)'
+        : '로컬 저장 모드 (브라우저 즉시 동작)';
+    }
+
+    // 이미지 자동 리사이징 (최대 1024px, JPEG 0.75)
+    function resizeImageToBase64(file, maxSize = 1024, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              if (width >= height) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================
+    // 3. 구글 시트 연동 함수 (불러오기 / 저장)
+    // =========================================================
+    async function pullFromGoogleSheet() {
+      if (!state.gasUrl) return showToast('먼저 Apps Script URL을 입력해 주세요.');
+      try {
+        updateSyncText('구글 시트 불러오는 중...');
+        const res = await fetch(state.gasUrl + '?action=load');
+        const json = await res.json();
+        if (json && json.repairs && json.inventory) {
+          state.data = json;
+          saveData('구글 시트 데이터를 불러왔습니다.');
+          updateSyncText('구글 시트 동기화 완료');
+        } else {
+          showToast('시트 응답 형식을 확인해 주세요.');
+          updateSyncText();
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('불러오기 실패 (URL 또는 배포 권한 확인)');
+        updateSyncText('불러오기 실패');
+      }
+    }
+
+    async function pushToGoogleSheet() {
+      if (!state.gasUrl) return showToast('먼저 Apps Script URL을 입력해 주세요.');
+      try {
+        updateSyncText('구글 시트로 저장 중...');
+        await fetch(state.gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'save', payload: state.data, updatedAt: new Date().toISOString() })
+        });
+        updateSyncText('구글 시트 저장 요청 완료');
+        showToast('구글 시트로 저장 요청을 보냈습니다.');
+      } catch (err) {
+        console.error(err);
+        showToast('시트 저장 실패');
+        updateSyncText('시트 저장 실패');
+      }
+    }
+
+    // =========================================================
+    // 4. 화면 렌더링
+    // =========================================================
+    function populateSelects() {
+      const options = EQUIPMENTS.map(eq => `<option value="${eq}">${eq}</option>`).join('');
+      document.getElementById('repEquipment').innerHTML = options;
+      document.getElementById('invEquipment').innerHTML = options;
+    }
+
+    function renderFilterBar() {
+      const bar = document.getElementById('equipmentFilterBar');
+      const items = ['전체', ...EQUIPMENTS];
+      bar.innerHTML = items.map(eq => {
+        const active = state.selectedEquipment === eq;
+        return `<button data-eq="${eq}" class="eq-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs border transition ${active ? 'chip-active' : 'chip-inactive'}">${eq}</button>`;
+      }).join('');
+      bar.querySelectorAll('.eq-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedEquipment = btn.dataset.eq;
+          renderAll();
+        });
+      });
+    }
+
+    function renderDatalist() {
+      const dl = document.getElementById('inventoryNameList');
+      dl.innerHTML = state.data.inventory
+        .map(i => `<option value="${escapeHtml(i.name)}">${escapeHtml(i.spec || i.equipment)}</option>`)
+        .join('');
+    }
+
+    function renderSummary() {
+      document.getElementById('summaryRepairCount').textContent = state.data.repairs.length;
+      document.getElementById('summaryItemCount').textContent = state.data.inventory.length;
+      document.getElementById('summaryLowCount').textContent = state.data.inventory.filter(isLowStock).length;
+    }
+
+    function matchSearch(fields) {
+      const q = state.searchQuery.trim().toLowerCase();
+      if (!q) return true;
+      return fields.some(f => String(f || '').toLowerCase().includes(q));
+    }
+
+    // 1번 탭 렌더링
+    function renderRepairs() {
+      const listEl = document.getElementById('repairList');
+      const filtered = state.data.repairs.filter(r => {
+        const eqOk = state.selectedEquipment === '전체' || r.equipment === state.selectedEquipment;
+        const partNames = (r.usedParts || []).map(p => p.name).join(' ');
+        const qOk = matchSearch([r.equipment, r.status, r.worker, r.title, r.action, partNames, r.memo, r.date]);
+        return eqOk && qOk;
+      }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      document.getElementById('repairFilteredCount').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="card-surface p-8 text-center text-sm text-slate-400">표시할 수리·점검 이력이 없습니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(r => {
+        const statusClass = r.status === '조치완료'
+          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
+          : r.status === '관찰필요'
+          ? 'bg-amber-500/20 text-amber-300 border-amber-400/30'
+          : 'bg-blue-500/20 text-blue-300 border-blue-400/30';
+
+        const partsHtml = (r.usedParts && r.usedParts.length > 0)
+          ? `<div class="flex flex-wrap gap-1.5 pt-1">
+              ${r.usedParts.map(p => {
+                const detail = p.mode === 'qty'
+                  ? `${p.qty}${escapeHtml(p.unit || '개')}`
+                  : (p.statusChange && p.statusChange !== '유지' ? `상태→${p.statusChange}` : '사용');
+                return `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-white/5 border border-white/10 text-emerald-300">🔧 ${escapeHtml(p.name)} (${detail})</span>`;
+              }).join('')}
+            </div>`
+          : '';
+
+        const beforeHtml = (r.beforePhotos || []).map(src =>
+          `<div class="text-center">
+            <img src="${src}" class="thumb-img" data-caption="수리 전 (${escapeHtml(r.title)})" onclick="openLightbox(this.src, this.dataset.caption)" alt="수리 전" />
+            <div class="text-[10px] text-amber-300 mt-0.5 font-semibold">수리 전</div>
+          </div>`
+        ).join('');
+
+        const afterHtml = (r.afterPhotos || []).map(src =>
+          `<div class="text-center">
+            <img src="${src}" class="thumb-img" data-caption="수리 후 (${escapeHtml(r.title)})" onclick="openLightbox(this.src, this.dataset.caption)" alt="수리 후" />
+            <div class="text-[10px] text-emerald-300 mt-0.5 font-semibold">수리 후</div>
+          </div>`
+        ).join('');
+
+        const photosHtml = (beforeHtml || afterHtml)
+          ? `<div class="flex flex-wrap gap-2.5 pt-2.5 border-t border-white/10">${beforeHtml}${afterHtml}</div>`
+          : '';
+
+        return `
+          <article class="card-surface p-4 space-y-2 hover:border-white/20 transition">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-slate-400">${escapeHtml(r.date)}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30">${escapeHtml(r.equipment)}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${statusClass}">${escapeHtml(r.status || '조치완료')}</span>
+                ${r.worker ? `<span class="text-[11px] text-slate-300 font-medium">👷 ${escapeHtml(r.worker)}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openEditRepair('${r.id}')" class="text-xs text-blue-300 hover:text-blue-200 font-semibold px-2 py-1 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 transition">수정</button>
+                <button onclick="deleteRepair('${r.id}')" class="text-xs text-red-300 hover:text-red-200 font-semibold px-2 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 transition">삭제</button>
+              </div>
+            </div>
+            <h3 class="text-base font-extrabold text-white leading-snug">${escapeHtml(r.title)}</h3>
+            ${r.action ? `<p class="text-sm text-slate-300 leading-relaxed">${escapeHtml(r.action)}</p>` : ''}
+            ${partsHtml}
+            ${r.memo ? `<p class="text-xs text-slate-400 bg-black/20 rounded-lg px-2.5 py-1.5">📝 비고: ${escapeHtml(r.memo)}</p>` : ''}
+            ${photosHtml}
+          </article>
+        `;
+      }).join('');
+    }
+
+    // 2번 탭 렌더링
+    function renderInventory() {
+      const listEl = document.getElementById('inventoryList');
+      const filtered = state.data.inventory.filter(item => {
+        const eqOk = state.selectedEquipment === '전체' || item.equipment === state.selectedEquipment;
+        const catOk = state.selectedCategory === '전체' || item.category === state.selectedCategory;
+        const qOk = matchSearch([item.equipment, item.category, item.name, item.spec, item.vendor, item.memo, item.status]);
+        return eqOk && catOk && qOk;
+      }).sort((a, b) => {
+        // 부족/없음 또는 수량 0~1 이하 최상단 정렬
+        const aLow = isLowStock(a) ? 0 : 1;
+        const bLow = isLowStock(b) ? 0 : 1;
+        if (aLow !== bLow) return aLow - bLow;
+        return (b.updatedDate || '').localeCompare(a.updatedDate || '');
+      });
+
+      document.getElementById('inventoryFilteredCount').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="card-surface p-8 text-center text-sm text-slate-400 md:col-span-2">표시할 부품·공구가 없습니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const low = isLowStock(item);
+        const quickControl = item.mode === 'qty'
+          ? `<div class="flex items-center gap-1.5 flex-wrap">
+              <button onclick="quickUseOne('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 text-xs font-bold transition">- 사용</button>
+              <span class="min-w-[52px] text-center text-sm font-extrabold ${Number(item.qty) <= 1 ? 'text-red-400' : 'text-white'}">${item.qty}${escapeHtml(item.unit || '개')}</span>
+              <button onclick="openRestockModal('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition">+ 입고</button>
+            </div>`
+          : `<div class="flex items-center gap-1 flex-wrap">
+              ${['충분', '여유', '부족', '없음'].map(s => {
+                const active = item.status === s;
+                const cls = active
+                  ? (s === '없음' ? 'bg-red-500 text-white border-red-500'
+                    : s === '부족' ? 'bg-amber-500 text-slate-950 border-amber-500'
+                    : s === '여유' ? 'bg-blue-500 text-white border-blue-500'
+                    : 'bg-emerald-500 text-slate-950 border-emerald-500')
+                  : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10';
+                return `<button onclick="changeItemStatus('${item.id}', '${s}')" class="px-2 py-1 rounded-lg border text-[11px] font-bold transition ${cls}">${s}</button>`;
+              }).join('')}
+            </div>`;
+
+        return `
+          <article class="card-surface p-3.5 flex flex-col justify-between gap-2.5 ${low ? 'border-red-500/50 bg-[#231d2b]' : ''}">
+            <div class="space-y-1.5">
+              <div class="flex items-start gap-3">
+                ${item.photo ? `<img src="${item.photo}" class="thumb-img shrink-0 w-16 h-16" data-caption="${escapeHtml(item.name)}" onclick="openLightbox(this.src, this.dataset.caption)" alt="품목 사진" />` : ''}
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-slate-200">${escapeHtml(item.category)}</span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300">${escapeHtml(item.equipment)}</span>
+                    ${low ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-red-500/25 text-red-300 border border-red-500/40">⚠ ${item.mode === 'qty' && Number(item.qty) <= 0 ? '재고 없음' : escapeHtml(item.status)}</span>` : ''}
+                  </div>
+                  <h3 class="text-sm sm:text-base font-extrabold text-white break-words leading-snug">${escapeHtml(item.name)}</h3>
+                  ${item.spec ? `<p class="text-xs text-slate-300 mt-0.5">규격: ${escapeHtml(item.spec)}</p>` : ''}
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-400">
+                <span>등록: ${escapeHtml(item.regDate || '-')}</span>
+                <span class="text-emerald-300/90 font-semibold">변경: ${escapeHtml(item.updatedDate || item.regDate || '-')}</span>
+              </div>
+
+              ${(item.price || item.vendor) ? `
+                <div class="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-300">
+                  ${item.price ? `<span>💰 ${escapeHtml(item.price)}</span>` : ''}
+                  ${item.vendor ? `<span>🏪 ${escapeHtml(item.vendor)}</span>` : ''}
+                </div>` : ''}
+
+              ${item.memo ? `<p class="text-xs text-slate-400 bg-black/20 rounded-lg px-2 py-1">📍 ${escapeHtml(item.memo)}</p>` : ''}
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10 flex-wrap">
+              ${quickControl}
+              <div class="flex items-center gap-1 ml-auto">
+                <button onclick="openEditInventory('${item.id}')" class="text-xs text-blue-300 hover:text-blue-200 font-semibold px-2 py-1 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 transition">수정</button>
+                <button onclick="deleteInventory('${item.id}')" class="text-xs text-red-300 hover:text-red-200 font-semibold px-2 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 transition">삭제</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      updateSyncText();
+      renderSummary();
+      renderFilterBar();
+      renderDatalist();
+      renderRepairs();
+      renderInventory();
+    }
+
+    // =========================================================
+    // 5. 사용 부품 다중 행 관리 (수리 모달 내부)
+    // =========================================================
+    function addPartRow(preset = null) {
+      const container = document.getElementById('usedPartsContainer');
+      const row = document.createElement('div');
+      row.className = 'part-row p-2.5 rounded-xl bg-[#0d1b2a] border border-white/15 space-y-2';
+
+      row.innerHTML = `
+        <div class="flex items-center gap-2">
+          <input type="text" list="inventoryNameList" class="part-name field-input py-1.5 text-xs flex-1" placeholder="부품·소모품명 선택 또는 직접 입력" value="${escapeHtml(preset ? preset.name : '')}" />
+          <button type="button" class="remove-part-row shrink-0 w-7 h-7 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 font-bold text-sm">×</button>
+        </div>
+        <div class="part-meta flex items-center justify-between gap-2 flex-wrap text-xs"></div>
+      `;
+
+      const nameInput = row.querySelector('.part-name');
+      const metaDiv = row.querySelector('.part-meta');
+
+      function updateMeta(existingQty, existingStatus) {
+        const val = nameInput.value.trim();
+        const found = state.data.inventory.find(i => i.name.trim().toLowerCase() === val.toLowerCase());
+
+        if (found && found.mode === 'status') {
+          const stVal = existingStatus || '유지';
+          metaDiv.innerHTML = `
+            <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-semibold border border-amber-400/30">차감 안 함 (현재: ${escapeHtml(found.status)})</span>
+            <label class="flex items-center gap-1.5 text-slate-300">
+              상태변경:
+              <select class="part-status-change bg-[#1b263b] border border-white/20 rounded-lg px-2 py-1 text-xs text-white outline-none">
+                ${['유지', '충분', '여유', '부족', '없음'].map(s => `<option value="${s}" ${stVal === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </label>
+          `;
+        } else {
+          const stockText = found
+            ? `재고 <strong class="text-emerald-300">${found.qty}${escapeHtml(found.unit || '개')}</strong>`
+            : `<span class="text-slate-400">직접 입력 (재고 미연동)</span>`;
+          const qtyVal = existingQty !== undefined ? existingQty : 1;
+          metaDiv.innerHTML = `
+            <span class="text-slate-300">${stockText}</span>
+            <div class="flex items-center gap-1">
+              <button type="button" class="part-minus w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 font-bold text-white">-</button>
+              <input type="number" min="1" step="1" class="part-qty w-14 text-center bg-[#1b263b] border border-white/20 rounded-lg py-1 text-xs font-bold text-white outline-none" value="${qtyVal}" />
+              <button type="button" class="part-plus w-7 h-7 rounded-lg bg-[#3b82f6] hover:bg-blue-400 font-bold text-white">+</button>
+            </div>
+          `;
+          const qtyInput = metaDiv.querySelector('.part-qty');
+          metaDiv.querySelector('.part-minus').addEventListener('click', () => {
+            qtyInput.value = Math.max(1, Number(qtyInput.value || 1) - 1);
+          });
+          metaDiv.querySelector('.part-plus').addEventListener('click', () => {
+            qtyInput.value = Number(qtyInput.value || 0) + 1;
+          });
+        }
+      }
+
+      nameInput.addEventListener('input', () => updateMeta());
+      row.querySelector('.remove-part-row').addEventListener('click', () => row.remove());
+      container.appendChild(row);
+      updateMeta(preset ? preset.qty : 1, preset ? preset.statusChange : '유지');
+    }
+
+    // =========================================================
+    // 6. 액션 함수 (탭/모달/수정/삭제/빠른 조정)
+    // =========================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('border-[#10b981]', active);
+        btn.classList.toggle('text-[#10b981]', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-slate-400', !active);
+        btn.classList.toggle('font-semibold', !active);
+      });
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    window.openLightbox = function (src, caption) {
+      document.getElementById('imageModalImg').src = src;
+      document.getElementById('imageModalCaption').textContent = caption || '사진 미리보기';
+      openModal('imageModal');
+    };
+
+    // 수리 이력 수정/삭제
+    window.openEditRepair = function (id) {
+      const r = state.data.repairs.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('repairModalTitle').textContent = '수리·점검 이력 수정';
+      document.getElementById('repEditId').value = r.id;
+      document.getElementById('repDate').value = r.date || todayISO();
+      document.getElementById('repEquipment').value = r.equipment || '공통';
+      document.getElementById('repStatus').value = r.status || '조치완료';
+      document.getElementById('repWorker').value = r.worker || '';
+      document.getElementById('repTitle').value = r.title || '';
+      document.getElementById('repAction').value = r.action || '';
+      document.getElementById('repMemo').value = r.memo || '';
+
+      const container = document.getElementById('usedPartsContainer');
+      container.innerHTML = '';
+      (r.usedParts || []).forEach(p => addPartRow(p));
+
+      state.tmpBeforePhotos = [...(r.beforePhotos || [])];
+      state.tmpAfterPhotos = [...(r.afterPhotos || [])];
+      renderPhotoPreviews('repBeforePreview', state.tmpBeforePhotos, 'border-amber-400/50');
+      renderPhotoPreviews('repAfterPreview', state.tmpAfterPhotos, 'border-emerald-400/50');
+
+      openModal('repairModal');
+    };
+
+    window.deleteRepair = function (id) {
+      state.data.repairs = state.data.repairs.filter(r => r.id !== id);
+      saveData('수리 이력을 삭제했습니다.');
+    };
+
+    // 부품·공구 수정/삭제/빠른 조정
+    window.openEditInventory = function (id) {
+      const item = state.data.inventory.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('inventoryModalTitle').textContent = '부품·공구 구매/재고 수정';
+      document.getElementById('invEditId').value = item.id;
+      document.getElementById('invDate').value = item.regDate || todayISO();
+      document.getElementById('invCategory').value = item.category || '부품';
+      document.getElementById('invEquipment').value = item.equipment || '공통';
+      document.getElementById('invName').value = item.name || '';
+      document.getElementById('invSpec').value = item.spec || '';
+      document.getElementById('invPrice').value = item.price || '';
+      document.getElementById('invVendor').value = item.vendor || '';
+      document.getElementById('invMemo').value = item.memo || '';
+
+      const isQty = item.mode === 'qty';
+      document.querySelector(`input[name="invMode"][value="${item.mode}"]`).checked = true;
+      document.getElementById('invQtyGroup').classList.toggle('hidden', !isQty);
+      document.getElementById('invStatusGroup').classList.toggle('hidden', isQty);
+      document.getElementById('invQty').value = item.qty || 0;
+      document.getElementById('invUnit').value = item.unit || '개';
+      document.getElementById('invStatus').value = item.status || '충분';
+
+      state.tmpInvPhoto = item.photo || '';
+      document.getElementById('invPhotoPreview').innerHTML = state.tmpInvPhoto
+        ? `<img src="${state.tmpInvPhoto}" class="w-14 h-14 object-cover rounded border border-blue-400/50" />`
+        : '';
+
+      openModal('inventoryModal');
+    };
+
+    window.deleteInventory = function (id) {
+      state.data.inventory = state.data.inventory.filter(i => i.id !== id);
+      saveData('품목을 삭제했습니다.');
+    };
+
+    window.quickUseOne = function (id) {
+      const item = state.data.inventory.find(i => i.id === id);
+      if (!item) return;
+      item.qty = Math.max(0, Number(item.qty || 0) - 1);
+      item.status = calcQtyStatus(item.qty);
+      item.updatedDate = todayISO();
+      saveData(`'${item.name}' 1${item.unit || '개'} 사용 차감 완료`);
+    };
+
+    window.openRestockModal = function (id) {
+      const item = state.data.inventory.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('restockId').value = id;
+      document.getElementById('restockItemName').textContent = `${item.name} (현재 ${item.qty}${item.unit || '개'})`;
+      document.getElementById('restockQty').value = 1;
+      document.getElementById('restockDate').value = todayISO();
+      document.getElementById('restockPrice').value = '';
+      document.getElementById('restockVendor').value = '';
+      openModal('restockModal');
+    };
+
+    window.changeItemStatus = function (id, status) {
+      const item = state.data.inventory.find(i => i.id === id);
+      if (!item) return;
+      item.status = status;
+      item.updatedDate = todayISO();
+      saveData(`'${item.name}' 상태 → ${status}`);
+    };
+
+    function renderPhotoPreviews(elId, photos, borderClass) {
+      const el = document.getElementById(elId);
+      el.innerHTML = photos.map(src => `<img src="${src}" class="w-12 h-10 object-cover rounded border ${borderClass}" />`).join('');
+    }
+
+    // =========================================================
+    // 7. 이벤트 초기화
+    // =========================================================
+    function initEvents() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('summaryRepairBtn').addEventListener('click', () => switchTab('repairs'));
+      document.getElementById('summaryItemBtn').addEventListener('click', () => switchTab('inventory'));
+      document.getElementById('summaryAlertBtn').addEventListener('click', () => switchTab('inventory'));
+
+      // 검색
+      const searchInput = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      searchInput.addEventListener('input', e => {
+        state.searchQuery = e.target.value;
+        clearBtn.classList.toggle('hidden', !state.searchQuery);
+        renderAll();
+      });
+      clearBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        renderAll();
+      });
+
+      document.getElementById('categoryFilter').addEventListener('change', e => {
+        state.selectedCategory = e.target.value;
+        renderInventory();
+      });
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+
+      // 새 수리이력 등록 열기
+      document.getElementById('openRepairModalBtn').addEventListener('click', () => {
+        document.getElementById('repairModalTitle').textContent = '새 수리·점검 이력 등록';
+        document.getElementById('repairForm').reset();
+        document.getElementById('repEditId').value = '';
+        document.getElementById('repDate').value = todayISO();
+        document.getElementById('usedPartsContainer').innerHTML = '';
+        addPartRow();
+        state.tmpBeforePhotos = [];
+        state.tmpAfterPhotos = [];
+        document.getElementById('repBeforePreview').innerHTML = '';
+        document.getElementById('repAfterPreview').innerHTML = '';
+        openModal('repairModal');
+      });
+
+      document.getElementById('addPartRowBtn').addEventListener('click', () => addPartRow());
+
+      // 새 부품·공구 등록 열기
+      document.getElementById('openInventoryModalBtn').addEventListener('click', () => {
+        document.getElementById('inventoryModalTitle').textContent = '부품·공구 구매/재고 등록';
+        document.getElementById('inventoryForm').reset();
+        document.getElementById('invEditId').value = '';
+        document.getElementById('invDate').value = todayISO();
+        document.getElementById('invQtyGroup').classList.remove('hidden');
+        document.getElementById('invStatusGroup').classList.add('hidden');
+        state.tmpInvPhoto = '';
+        document.getElementById('invPhotoPreview').innerHTML = '';
+        openModal('inventoryModal');
+      });
+
+      // 설정 모달
+      document.getElementById('openSettingsBtn').addEventListener('click', () => {
+        document.getElementById('gasUrlInput').value = state.gasUrl;
+        openModal('settingsModal');
+      });
+
+      // 관리 방식 라디오 전환
+      document.querySelectorAll('input[name="invMode"]').forEach(r => {
+        r.addEventListener('change', e => {
+          const isQty = e.target.value === 'qty';
+          document.getElementById('invQtyGroup').classList.toggle('hidden', !isQty);
+          document.getElementById('invStatusGroup').classList.toggle('hidden', isQty);
+        });
+      });
+
+      // 사진 업로드 리사이징
+      document.getElementById('repBeforeFiles').addEventListener('change', async e => {
+        for (const file of e.target.files) {
+          state.tmpBeforePhotos.push(await resizeImageToBase64(file));
+        }
+        renderPhotoPreviews('repBeforePreview', state.tmpBeforePhotos, 'border-amber-400/50');
+      });
+      document.getElementById('repAfterFiles').addEventListener('change', async e => {
+        for (const file of e.target.files) {
+          state.tmpAfterPhotos.push(await resizeImageToBase64(file));
+        }
+        renderPhotoPreviews('repAfterPreview', state.tmpAfterPhotos, 'border-emerald-400/50');
+      });
+      document.getElementById('invPhotoFile').addEventListener('change', async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        state.tmpInvPhoto = await resizeImageToBase64(file);
+        document.getElementById('invPhotoPreview').innerHTML = `<img src="${state.tmpInvPhoto}" class="w-14 h-14 object-cover rounded border border-blue-400/50" />`;
+      });
+
+      // 수리 이력 저장 (신규 시 재고 자동 차감/상태 변경)
+      document.getElementById('repairForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('repEditId').value;
+        const rows = document.querySelectorAll('#usedPartsContainer .part-row');
+        const usedParts = [];
+        const today = todayISO();
+
+        rows.forEach(row => {
+          const name = row.querySelector('.part-name').value.trim();
+          if (!name) return;
+          const found = state.data.inventory.find(i => i.name.trim().toLowerCase() === name.toLowerCase());
+          const statusSel = row.querySelector('.part-status-change');
+          const qtyInput = row.querySelector('.part-qty');
+
+          if (found && found.mode === 'status') {
+            const stChange = statusSel ? statusSel.value : '유지';
+            usedParts.push({ itemId: found.id, name: found.name, mode: 'status', qty: 0, unit: '', statusChange: stChange });
+            if (!editId && stChange !== '유지') {
+              found.status = stChange;
+              found.updatedDate = today;
+            }
+          } else {
+            const qty = Math.max(1, Number(qtyInput ? qtyInput.value : 1));
+            usedParts.push({
+              itemId: found ? found.id : null,
+              name: found ? found.name : name,
+              mode: 'qty',
+              qty,
+              unit: found ? (found.unit || '개') : '개',
+              statusChange: '유지'
+            });
+            if (!editId && found) {
+              found.qty = Math.max(0, Number(found.qty || 0) - qty);
+              found.status = calcQtyStatus(found.qty);
+              found.updatedDate = today;
+            }
+          }
+        });
+
+        const record = {
+          id: editId || 'rep_' + Date.now(),
+          date: document.getElementById('repDate').value,
+          equipment: document.getElementById('repEquipment').value,
+          status: document.getElementById('repStatus').value,
+          worker: document.getElementById('repWorker').value.trim(),
+          title: document.getElementById('repTitle').value.trim(),
+          action: document.getElementById('repAction').value.trim(),
+          usedParts,
+          memo: document.getElementById('repMemo').value.trim(),
+          beforePhotos: [...state.tmpBeforePhotos],
+          afterPhotos: [...state.tmpAfterPhotos]
+        };
+
+        if (editId) {
+          const idx = state.data.repairs.findIndex(r => r.id === editId);
+          if (idx > -1) state.data.repairs[idx] = record;
+          closeModal('repairModal');
+          saveData('수리 이력이 수정되었습니다.');
+        } else {
+          state.data.repairs.unshift(record);
+          closeModal('repairModal');
+          saveData(usedParts.length > 0 ? '수리 이력 저장 및 사용 부품 재고 반영 완료!' : '수리 이력이 등록되었습니다.');
+        }
+      });
+
+      // 부품·공구 저장 (신규/수정)
+      document.getElementById('inventoryForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('invEditId').value;
+        const mode = document.querySelector('input[name="invMode"]:checked').value;
+        const qty = Number(document.getElementById('invQty').value || 0);
+        const status = mode === 'qty' ? calcQtyStatus(qty) : document.getElementById('invStatus').value;
+        const regDate = document.getElementById('invDate').value || todayISO();
+
+        const itemObj = {
+          id: editId || 'inv_' + Date.now(),
+          regDate,
+          updatedDate: todayISO(),
+          category: document.getElementById('invCategory').value,
+          equipment: document.getElementById('invEquipment').value,
+          name: document.getElementById('invName').value.trim(),
+          spec: document.getElementById('invSpec').value.trim(),
+          mode,
+          qty: mode === 'qty' ? qty : 0,
+          unit: document.getElementById('invUnit').value.trim() || '개',
+          status,
+          price: document.getElementById('invPrice').value.trim(),
+          vendor: document.getElementById('invVendor').value.trim(),
+          memo: document.getElementById('invMemo').value.trim(),
+          photo: state.tmpInvPhoto
+        };
+
+        if (editId) {
+          const idx = state.data.inventory.findIndex(i => i.id === editId);
+          if (idx > -1) state.data.inventory[idx] = itemObj;
+          closeModal('inventoryModal');
+          saveData('품목 정보가 수정되었습니다.');
+        } else {
+          state.data.inventory.unshift(itemObj);
+          closeModal('inventoryModal');
+          saveData('새 부품·공구가 등록되었습니다.');
+        }
+      });
+
+      // 빠른 입고 저장
+      document.getElementById('restockForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('restockId').value;
+        const item = state.data.inventory.find(i => i.id === id);
+        if (!item) return;
+
+        const addQty = Math.max(1, Number(document.getElementById('restockQty').value || 1));
+        const inDate = document.getElementById('restockDate').value || todayISO();
+        const newPrice = document.getElementById('restockPrice').value.trim();
+        const newVendor = document.getElementById('restockVendor').value.trim();
+
+        item.qty = Number(item.qty || 0) + addQty;
+        item.status = calcQtyStatus(item.qty);
+        item.updatedDate = inDate;
+        if (newPrice) item.price = newPrice;
+        if (newVendor) item.vendor = newVendor;
+
+        closeModal('restockModal');
+        saveData(`'${item.name}' +${addQty}${item.unit || '개'} 입고 완료!`);
+      });
+
+      // 설정 버튼들
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        state.gasUrl = document.getElementById('gasUrlInput').value.trim();
+        localStorage.setItem(GAS_URL_KEY, state.gasUrl);
+        updateSyncText();
+        showToast(state.gasUrl ? '구글 시트 URL이 저장되었습니다.' : '로컬 저장 모드로 전환되었습니다.');
+      });
+      document.getElementById('pullSheetBtn').addEventListener('click', pullFromGoogleSheet);
+      document.getElementById('pushSheetBtn').addEventListener('click', pushToGoogleSheet);
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        state.data = getDefaultData();
+        closeModal('settingsModal');
+        saveData('예시 데이터로 초기화했습니다.');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      populateSelects();
+      initEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
