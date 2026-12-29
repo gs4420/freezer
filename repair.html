@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>설비 수리 · 부품재고</title>
-  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
-  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
-  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
-  <link href="[https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap)" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-main: #0d1b2a;
@@ -134,7 +134,7 @@
       </div>
 
       <button id="openSettingsBtn" title="구글 시트 연동 설정" class="shrink-0 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-200 transition">
-        <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
@@ -176,7 +176,7 @@
       <div id="equipmentFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
 
       <div class="relative">
-        <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
         </svg>
         <input id="searchInput" type="search" placeholder="통합 검색: 품명, 규격, 증상, 조치, 작업자, 비고/메모..." class="field-input pl-10 pr-9" />
@@ -468,7 +468,7 @@
         </p>
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1">Apps Script Web App URL</label>
-          <input id="gasUrlInput" type="url" placeholder="[https://script.google.com/macros/s/.../exec](https://script.google.com/macros/s/.../exec)" class="field-input text-xs" />
+          <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="field-input text-xs" />
         </div>
         <div class="grid grid-cols-3 gap-2">
           <button id="saveSettingsBtn" class="py-2.5 rounded-xl bg-[#3b82f6] hover:bg-blue-400 text-white font-bold text-xs transition">URL 저장</button>
@@ -490,7 +490,7 @@
     const EQUIPMENTS = ['공통', '냉동기', '냉면기', '찐빵기', '지게차', '콤프레셔', '전기', '기타'];
     const STORAGE_KEY = 'hanol_repair_inventory_v2';
     const GAS_URL_KEY = 'hanol_repair_gas_url';
-    const DEFAULT_GAS_URL = '[https://script.google.com/macros/s/AKfycbzWlXwIArPWaDiRYiTVtXiy9jMTXQIms2RMf6SVIPDuSv9B6niee0ZHD8t0IMX0f4TivQ/exec](https://script.google.com/macros/s/AKfycbzWlXwIArPWaDiRYiTVtXiy9jMTXQIms2RMf6SVIPDuSv9B6niee0ZHD8t0IMX0f4TivQ/exec)';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzWlXwIArPWaDiRYiTVtXiy9jMTXQIms2RMf6SVIPDuSv9B6niee0ZHD8t0IMX0f4TivQ/exec';
 
     function getDefaultData() {
       return { repairs: [], inventory: [] };
@@ -916,22 +916,20 @@
       document.getElementById('invEquipment').innerHTML = options;
     }
 
-    function getCountsByEquipment() {
+    function getRepairCountsByEquipment() {
       const counts = {};
       EQUIPMENTS.forEach(eq => { counts[eq] = 0; });
-      const sourceList = state.activeTab === 'inventory'
-        ? state.data.inventory
-        : state.data.repairs;
-      sourceList.forEach(item => {
-        const eq = EQUIPMENTS.includes(item.equipment) ? item.equipment : '공통';
+      state.data.repairs.forEach(r => {
+        const eq = EQUIPMENTS.includes(r.equipment) ? r.equipment : '공통';
         counts[eq] = (counts[eq] || 0) + 1;
       });
-      return { counts, total: sourceList.length };
+      return counts;
     }
 
     function renderFilterBar() {
       const bar = document.getElementById('equipmentFilterBar');
-      const { counts, total } = getCountsByEquipment();
+      const counts = getRepairCountsByEquipment();
+      const total = state.data.repairs.length;
       const items = ['전체', ...EQUIPMENTS];
 
       bar.innerHTML = items.map(eq => {
@@ -1255,8 +1253,6 @@
         btn.classList.toggle('text-slate-400', !active);
         btn.classList.toggle('font-semibold', !active);
       });
-
-      renderFilterBar();
     }
 
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
@@ -1671,3 +1667,6 @@
   </script>
 </body>
 </html>
+```[cite: 9]
+
+GitHub에 덮어쓴 뒤 반영이 안 되면 PC에서 `Ctrl + Shift + R`, 모바일에서는 시크릿 탭이나 브라우저 캐시 삭제 후 확인해 보세요.
