@@ -848,7 +848,7 @@
 
           state.data = nextData;
           saveData(silent ? '' : '구글 시트 데이터를 불러왔습니다.', { autoSync: false });
-          updateSyncText(`구글 시트 동기화 완료 (${nowTimeStr()})`);
+          updateSyncText(`구글 시트 동기화 (${nowTimeStr()})`);
         } else {
           if (!silent) showToast('시트 응답 형식을 확인해 주세요.');
           updateSyncText();
