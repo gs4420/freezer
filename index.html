@@ -10,57 +10,72 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
       background-color: #0b1220;
       color: #f1f5f9;
       display: flex;
       justify-content: center;
-      align-items: flex-start;
+      align-items: stretch;
       min-height: 100dvh;
-      padding: 16px 14px 18px;
+      padding: clamp(10px, 2.2vh, 22px) clamp(12px, 3vw, 24px);
     }
     .container {
       width: 100%;
-      max-width: 440px;
+      max-width: 560px;
+      min-height: calc(100dvh - clamp(20px, 4.4vh, 44px));
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: clamp(8px, 1.5vh, 14px);
     }
     .title-area {
       text-align: center;
-      margin-bottom: 2px;
+      flex-shrink: 0;
+      padding-bottom: 2px;
     }
     .badge {
       display: inline-block;
       background: #0f2942;
       color: #38bdf8;
       border: 1px solid #1e4976;
-      font-size: 11px;
+      font-size: clamp(11px, 1.6vh, 13px);
       font-weight: 700;
-      padding: 2px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
     h1 {
-      font-size: 21px;
+      font-size: clamp(20px, 3.2vh, 28px);
       font-weight: 800;
       letter-spacing: -0.4px;
       color: #f8fafc;
+      line-height: 1.15;
+    }
+    .menu-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.4vh, 13px);
+      min-height: 0;
     }
     .menu-btn {
+      flex: 1;
+      min-height: 64px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 13px 15px;
-      border-radius: 14px;
+      gap: clamp(12px, 2.6vw, 18px);
+      padding: clamp(10px, 1.8vh, 18px) clamp(14px, 3vw, 20px);
+      border-radius: 16px;
       text-decoration: none;
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
       transition: transform 0.12s ease;
     }
-    .menu-btn:active { transform: scale(0.98); }
+    .menu-btn:active { transform: scale(0.985); }
     .btn-plc {
       background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
       border-color: #4ade80;
@@ -82,30 +97,36 @@
       border-color: #fb923c;
     }
     .icon-box {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
+      width: clamp(44px, 6.2vh, 58px);
+      height: clamp(44px, 6.2vh, 58px);
+      border-radius: 13px;
       background: rgba(11, 18, 32, 0.32);
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: 20px;
+      font-size: clamp(22px, 3.2vh, 30px);
       flex-shrink: 0;
     }
     .btn-text {
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      gap: 2px;
+      min-width: 0;
     }
     .main-title {
-      font-size: 17px;
+      font-size: clamp(17px, 2.5vh, 22px);
       font-weight: 800;
       letter-spacing: -0.3px;
+      line-height: 1.2;
     }
     .sub-text {
-      font-size: 12px;
+      font-size: clamp(12px, 1.7vh, 14px);
       font-weight: 500;
-      color: rgba(255, 255, 255, 0.88);
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   </style>
 </head>
@@ -116,45 +137,47 @@
       <h1>R-22 냉동기 현장 관리</h1>
     </div>
 
-    <a href="http://ehiland.ipdisk.co.kr:55555/PLC/dashboard.php" target="_blank" rel="noopener noreferrer" class="menu-btn btn-plc">
-      <div class="icon-box">🏭</div>
-      <div class="btn-text">
-        <span class="main-title">한올에프앤비 PLC</span>
-        <span class="sub-text">실시간 온도·설비 모니터링 바로 열기</span>
-      </div>
-    </a>
+    <div class="menu-list">
+      <a href="http://ehiland.ipdisk.co.kr:55555/PLC/dashboard.php" target="_blank" rel="noopener noreferrer" class="menu-btn btn-plc">
+        <div class="icon-box">🏭</div>
+        <div class="btn-text">
+          <span class="main-title">한올에프앤비 PLC</span>
+          <span class="sub-text">실시간 온도·설비 모니터링 바로 열기</span>
+        </div>
+      </a>
 
-    <a href="log.html" class="menu-btn btn-log">
-      <div class="icon-box">📋</div>
-      <div class="btn-text">
-        <span class="main-title">일상점검 기록</span>
-        <span class="sub-text">A·B 냉동고 수치 입력 및 시트 기록</span>
-      </div>
-    </a>
+      <a href="log.html" class="menu-btn btn-log">
+        <div class="icon-box">📋</div>
+        <div class="btn-text">
+          <span class="main-title">일상점검 기록</span>
+          <span class="sub-text">A·B 냉동고 수치 입력 및 시트 기록</span>
+        </div>
+      </a>
 
-    <a href="check.html" class="menu-btn btn-check">
-      <div class="icon-box">🧮</div>
-      <div class="btn-text">
-        <span class="main-title">냉동기 진단</span>
-        <span class="sub-text">과냉·과열 계산 및 이상·밸브 점검</span>
-      </div>
-    </a>
+      <a href="check.html" class="menu-btn btn-check">
+        <div class="icon-box">🧮</div>
+        <div class="btn-text">
+          <span class="main-title">냉동기 진단</span>
+          <span class="sub-text">과냉·과열 계산 및 이상·밸브 점검</span>
+        </div>
+      </a>
 
-    <a href="manual.html" class="menu-btn btn-manual">
-      <div class="icon-box">📘</div>
-      <div class="btn-text">
-        <span class="main-title">냉동기술자료</span>
-        <span class="sub-text">계통도 · 정비 매뉴얼 · 키워드 검색</span>
-      </div>
-    </a>
+      <a href="manual.html" class="menu-btn btn-manual">
+        <div class="icon-box">📘</div>
+        <div class="btn-text">
+          <span class="main-title">냉동기술자료</span>
+          <span class="sub-text">계통도 · 정비 매뉴얼 · 키워드 검색</span>
+        </div>
+      </a>
 
-    <a href="repair.html" class="menu-btn btn-repair">
-      <div class="icon-box">🛠️</div>
-      <div class="btn-text">
-        <span class="main-title">설비 수리 · 부품재고</span>
-        <span class="sub-text">수리이력 등록 및 부품·공구 재고 관리</span>
-      </div>
-    </a>
+      <a href="repair.html" class="menu-btn btn-repair">
+        <div class="icon-box">🛠️</div>
+        <div class="btn-text">
+          <span class="main-title">설비 수리 · 부품재고</span>
+          <span class="sub-text">수리이력 등록 및 부품·공구 재고 관리</span>
+        </div>
+      </a>
+    </div>
   </div>
 </body>
 </html>
