@@ -117,9 +117,9 @@
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <a href="index.html" title="홈으로 돌아가기" class="shrink-0 h-9 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center gap-1.5 text-slate-200 text-sm font-medium transition">
-  <span aria-hidden="true">🏠</span>
-  <span>홈</span>
-</a>
+          <span aria-hidden="true">🏠</span>
+          <span>홈</span>
+        </a>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-extrabold text-white truncate">설비 수리 · 부품재고</h1>
@@ -143,17 +143,17 @@
 
     <!-- 2개 탭 -->
     <div class="max-w-5xl mx-auto px-4 flex border-t border-white/10">
-      <button data-tab="repairs" class="tab-btn flex-1 py-3 text-sm font-bold border-b-2 border-[#10b981] text-[#10b981] transition">
+      <button data-tab="repairs" class="tab-btn flex-1 py-3 text-xs sm:text-sm font-bold border-b-2 border-[#10b981] text-[#10b981] whitespace-nowrap transition">
         1. 수리·점검 이력
       </button>
-      <button data-tab="inventory" class="tab-btn flex-1 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">
-        2. 부품·공구 구매/재고
+      <button data-tab="inventory" class="tab-btn flex-1 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">
+        2. 부품·재고
       </button>
     </div>
   </header>
 
   <!-- 메인 콘텐츠 -->
-  <main class="max-w-5xl mx-auto px-4 pt-4 space-y-4">
+  <main class="max-w-5xl mx-auto px-4 pt-4 space-y-3.5">
 
     <!-- 상단 요약 배지 -->
     <section class="grid grid-cols-3 gap-2.5 sm:gap-3">
@@ -172,8 +172,8 @@
     </section>
 
     <!-- 8종 설비 필터 칩 + 통합 검색창 -->
-    <section class="space-y-3">
-      <div id="equipmentFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    <section class="space-y-2.5">
+      <div id="equipmentFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
 
       <div class="relative">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -185,18 +185,18 @@
     </section>
 
     <!-- 1번 탭: 수리·정비 이력 -->
-    <section id="tab-repairs" class="tab-panel space-y-3">
+    <section id="tab-repairs" class="tab-panel space-y-2.5">
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <h2 class="text-sm font-bold text-slate-300">수리·점검 목록 <span id="repairFilteredCount" class="text-emerald-400 ml-1">0</span>건</h2>
-        <button id="openRepairModalBtn" class="px-4 py-2.5 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-[#052e16] font-extrabold text-sm shadow-lg shadow-emerald-900/40 transition flex items-center gap-1.5">
+        <button id="openRepairModalBtn" class="px-4 py-2 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-[#052e16] font-extrabold text-sm shadow-lg shadow-emerald-900/40 transition flex items-center gap-1.5">
           <span>+</span> 정비·수리이력 등록
         </button>
       </div>
-      <div id="repairList" class="space-y-3"></div>
+      <div id="repairList" class="space-y-2"></div>
     </section>
 
     <!-- 2번 탭: 부품·공구 구매/재고 -->
-    <section id="tab-inventory" class="tab-panel hidden space-y-3">
+    <section id="tab-inventory" class="tab-panel hidden space-y-2.5">
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <div class="flex items-center gap-2">
           <h2 class="text-sm font-bold text-slate-300">구매/재고 <span id="inventoryFilteredCount" class="text-blue-400 ml-1">0</span>종</h2>
@@ -207,18 +207,18 @@
             <option value="공구">공구</option>
           </select>
         </div>
-        <button id="openInventoryModalBtn" class="px-4 py-2.5 rounded-xl bg-[#3b82f6] hover:bg-blue-400 text-white font-extrabold text-sm shadow-lg shadow-blue-900/40 transition flex items-center gap-1.5">
+        <button id="openInventoryModalBtn" class="px-4 py-2 rounded-xl bg-[#3b82f6] hover:bg-blue-400 text-white font-extrabold text-sm shadow-lg shadow-blue-900/40 transition flex items-center gap-1.5">
           <span>+</span> 부품·공구 구매/재고 등록
         </button>
       </div>
-      <div id="inventoryList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      <div id="inventoryList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
     </section>
 
   </main>
 
   <!-- 모달 1: 수리·점검 이력 등록 / 수정 -->
   <div id="repairModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-3.5">
-    <div class="modal-panel w-full max-w-2xl max-h-[92vh] overflow-y-auto p-3.5 space-y-2">
+    <div class="modal-panel w-full max-w-2xl max-h-[92vh] overflow-y-auto p-4 space-y-3">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <h3 id="repairModalTitle" class="text-lg font-extrabold text-white">새 수리·점검 이력 등록</h3>
         <button data-close="repairModal" class="text-slate-400 hover:text-white text-2xl leading-none px-1">×</button>
@@ -790,7 +790,6 @@
         : '로컬 저장 모드 (브라우저 즉시 동작)';
     }
 
-    // 구글 드라이브 저장용 적정 해상도(최대 1024px)로 리사이즈
     function resizeImageToBase64(file, maxSize = 1024, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -890,7 +889,6 @@
           throw new Error(json?.error || `HTTP ${res.status}`);
         }
 
-        // 서버가 구글 드라이브 링크로 변환해 돌려준 데이터를 로컬에도 반영 (중복 업로드 방지)
         if (Array.isArray(json.repairs) && Array.isArray(json.parts)) {
           state.data = normalizeData(json, state.data);
           persistLocalQuietly();
@@ -918,13 +916,36 @@
       document.getElementById('invEquipment').innerHTML = options;
     }
 
+    function getRepairCountsByEquipment() {
+      const counts = {};
+      EQUIPMENTS.forEach(eq => { counts[eq] = 0; });
+      state.data.repairs.forEach(r => {
+        const eq = EQUIPMENTS.includes(r.equipment) ? r.equipment : '공통';
+        counts[eq] = (counts[eq] || 0) + 1;
+      });
+      return counts;
+    }
+
     function renderFilterBar() {
       const bar = document.getElementById('equipmentFilterBar');
+      const counts = getRepairCountsByEquipment();
+      const total = state.data.repairs.length;
       const items = ['전체', ...EQUIPMENTS];
+
       bar.innerHTML = items.map(eq => {
         const active = state.selectedEquipment === eq;
-        return `<button data-eq="${eq}" class="eq-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs border transition ${active ? 'chip-active' : 'chip-inactive'}">${eq}</button>`;
+        const count = eq === '전체' ? total : (counts[eq] || 0);
+        const countCls = active
+          ? 'text-[#052e16]/80 font-extrabold'
+          : (count > 0 ? 'text-emerald-300 font-bold' : 'text-slate-500');
+        return `
+          <button data-eq="${eq}" class="eq-chip shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs border transition flex items-center gap-1 ${active ? 'chip-active' : 'chip-inactive'}">
+            <span>${eq}</span>
+            <span class="text-[11px] ${countCls}">(${count})</span>
+          </button>
+        `;
       }).join('');
+
       bar.querySelectorAll('.eq-chip').forEach(btn => {
         btn.addEventListener('click', () => {
           state.selectedEquipment = btn.dataset.eq;
@@ -957,7 +978,7 @@
       document.getElementById('repairFilteredCount').textContent = filtered.length;
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="card-surface p-8 text-center text-sm text-slate-400">표시할 수리·점검 이력이 없습니다.</div>`;
+        listEl.innerHTML = `<div class="card-surface p-7 text-center text-sm text-slate-400">표시할 수리·점검 이력이 없습니다.</div>`;
         return;
       }
 
@@ -970,7 +991,7 @@
           : 'bg-blue-500/20 text-blue-300 border-blue-400/30';
 
         const partsHtml = (r.usedParts && r.usedParts.length > 0)
-          ? `<div class="flex flex-wrap gap-1.5 pt-1">
+          ? `<div class="flex flex-wrap gap-1 pt-0.5">
               ${r.usedParts.map(p => {
                 const detail = p.mode === 'qty'
                   ? `${p.qty}${escapeHtml(p.unit || '개')}`
@@ -995,11 +1016,11 @@
         ).join('');
 
         const photosHtml = (beforeHtml || afterHtml)
-          ? `<div class="flex flex-wrap gap-2.5 pt-2.5 border-t border-white/10">${beforeHtml}${afterHtml}</div>`
+          ? `<div class="flex flex-wrap gap-2 pt-2 border-t border-white/10">${beforeHtml}${afterHtml}</div>`
           : '';
 
         return `
-          <article class="card-surface p-4 space-y-2 hover:border-white/20 transition">
+          <article class="card-surface p-3.5 space-y-1.5 hover:border-white/20 transition">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-xs font-bold text-slate-400">${escapeHtml(r.date)}</span>
@@ -1008,14 +1029,14 @@
                 ${r.worker ? `<span class="text-[11px] text-slate-300 font-medium">👷 ${escapeHtml(r.worker)}</span>` : ''}
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button onclick="openEditRepair('${safeId}')" class="text-xs text-blue-300 hover:text-blue-200 font-semibold px-2 py-1 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 transition">수정</button>
-                <button onclick="deleteRepair('${safeId}')" class="text-xs text-red-300 hover:text-red-200 font-semibold px-2 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 transition">삭제</button>
+                <button onclick="openEditRepair('${safeId}')" class="text-xs text-blue-300 hover:text-blue-200 font-semibold px-2 py-0.5 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 transition">수정</button>
+                <button onclick="deleteRepair('${safeId}')" class="text-xs text-red-300 hover:text-red-200 font-semibold px-2 py-0.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 transition">삭제</button>
               </div>
             </div>
-            <h3 class="text-base font-extrabold text-white leading-snug">${escapeHtml(r.title)}</h3>
-            ${r.action ? `<p class="text-sm text-slate-300 leading-relaxed">${escapeHtml(r.action)}</p>` : ''}
+            <h3 class="text-sm sm:text-base font-extrabold text-white leading-snug">${escapeHtml(r.title)}</h3>
+            ${r.action ? `<p class="text-xs sm:text-sm text-slate-300 leading-snug">${escapeHtml(r.action)}</p>` : ''}
             ${partsHtml}
-            ${r.memo ? `<p class="text-xs text-slate-400 bg-black/20 rounded-lg px-2.5 py-1.5">📝 비고: ${escapeHtml(r.memo)}</p>` : ''}
+            ${r.memo ? `<p class="text-xs text-slate-400 bg-black/20 rounded-lg px-2.5 py-1">📝 비고: ${escapeHtml(r.memo)}</p>` : ''}
             ${photosHtml}
           </article>
         `;
@@ -1039,7 +1060,7 @@
       document.getElementById('inventoryFilteredCount').textContent = filtered.length;
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="card-surface p-8 text-center text-sm text-slate-400 md:col-span-2">표시할 부품·공구가 없습니다.</div>`;
+        listEl.innerHTML = `<div class="card-surface p-7 text-center text-sm text-slate-400 md:col-span-2">표시할 부품·공구가 없습니다.</div>`;
         return;
       }
 
@@ -1057,9 +1078,9 @@
 
         const quickControl = item.mode === 'qty'
           ? `<div class="flex items-center gap-1.5 flex-wrap">
-              <button onclick="quickUseOne('${safeId}')" class="px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 text-xs font-bold transition">- 사용</button>
+              <button onclick="quickUseOne('${safeId}')" class="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 text-xs font-bold transition">- 사용</button>
               <span class="min-w-[52px] text-center text-sm font-extrabold ${Number(item.qty) <= 0 ? 'text-red-400' : 'text-white'}">${item.qty}${escapeHtml(item.unit || '개')}</span>
-              <button onclick="openRestockModal('${safeId}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition">+ 입고</button>
+              <button onclick="openRestockModal('${safeId}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition">+ 입고</button>
             </div>`
           : `<div class="flex items-center gap-1 flex-wrap">
               ${['충분', '여유', '부족', '없음'].map(s => {
@@ -1075,12 +1096,12 @@
             </div>`;
 
         return `
-          <article class="card-surface p-3.5 flex flex-col justify-between gap-2.5 ${out ? 'border-red-500/50 bg-[#231d2b]' : ''}">
-            <div class="space-y-1.5">
-              <div class="flex items-start gap-3">
+          <article class="card-surface p-3 flex flex-col justify-between gap-2 ${out ? 'border-red-500/50 bg-[#231d2b]' : ''}">
+            <div class="space-y-1">
+              <div class="flex items-start gap-2.5">
                 ${item.photo ? `<img src="${escapeHtml(item.photo)}" class="thumb-img shrink-0 w-16 h-16" data-caption="${escapeHtml(item.name)}" onclick="openLightbox(this.src, this.dataset.caption)" alt="품목 사진" />` : ''}
                 <div class="flex-1 min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                  <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
                     <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-slate-200">${escapeHtml(item.category)}</span>
                     <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300">${escapeHtml(item.equipment)}</span>
                     ${alertBadge}
@@ -1104,11 +1125,11 @@
               ${item.memo ? `<p class="text-xs text-slate-400 bg-black/20 rounded-lg px-2 py-1">📍 ${escapeHtml(item.memo)}</p>` : ''}
             </div>
 
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10 flex-wrap">
+            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10 flex-wrap">
               ${quickControl}
               <div class="flex items-center gap-1 ml-auto">
-                <button onclick="openEditInventory('${safeId}')" class="text-xs text-blue-300 hover:text-blue-200 font-semibold px-2 py-1 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 transition">수정</button>
-                <button onclick="deleteInventory('${safeId}')" class="text-xs text-red-300 hover:text-red-200 font-semibold px-2 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 transition">삭제</button>
+                <button onclick="openEditInventory('${safeId}')" class="text-xs text-blue-300 hover:text-blue-200 font-semibold px-2 py-0.5 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 transition">수정</button>
+                <button onclick="deleteInventory('${safeId}')" class="text-xs text-red-300 hover:text-red-200 font-semibold px-2 py-0.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 transition">삭제</button>
               </div>
             </div>
           </article>
@@ -1123,7 +1144,6 @@
       renderInventory();
     }
 
-    // 모바일/PC 모두 안정적인 <select> 드롭다운 기반 부품 선택
     function addPartRow(preset = null) {
       const container = document.getElementById('usedPartsContainer');
       const row = document.createElement('div');
@@ -1647,3 +1667,6 @@
   </script>
 </body>
 </html>
+```[cite: 9]
+
+GitHub에 덮어쓴 뒤 반영이 안 되면 PC에서 `Ctrl + Shift + R`, 모바일에서는 시크릿 탭이나 브라우저 캐시 삭제 후 확인해 보세요.
