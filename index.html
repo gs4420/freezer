@@ -18,32 +18,32 @@
       justify-content: center;
       align-items: flex-start;
       min-height: 100dvh;
-      padding: 36px 18px 32px;
+      padding: 16px 14px 18px;
     }
     .container {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 9px;
     }
     .title-area {
       text-align: center;
-      margin-bottom: 8px;
+      margin-bottom: 2px;
     }
     .badge {
       display: inline-block;
       background: #0f2942;
       color: #38bdf8;
       border: 1px solid #1e4976;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 2px 9px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 5px;
     }
     h1 {
-      font-size: 24px;
+      font-size: 21px;
       font-weight: 800;
       letter-spacing: -0.4px;
       color: #f8fafc;
@@ -51,55 +51,59 @@
     .menu-btn {
       display: flex;
       align-items: center;
-      gap: 16px;
-      padding: 20px;
-      border-radius: 16px;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 14px;
       text-decoration: none;
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
       transition: transform 0.12s ease;
     }
     .menu-btn:active { transform: scale(0.98); }
-    .btn-check {
-      background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
-      border-color: #38bdf8;
+    .btn-plc {
+      background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+      border-color: #4ade80;
     }
     .btn-log {
       background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
       border-color: #60a5fa;
     }
+    .btn-check {
+      background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
+      border-color: #38bdf8;
+    }
     .btn-manual {
       background: linear-gradient(135deg, #115e59 0%, #0f766e 100%);
       border-color: #2dd4bf;
     }
-    .btn-plc {
-      background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
-      border-color: #4ade80;
+    .btn-repair {
+      background: linear-gradient(135deg, #9a3412 0%, #ea580c 100%);
+      border-color: #fb923c;
     }
     .icon-box {
-      width: 50px;
-      height: 50px;
-      border-radius: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
       background: rgba(11, 18, 32, 0.32);
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: 25px;
+      font-size: 20px;
       flex-shrink: 0;
     }
     .btn-text {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 1px;
     }
     .main-title {
-      font-size: 20px;
+      font-size: 17px;
       font-weight: 800;
       letter-spacing: -0.3px;
     }
     .sub-text {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 500;
       color: rgba(255, 255, 255, 0.88);
     }
@@ -111,13 +115,15 @@
       <span class="badge">R-22 · -20°C · 10HP / 15HP</span>
       <h1>R-22 냉동기 현장 관리</h1>
     </div>
-<a href="http://ehiland.ipdisk.co.kr:55555/PLC/dashboard.php" target="_blank" rel="noopener noreferrer" class="menu-btn btn-plc">
+
+    <a href="http://ehiland.ipdisk.co.kr:55555/PLC/dashboard.php" target="_blank" rel="noopener noreferrer" class="menu-btn btn-plc">
       <div class="icon-box">🏭</div>
       <div class="btn-text">
         <span class="main-title">한올에프앤비 PLC</span>
         <span class="sub-text">실시간 온도·설비 모니터링 바로 열기</span>
       </div>
     </a>
+
     <a href="log.html" class="menu-btn btn-log">
       <div class="icon-box">📋</div>
       <div class="btn-text">
@@ -142,7 +148,13 @@
       </div>
     </a>
 
-    
+    <a href="repair.html" class="menu-btn btn-repair">
+      <div class="icon-box">🛠️</div>
+      <div class="btn-text">
+        <span class="main-title">설비 수리 · 부품재고</span>
+        <span class="sub-text">수리이력 등록 및 부품·공구 재고 관리</span>
+      </div>
+    </a>
   </div>
 </body>
 </html>
