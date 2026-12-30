@@ -396,6 +396,9 @@
       document.getElementById('tab-history').className = !isUpload
         ? 'py-2 rounded-lg text-sm font-bold bg-indigo-600 text-white'
         : 'py-2 rounded-lg text-sm font-bold text-slate-400';
+      const url = new URL(window.location.href);
+      url.searchParams.set('tab', tab);
+      history.replaceState(null, '', url);
       if (!isUpload) loadData();
     }
 
@@ -485,6 +488,9 @@
         alert('구글 시트에 저장되었습니다.');
         e.target.reset();
         renderItemRows([{}]);
+        if (new URLSearchParams(window.location.search).get('tab') === 'history') {
+      switchTab('history');
+    }
         selectedBase64 = '';
         document.getElementById('photoInput').value = '';
         document.getElementById('previewWrap').classList.add('hidden');
