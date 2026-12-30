@@ -293,6 +293,7 @@
         Object.keys(json.data).forEach(k => {
           if (form.elements[k]) form.elements[k].value = json.data[k] ?? '';
         });
+        console.log('AI 응답:', json.data);
         msg.textContent = 'AI 분석 완료! 내용 확인 후 저장해 주세요.';
       } catch (err) {
         msg.textContent = '오류: ' + err.message;
