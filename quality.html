@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>생산•품질관리 현황</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-24">
+  <!-- 상단 헤더 -->
+  <header class="sticky top-0 z-20 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+    <a href="index.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-semibold">홈</a>
+    <h1 class="text-lg font-bold tracking-tight">생산•품질관리 현황</h1>
+    <button onclick="loadData()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">새로고침</button>
+  </header>
+
+  <!-- 탭 전환 -->
+  <div class="max-w-lg mx-auto px-4 pt-4">
+    <div class="grid grid-cols-2 gap-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
+      <button id="tab-upload" onclick="switchTab('upload')" class="py-2 rounded-lg text-sm font-bold bg-indigo-600 text-white">사진 등록</button>
+      <button id="tab-history" onclick="switchTab('history')" class="py-2 rounded-lg text-sm font-bold text-slate-400">지난 기록 &amp; 파지</button>
+    </div>
+  </div>
+
+  <!-- 탭 1: 사진 등록 -->
+  <main id="section-upload" class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <label class="block w-full text-center py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold cursor-pointer">
+        현황표 사진 촬영 / 업로드
+        <input id="photoInput" type="file" accept="image/*" class="hidden" onchange="handlePhotoSelected(event)" />
+      </label>
+      <div id="previewWrap" class="hidden space-y-2">
+        <img id="photoPreview" class="w-full rounded-xl border border-slate-700 max-h-56 object-contain bg-black" />
+        <button id="analyzeBtn" onclick="analyzePhoto()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">
+          AI로 손글씨 자동 읽기
+        </button>
+      </div>
+      <p id="statusMsg" class="text-xs text-slate-400 text-center"></p>
+    </div>
+
+    <!-- 입력/검수 폼 -->
+    <form id="recordForm" class="space-y-4" onsubmit="saveRecord(event)">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-indigo-300">기본 정보</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-xs text-slate-400">날짜</label>
+            <input name="date" type="date" required class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">요일</label>
+            <input name="dayOfWeek" type="text" placeholder="화요일" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">품목</label>
+            <input name="item" type="text" placeholder="곰취" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-xs text-slate-400">판수</label>
+            <input name="plates" type="number" step="0.1" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">박스수</label>
+            <input name="boxes" type="number" step="0.1" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-rose-400 font-semibold">불량(파지 kg)</label>
+            <input name="defectKg" type="number" step="0.1" class="w-full mt-1 bg-slate-800 border border-rose-500/50 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-sky-300">온·습도 (시작 / 중간)</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs text-slate-400">온도 시작 (°C)</label>
+            <input name="tempStart" type="number" step="0.1" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">온도 중간 (°C)</label>
+            <input name="tempMid" type="number" step="0.1" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">습도 시작 (%)</label>
+            <input name="humStart" type="number" step="0.1" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">습도 중간 (%)</label>
+            <input name="humMid" type="number" step="0.1" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-amber-300">설비 운영 및 압출 온도</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs text-slate-400">RPM 오전</label>
+            <input name="rpmAm" type="text" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">RPM 오후</label>
+            <input name="rpmPm" type="text" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">컨베이어 속도</label>
+            <input name="conveyorSpeed" type="text" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">절단기 속도</label>
+            <input name="cutterSpeed" type="text" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+          <div class="col-span-2">
+            <label class="text-xs text-slate-400">성형기 세팅온도 (°C)</label>
+            <input name="molderSetTemp" type="text" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">압출 AM 분창</label>
+            <input name="extAmNozzle" type="text" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">압출 AM 실린더</label>
+            <input name="extAmCylinder" type="text" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">압출 PM 분창</label>
+            <input name="extPmNozzle" type="text" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">압출 PM 실린더</label>
+            <input name="extPmCylinder" type="text" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-emerald-300">품질 등급 및 메모</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs text-slate-400">품질 오전</label>
+            <input name="qualityAm" type="text" placeholder="S" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">품질 오후</label>
+            <input name="qualityPm" type="text" placeholder="S" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">메모</label>
+          <input name="memo" type="text" placeholder="예: 오전 분창교체" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+        </div>
+      </div>
+
+      <button id="saveBtn" type="submit" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-base">
+        구글 시트에 저장하기
+      </button>
+    </form>
+  </main>
+
+  <!-- 탭 2: 지난 기록 & 파지 폐기 현황 -->
+  <main id="section-history" class="hidden max-w-lg mx-auto px-4 pt-4 space-y-4">
+    <!-- 월별 / 품목 필터 -->
+    <div class="grid grid-cols-2 gap-2">
+      <input id="filterMonth" type="month" onchange="renderHistory()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+      <select id="filterItem" onchange="renderHistory()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm">
+        <option value="ALL">품목: 전체</option>
+      </select>
+    </div>
+
+    <!-- 요약 카드 4칸 -->
+    <div class="grid grid-cols-2 gap-2.5">
+      <div class="bg-rose-950/50 border border-rose-500/40 rounded-2xl p-3.5">
+        <p class="text-xs text-rose-300">현재 불량(파지) 누적</p>
+        <p id="stat-current-defect" class="text-2xl font-extrabold text-rose-400 mt-1">0 kg</p>
+      </div>
+      <div class="bg-indigo-950/50 border border-indigo-500/40 rounded-2xl p-3.5">
+        <p class="text-xs text-indigo-300">총 폐기 처리량</p>
+        <p id="stat-total-disposed" class="text-2xl font-extrabold text-indigo-300 mt-1">0 kg</p>
+      </div>
+      <div class="bg-emerald-950/40 border border-emerald-500/40 rounded-2xl p-3.5">
+        <p class="text-xs text-emerald-300">최종 폐기일</p>
+        <p id="stat-last-date" class="text-lg font-bold text-emerald-300 mt-1.5">-</p>
+      </div>
+      <div class="bg-sky-950/40 border border-sky-500/40 rounded-2xl p-3.5">
+        <p class="text-xs text-sky-300">당월 총 생산량</p>
+        <p id="stat-month-boxes" class="text-lg font-bold text-sky-300 mt-1.5">0 박스</p>
+      </div>
+    </div>
+
+    <!-- 파지 폐기 처리 버튼 -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
+      <button onclick="openDisposalModal()" class="w-full py-3 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 font-bold text-sm">
+        파지 폐기 처리 및 누적 리셋
+      </button>
+      <p class="text-xs text-slate-400 text-center">폐기 날짜와 수량(kg)이 기록되고 현재 누적 수치는 0으로 리셋됩니다.</p>
+    </div>
+
+    <!-- 일별 생산·품질관리 기록 (위로 배치) -->
+    <section class="space-y-2">
+      <h2 class="text-sm font-bold text-slate-200">일별 생산•품질관리 기록</h2>
+      <div id="recordsList" class="space-y-2"></div>
+    </section>
+
+    <!-- 최근 폐기 이력 (아래로 배치) -->
+    <section class="space-y-2 pt-2">
+      <h2 class="text-sm font-bold text-slate-200">최근 폐기 이력</h2>
+      <div id="disposalsList" class="space-y-2"></div>
+    </section>
+  </main>
+
+  <!-- 파지 폐기 모달 -->
+  <div id="disposalModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-sm space-y-3">
+      <h3 class="text-base font-bold">파지 폐기 처리</h3>
+      <div>
+        <label class="text-xs text-slate-400">폐기 날짜</label>
+        <input id="dispDate" type="date" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="text-xs text-slate-400">폐기량 (kg)</label>
+        <input id="dispAmount" type="number" step="0.1" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="text-xs text-slate-400">비고 (선택)</label>
+        <input id="dispNote" type="text" placeholder="예: 수거 업체 반출" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button onclick="closeDisposalModal()" class="py-2 rounded-xl bg-slate-800 text-sm font-semibold">취소</button>
+        <button onclick="submitDisposal()" class="py-2 rounded-xl bg-fuchsia-600 text-sm font-bold">폐기 확정</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // [필수 입력] 새 구글 시트에서 배포한 Apps Script 웹 앱 URL
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw4VlsYM8P4_GHxC1tu_NTyEgzFgdetZJwvdbVNnmyPMePyKFyjbaJrvtGYo93cPXHV/exec';
+
+    let selectedBase64 = '';
+    let selectedMime = 'image/jpeg';
+    let appData = { records: [], disposals: [], summary: { currentDefectKg: 0, totalDisposedKg: 0, lastDisposalDate: '-' } };
+
+    // 초기 월 세팅 (오늘 기준)
+    const now = new Date();
+    document.getElementById('filterMonth').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+    function switchTab(tab) {
+      const isUpload = tab === 'upload';
+      document.getElementById('section-upload').classList.toggle('hidden', !isUpload);
+      document.getElementById('section-history').classList.toggle('hidden', isUpload);
+      document.getElementById('tab-upload').className = isUpload
+        ? 'py-2 rounded-lg text-sm font-bold bg-indigo-600 text-white'
+        : 'py-2 rounded-lg text-sm font-bold text-slate-400';
+      document.getElementById('tab-history').className = !isUpload
+        ? 'py-2 rounded-lg text-sm font-bold bg-indigo-600 text-white'
+        : 'py-2 rounded-lg text-sm font-bold text-slate-400';
+      if (!isUpload) loadData();
+    }
+
+    function handlePhotoSelected(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      selectedMime = file.type || 'image/jpeg';
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result;
+        document.getElementById('photoPreview').src = result;
+        document.getElementById('previewWrap').classList.remove('hidden');
+        selectedBase64 = result.split(',')[1];
+        document.getElementById('statusMsg').textContent = '사진 준비 완료. [AI로 손글씨 자동 읽기]를 눌러주세요.';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function analyzePhoto() {
+      if (!selectedBase64) return;
+      const btn = document.getElementById('analyzeBtn');
+      const msg = document.getElementById('statusMsg');
+      btn.disabled = true;
+      msg.textContent = '사진 분석 중입니다...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'analyzeImage', base64: selectedBase64, mimeType: selectedMime })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || '분석 실패');
+
+        const form = document.getElementById('recordForm');
+        Object.keys(json.data).forEach(k => {
+          if (form.elements[k]) form.elements[k].value = json.data[k] ?? '';
+        });
+        msg.textContent = 'AI 분석 완료! 내용 확인 후 저장해 주세요.';
+      } catch (err) {
+        msg.textContent = '오류: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function saveRecord(e) {
+      e.preventDefault();
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = '저장 중...';
+
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData.entries());
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'saveRecord', data, imageBase64: selectedBase64, mimeType: selectedMime })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || '저장 실패');
+
+        alert('구글 시트에 저장되었습니다.');
+        e.target.reset();
+        selectedBase64 = '';
+        document.getElementById('previewWrap').classList.add('hidden');
+        document.getElementById('statusMsg').textContent = '';
+        switchTab('history');
+      } catch (err) {
+        alert('저장 오류: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '구글 시트에 저장하기';
+      }
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getData`);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || '조회 실패');
+        appData = json;
+
+        // 품목 드롭다운 갱신
+        const items = [...new Set(appData.records.map(r => r.item).filter(Boolean))];
+        const sel = document.getElementById('filterItem');
+        const prev = sel.value;
+        sel.innerHTML = '<option value="ALL">품목: 전체</option>' +
+          items.map(it => `<option value="${it}">${it}</option>`).join('');
+        if (items.includes(prev)) sel.value = prev;
+
+        renderHistory();
+      } catch (err) {
+        alert('데이터 불러오기 실패: ' + err.message);
+      }
+    }
+
+    function renderHistory() {
+      const month = document.getElementById('filterMonth').value;
+      const item = document.getElementById('filterItem').value;
+
+      const filtered = appData.records.filter(r => {
+        const matchMonth = !month || (r.date && r.date.startsWith(month));
+        const matchItem = item === 'ALL' || r.item === item;
+        return matchMonth && matchItem;
+      });
+
+      const totalBoxes = filtered.reduce((sum, r) => sum + (Number(r.boxes) || 0), 0);
+      document.getElementById('stat-current-defect').textContent = `${appData.summary.currentDefectKg} kg`;
+      document.getElementById('stat-total-disposed').textContent = `${appData.summary.totalDisposedKg} kg`;
+      document.getElementById('stat-last-date').textContent = appData.summary.lastDisposalDate || '-';
+      document.getElementById('stat-month-boxes').textContent = `${totalBoxes.toFixed(1)} 박스`;
+
+      const recList = document.getElementById('recordsList');
+      if (filtered.length === 0) {
+        recList.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center text-sm text-slate-400">해당 조건의 기록이 없습니다.</div>';
+      } else {
+        recList.innerHTML = filtered.map(r => `
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between text-sm">
+              <span class="font-bold text-slate-100">${r.date} (${r.dayOfWeek || '-'})</span>
+              <span class="text-indigo-300 font-semibold">${r.item || '-'}</span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-300">
+              <span>${r.plates || 0}판 / ${r.boxes || 0}박스</span>
+              <span class="text-rose-400 font-semibold">불량 ${r.defectKg || 0}kg</span>
+              <span>품질 ${r.qualityAm || '-'}/${r.qualityPm || '-'}</span>
+            </div>
+            ${r.memo ? `<p class="text-xs text-slate-400">메모: ${r.memo}</p>` : ''}
+            ${r.photoUrl ? `<a href="${r.photoUrl}" target="_blank" class="inline-block text-xs text-sky-400 underline pt-0.5">원본 사진 보기</a>` : ''}
+          </div>
+        `).join('');
+      }
+
+      const dispList = document.getElementById('disposalsList');
+      if (appData.disposals.length === 0) {
+        dispList.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center text-sm text-slate-400">아직 폐기 이력이 없습니다.</div>';
+      } else {
+        dispList.innerHTML = appData.disposals.map(d => `
+          <div class="bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between text-sm">
+            <div>
+              <span class="font-semibold">${d.disposalDate}</span>
+              ${d.note ? `<span class="text-xs text-slate-400 ml-2">${d.note}</span>` : ''}
+            </div>
+            <span class="font-bold text-fuchsia-300">${d.amountKg} kg 폐기</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openDisposalModal() {
+      document.getElementById('dispDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('dispAmount').value = appData.summary.currentDefectKg || 0;
+      document.getElementById('dispNote').value = '';
+      document.getElementById('disposalModal').classList.remove('hidden');
+    }
+
+    function closeDisposalModal() {
+      document.getElementById('disposalModal').classList.add('hidden');
+    }
+
+    async function submitDisposal() {
+      const data = {
+        disposalDate: document.getElementById('dispDate').value,
+        amountKg: document.getElementById('dispAmount').value,
+        note: document.getElementById('dispNote').value
+      };
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'addDisposal', data })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || '폐기 처리 실패');
+        closeDisposalModal();
+        loadData();
+      } catch (err) {
+        alert('오류: ' + err.message);
+      }
+    }
+  </script>
+</body>
+</html>
