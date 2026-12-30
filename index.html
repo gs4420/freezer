@@ -63,11 +63,11 @@
   }
   .menu-btn {
     flex: 1;
-    min-height: 64px;
+    min-height: 60px;
     display: flex;
     align-items: center;
     gap: clamp(12px, 2.6vw, 18px);
-    padding: clamp(10px, 1.8vh, 18px) clamp(14px, 3vw, 20px);
+    padding: clamp(10px, 1.6vh, 16px) clamp(14px, 3vw, 20px);
     border-radius: 16px;
     text-decoration: none;
     color: #ffffff;
@@ -96,15 +96,19 @@
     background: linear-gradient(135deg, #9a3412 0%, #ea580c 100%);
     border-color: #fb923c;
   }
+  .btn-quality {
+    background: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
+    border-color: #a5b4fc;
+  }
   .icon-box {
-    width: clamp(44px, 6.2vh, 58px);
-    height: clamp(44px, 6.2vh, 58px);
+    width: clamp(42px, 5.8vh, 56px);
+    height: clamp(42px, 5.8vh, 56px);
     border-radius: 13px;
     background: rgba(11, 18, 32, 0.32);
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: clamp(22px, 3.2vh, 30px);
+    font-size: clamp(20px, 3vh, 28px);
     flex-shrink: 0;
   }
   .btn-text {
@@ -114,13 +118,13 @@
     min-width: 0;
   }
   .main-title {
-    font-size: clamp(17px, 2.5vh, 22px);
+    font-size: clamp(16px, 2.4vh, 21px);
     font-weight: 800;
     letter-spacing: -0.3px;
     line-height: 1.2;
   }
   .sub-text {
-    font-size: clamp(12px, 1.7vh, 14px);
+    font-size: clamp(12px, 1.6vh, 14px);
     font-weight: 500;
     color: rgba(255, 255, 255, 0.9);
     line-height: 1.25;
@@ -147,9 +151,6 @@
       flex: none;
       min-height: 52px;
       padding: 8px 14px;
-    }
-    .menu-list > .menu-btn:last-child {
-      grid-column: 1 / -1;
     }
     .icon-box {
       width: 40px;
@@ -204,6 +205,14 @@
         <div class="btn-text">
           <span class="main-title">설비 수리 · 부품재고</span>
           <span class="sub-text">수리이력 등록 및 부품·공구 재고 관리</span>
+        </div>
+      </a>
+
+      <a href="quality.html" class="menu-btn btn-quality">
+        <div class="icon-box">📊</div>
+        <div class="btn-text">
+          <span class="main-title">생산 관리 현황</span>
+          <span class="sub-text">품질 현황표 등록 · 생산량 · 파지 관리</span>
         </div>
       </a>
     </div>
