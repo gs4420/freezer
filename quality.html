@@ -1043,7 +1043,7 @@
             ? `<span class="px-2 py-0.5 rounded-md bg-rose-950/80 border border-rose-500/40 text-rose-300 text-[11px] font-bold">불량 ${esc(g.defectKg)}kg</span>`
             : '';
           const qualityText = (g.qualityAm || g.qualityPm)
-            ? `<span class="px-2 py-0.5 rounded-md bg-emerald-950/70 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">${esc(g.qualityAm || '-')}/${esc(g.qualityPm || '-')}</span>`
+            ? `<span class="px-2 py-0.5 rounded-md bg-emerald-950/70 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">${esc(g.qualityAm || '-')}/1${esc(g.qualityPm || '-')}</span>`
             : '';
 
           return `
