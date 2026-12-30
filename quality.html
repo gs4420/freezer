@@ -1042,9 +1042,7 @@
           const defectBadge = g.defectKg > 0
             ? `<span class="px-2 py-0.5 rounded-md bg-rose-950/80 border border-rose-500/40 text-rose-300 text-[11px] font-bold">불량 ${esc(g.defectKg)}kg</span>`
             : '';
-          const qualityText = (g.qualityAm || g.qualityPm)
-            ? `<span class="px-2 py-0.5 rounded-md bg-emerald-950/70 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">${esc(g.qualityAm || '-')}/1${esc(g.qualityPm || '-')}</span>`
-            : '';
+          
 
           return `
             <div class="bg-slate-900 border ${isOpen ? 'border-indigo-500/60' : 'border-slate-800'} rounded-xl overflow-hidden transition-colors">
@@ -1055,7 +1053,7 @@
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0 ml-auto">
                   ${defectBadge}
-                  ${qualityText}
+                  
                   <span class="text-slate-400 text-xs ml-1 transition-transform ${isOpen ? 'rotate-180' : ''}">▼</span>
                 </div>
               </button>
