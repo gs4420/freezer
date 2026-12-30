@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>한올F&B 현장 관리</title>
+  <title>한올F&B 생산·설비 관리</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="./icon.png">
   <style>
@@ -35,17 +35,6 @@
     text-align: center;
     flex-shrink: 0;
     padding-bottom: 2px;
-  }
-  .badge {
-    display: inline-block;
-    background: #0f2942;
-    color: #38bdf8;
-    border: 1px solid #1e4976;
-    font-size: clamp(11px, 1.6vh, 13px);
-    font-weight: 700;
-    padding: 3px 10px;
-    border-radius: 999px;
-    margin-bottom: 4px;
   }
   h1 {
     font-size: clamp(20px, 3.2vh, 28px);
@@ -163,8 +152,7 @@
 <body>
   <div class="container">
     <div class="title-area">
-      <span class="badge">한올에프앤비 설비 통합 관리</span>
-      <h1>한올F&B 현장 관리</h1>
+      <h1>한올F&B 생산·설비 관리</h1>
     </div>
 
     <div class="menu-list">
@@ -173,6 +161,22 @@
         <div class="btn-text">
           <span class="main-title">한올에프앤비 PLC</span>
           <span class="sub-text">실시간 온도·설비 모니터링 바로 열기</span>
+        </div>
+      </a>
+
+      <a href="quality.html" class="menu-btn btn-quality">
+        <div class="icon-box">📊</div>
+        <div class="btn-text">
+          <span class="main-title">생산 관리 현황</span>
+          <span class="sub-text">품질 현황표 등록 · 생산량 · 파지 관리</span>
+        </div>
+      </a>
+
+      <a href="repair.html" class="menu-btn btn-repair">
+        <div class="icon-box">🛠️</div>
+        <div class="btn-text">
+          <span class="main-title">설비 수리 · 부품재고</span>
+          <span class="sub-text">수리이력 등록 및 부품·공구 재고 관리</span>
         </div>
       </a>
 
@@ -197,22 +201,6 @@
         <div class="btn-text">
           <span class="main-title">냉동기술자료</span>
           <span class="sub-text">계통도 · 정비 매뉴얼 · 키워드 검색</span>
-        </div>
-      </a>
-
-      <a href="repair.html" class="menu-btn btn-repair">
-        <div class="icon-box">🛠️</div>
-        <div class="btn-text">
-          <span class="main-title">설비 수리 · 부품재고</span>
-          <span class="sub-text">수리이력 등록 및 부품·공구 재고 관리</span>
-        </div>
-      </a>
-
-      <a href="quality.html" class="menu-btn btn-quality">
-        <div class="icon-box">📊</div>
-        <div class="btn-text">
-          <span class="main-title">생산 관리 현황</span>
-          <span class="sub-text">품질 현황표 등록 · 생산량 · 파지 관리</span>
         </div>
       </a>
     </div>
