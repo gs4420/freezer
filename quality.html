@@ -1082,7 +1082,7 @@
 function openPhotoModal(url, dateStr) {
       const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
       const previewUrl = match ? `https://drive.google.com/file/d/${match[1]}/preview` : url;
-      document.getElementById('photoModalTitle').textContent = `${dateStr || ''} 원본 현황판 사진`;
+      document.getElementById('photoModalTitle').textContent = `${dateStr || ''} 원본 사진`;
       
       document.getElementById('photoFrame').src = previewUrl;
       document.getElementById('photoModal').classList.remove('hidden');
