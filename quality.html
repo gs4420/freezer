@@ -283,6 +283,7 @@
     let selectedMime = 'image/jpeg';
     let appData = { records: [], disposals: [], summary: { currentDefectKg: 0, totalDisposedKg: 0, lastDisposalDate: '-' } };
     const expandedDates = new Set();
+    let isFilterInitialized = false;
 
     renderItemRows([{}]);
 
@@ -505,12 +506,28 @@
         appData = json;
 
         // 연도 목록 자동 구성
-        const years = [...new Set(appData.records.map(r => (r.date || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
+        const now = new Date();
+        const currentYear = String(now.getFullYear());
+        const currentMonth = String(now.getMonth() + 1).padStart(2, '0');
+
+        // 연도 목록 자동 구성 (올해 연도 항상 포함)
+        const years = [...new Set([
+          currentYear,
+          ...appData.records.map(r => (r.date || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y))
+        ])].sort().reverse();
         const yearSel = document.getElementById('filterYear');
+        const monthSel = document.getElementById('filterMonthOnly');
         const prevYear = yearSel.value;
         yearSel.innerHTML = '<option value="ALL">연도: 전체</option>' +
           years.map(y => `<option value="${esc(y)}">${esc(y)}년</option>`).join('');
-        if (years.includes(prevYear)) yearSel.value = prevYear;
+
+        if (!isFilterInitialized) {
+          yearSel.value = currentYear;
+          monthSel.value = currentMonth;
+          isFilterInitialized = true;
+        } else if (years.includes(prevYear)) {
+          yearSel.value = prevYear;
+        }
 
         // 품목 목록 자동 구성
         const items = [...new Set(appData.records.map(r => r.item).filter(Boolean))];
