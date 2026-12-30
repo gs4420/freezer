@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>생산•품질관리 현황</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-24">
   <!-- 상단 헤더 -->
@@ -15,7 +15,7 @@
   </header>
 
   <!-- 탭 전환 -->
-  <div class="max-w-lg mx-auto px-4 pt-4">
+  <div class="max-w-4xl mx-auto px-4 pt-4">
     <div class="grid grid-cols-2 gap-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
       <button id="tab-upload" type="button" onclick="switchTab('upload')" class="py-2 rounded-lg text-sm font-bold bg-indigo-600 text-white">사진 등록</button>
       <button id="tab-history" type="button" onclick="switchTab('history')" class="py-2 rounded-lg text-sm font-bold text-slate-400">지난 기록 &amp; 파지</button>
@@ -23,7 +23,7 @@
   </div>
 
   <!-- 탭 1: 사진 등록 -->
-  <main id="section-upload" class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+  <main id="section-upload" class="max-w-xl mx-auto px-4 pt-4 space-y-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
       <label class="block w-full text-center py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold cursor-pointer">
         현황표 사진 촬영 / 업로드
@@ -150,20 +150,24 @@
       </div>
 
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <h2 class="text-sm font-bold text-emerald-300">품질 등급 · 특이사항 · 메모</h2>
+        <h2 class="text-sm font-bold text-emerald-300">품질 등급 · 특이사항(AM/PM) · 메모</h2>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="text-xs text-slate-400">품질 오전</label>
+            <label class="text-xs text-slate-400">품질 오전 (AM)</label>
             <input name="qualityAm" type="text" placeholder="S" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
           </div>
           <div>
-            <label class="text-xs text-slate-400">품질 오후</label>
+            <label class="text-xs text-slate-400">품질 오후 (PM)</label>
             <input name="qualityPm" type="text" placeholder="S" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
           </div>
         </div>
         <div>
-          <label class="text-xs text-slate-400">특이사항</label>
+          <label class="text-xs text-slate-400">특이사항 (오전 AM)</label>
           <input name="specialNote" type="text" placeholder="예: 시작전 면불량으로 분창교체 (2회)" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">특이사항 (오후 PM)</label>
+          <input name="specialNotePm" type="text" placeholder="오후 특이사항 입력" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
         </div>
         <div>
           <label class="text-xs text-slate-400">메모</label>
@@ -178,15 +182,35 @@
   </main>
 
   <!-- 탭 2: 지난 기록 & 파지 폐기 현황 -->
-  <main id="section-history" class="hidden max-w-lg mx-auto px-4 pt-4 space-y-4">
-    <div class="grid grid-cols-2 gap-2">
-      <input id="filterMonth" type="month" onchange="renderHistory()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+  <main id="section-history" class="hidden max-w-4xl mx-auto px-4 pt-4 space-y-4">
+    <!-- 조회 필터 (연도 / 월 / 품목 / 검색어) -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <select id="filterYear" onchange="renderHistory()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm">
+        <option value="ALL">연도: 전체</option>
+      </select>
+      <select id="filterMonthOnly" onchange="renderHistory()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm">
+        <option value="ALL">월: 전체</option>
+        <option value="01">1월</option>
+        <option value="02">2월</option>
+        <option value="03">3월</option>
+        <option value="04">4월</option>
+        <option value="05">5월</option>
+        <option value="06">6월</option>
+        <option value="07">7월</option>
+        <option value="08">8월</option>
+        <option value="09">9월</option>
+        <option value="10">10월</option>
+        <option value="11">11월</option>
+        <option value="12">12월</option>
+      </select>
       <select id="filterItem" onchange="renderHistory()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm">
         <option value="ALL">품목: 전체</option>
       </select>
+      <input id="filterKeyword" type="text" oninput="renderHistory()" placeholder="특이사항·밀가루 검색" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm placeholder-slate-500" />
     </div>
 
-    <div class="grid grid-cols-2 gap-2.5">
+    <!-- 요약 카드 -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
       <div class="bg-rose-950/50 border border-rose-500/40 rounded-2xl p-3.5">
         <p class="text-xs text-rose-300">현재 불량(파지) 누적</p>
         <p id="stat-current-defect" class="text-2xl font-extrabold text-rose-400 mt-1">0 kg</p>
@@ -200,23 +224,29 @@
         <p id="stat-last-date" class="text-lg font-bold text-emerald-300 mt-1.5">-</p>
       </div>
       <div class="bg-sky-950/40 border border-sky-500/40 rounded-2xl p-3.5">
-        <p class="text-xs text-sky-300">당월 총 생산량</p>
+        <p class="text-xs text-sky-300">조회 조건 생산량</p>
         <p id="stat-month-boxes" class="text-lg font-bold text-sky-300 mt-1.5">0 박스</p>
       </div>
     </div>
 
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
-      <button type="button" onclick="openDisposalModal()" class="w-full py-3 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 font-bold text-sm">
+    <!-- 파지 폐기 버튼 -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <p class="text-xs text-slate-400">폐기 날짜와 수량(kg)을 기록하면 현재 누적 수치는 0으로 리셋됩니다.</p>
+      <button type="button" onclick="openDisposalModal()" class="sm:w-auto w-full px-5 py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 font-bold text-sm shrink-0">
         파지 폐기 처리 및 누적 리셋
       </button>
-      <p class="text-xs text-slate-400 text-center">폐기 날짜와 수량(kg)이 기록되고 현재 누적 수치는 0으로 리셋됩니다.</p>
     </div>
 
+    <!-- 일별 기록 목록 (클릭 시 현황판 펼침) -->
     <section class="space-y-2">
-      <h2 class="text-sm font-bold text-slate-200">일별 생산•품질관리 기록</h2>
-      <div id="recordsList" class="space-y-2"></div>
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-200">일별 생산•품질관리 기록 <span class="text-xs font-normal text-slate-400">(날짜를 누르면 현황판이 펼쳐집니다)</span></h2>
+        <span id="recordCount" class="text-xs text-slate-400"></span>
+      </div>
+      <div id="recordsList" class="space-y-2.5"></div>
     </section>
 
+    <!-- 폐기 이력 -->
     <section class="space-y-2 pt-2">
       <h2 class="text-sm font-bold text-slate-200">최근 폐기 이력</h2>
       <div id="disposalsList" class="space-y-2"></div>
@@ -247,14 +277,13 @@
   </div>
 
   <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw4VlsYM8P4_GHxC1tu_NTyEgzFgdetZJwvdbVNnmyPMePyKFyjbaJrvtGYo93cPXHV/exec';
+    const SCRIPT_URL = '[https://script.google.com/macros/s/AKfycbw4VlsYM8P4_GHxC1tu_NTyEgzFgdetZJwvdbVNnmyPMePyKFyjbaJrvtGYo93cPXHV/exec](https://script.google.com/macros/s/AKfycbw4VlsYM8P4_GHxC1tu_NTyEgzFgdetZJwvdbVNnmyPMePyKFyjbaJrvtGYo93cPXHV/exec)';
 
     let selectedBase64 = '';
     let selectedMime = 'image/jpeg';
     let appData = { records: [], disposals: [], summary: { currentDefectKg: 0, totalDisposedKg: 0, lastDisposalDate: '-' } };
+    const expandedDates = new Set();
 
-    const now = new Date();
-    document.getElementById('filterMonth').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
     renderItemRows([{}]);
 
     function esc(str) {
@@ -266,12 +295,20 @@
         .replace(/'/g, '&#39;');
     }
 
+    function showVal(val, suffix = '') {
+      const s = String(val ?? '').trim();
+      return s !== '' ? `${esc(s)}${suffix}` : '<span class="text-slate-600">-</span>';
+    }
+
+    function shortDay(dayStr) {
+      return String(dayStr || '').replace('요일', '').trim() || '-';
+    }
+
     function getLocalToday() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    // 캐시를 피해 화면 전체를 강제 새로고침
     function refreshPage() {
       const url = new URL(window.location.href);
       url.searchParams.set('r', Date.now());
@@ -467,12 +504,21 @@
         if (!json.ok) throw new Error(json.error || '조회 실패');
         appData = json;
 
+        // 연도 목록 자동 구성
+        const years = [...new Set(appData.records.map(r => (r.date || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
+        const yearSel = document.getElementById('filterYear');
+        const prevYear = yearSel.value;
+        yearSel.innerHTML = '<option value="ALL">연도: 전체</option>' +
+          years.map(y => `<option value="${esc(y)}">${esc(y)}년</option>`).join('');
+        if (years.includes(prevYear)) yearSel.value = prevYear;
+
+        // 품목 목록 자동 구성
         const items = [...new Set(appData.records.map(r => r.item).filter(Boolean))];
-        const sel = document.getElementById('filterItem');
-        const prev = sel.value;
-        sel.innerHTML = '<option value="ALL">품목: 전체</option>' +
+        const itemSel = document.getElementById('filterItem');
+        const prevItem = itemSel.value;
+        itemSel.innerHTML = '<option value="ALL">품목: 전체</option>' +
           items.map(it => `<option value="${esc(it)}">${esc(it)}</option>`).join('');
-        if (items.includes(prev)) sel.value = prev;
+        if (items.includes(prevItem)) itemSel.value = prevItem;
 
         renderHistory();
       } catch (err) {
@@ -480,50 +526,380 @@
       }
     }
 
-    function renderHistory() {
-      const month = document.getElementById('filterMonth').value;
-      const item = document.getElementById('filterItem').value;
+    // 날짜별로 품목 행을 하나의 현황판 객체로 묶기
+    function groupRecordsByDate(records) {
+      const map = new Map();
+      const firstNonEmpty = (a, b) => (String(a ?? '').trim() !== '' ? a : b);
+      const mergeText = (a, b) => {
+        const sa = String(a ?? '').trim();
+        const sb = String(b ?? '').trim();
+        if (!sa) return sb;
+        if (!sb || sa.includes(sb)) return sa;
+        return `${sa} / ${sb}`;
+      };
 
-      const filtered = appData.records.filter(r => {
-        const matchMonth = !month || (r.date && r.date.startsWith(month));
-        const matchItem = item === 'ALL' || r.item === item;
-        return matchMonth && matchItem;
+      records.forEach(r => {
+        const key = r.date || r.createdAt || `row-${r.rowIndex}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            key,
+            date: r.date || '-',
+            dayOfWeek: r.dayOfWeek || '',
+            defectKg: 0,
+            rpmAm: r.rpmAm ?? '',
+            rpmPm: r.rpmPm ?? '',
+            tempStart: r.tempStart ?? '',
+            tempMid: r.tempMid ?? '',
+            tempEnd: r.tempEnd ?? '',
+            humStart: r.humStart ?? '',
+            humMid: r.humMid ?? '',
+            humEnd: r.humEnd ?? '',
+            doughWaterTemp: r.doughWaterTemp ?? '',
+            fwdRev: r.fwdRev ?? '',
+            conveyorSpeed: r.conveyorSpeed ?? '',
+            cutterSpeed: r.cutterSpeed ?? '',
+            molderSetTemp: r.molderSetTemp ?? '',
+            extAmNozzle: r.extAmNozzle ?? '',
+            extAmCylinder: r.extAmCylinder ?? '',
+            extPmNozzle: r.extPmNozzle ?? '',
+            extPmCylinder: r.extPmCylinder ?? '',
+            qualityAm: r.qualityAm ?? '',
+            qualityPm: r.qualityPm ?? '',
+            specialNote: r.specialNote ?? '',
+            specialNotePm: r.specialNotePm ?? '',
+            memo: r.memo ?? '',
+            photoUrl: r.photoUrl ?? '',
+            items: []
+          });
+        }
+        const g = map.get(key);
+        g.defectKg = Number((g.defectKg + (Number(r.defectKg) || 0)).toFixed(2));
+        g.dayOfWeek = firstNonEmpty(g.dayOfWeek, r.dayOfWeek);
+        g.rpmAm = firstNonEmpty(g.rpmAm, r.rpmAm);
+        g.rpmPm = firstNonEmpty(g.rpmPm, r.rpmPm);
+        g.tempStart = firstNonEmpty(g.tempStart, r.tempStart);
+        g.tempMid = firstNonEmpty(g.tempMid, r.tempMid);
+        g.tempEnd = firstNonEmpty(g.tempEnd, r.tempEnd);
+        g.humStart = firstNonEmpty(g.humStart, r.humStart);
+        g.humMid = firstNonEmpty(g.humMid, r.humMid);
+        g.humEnd = firstNonEmpty(g.humEnd, r.humEnd);
+        g.doughWaterTemp = firstNonEmpty(g.doughWaterTemp, r.doughWaterTemp);
+        g.fwdRev = firstNonEmpty(g.fwdRev, r.fwdRev);
+        g.conveyorSpeed = firstNonEmpty(g.conveyorSpeed, r.conveyorSpeed);
+        g.cutterSpeed = firstNonEmpty(g.cutterSpeed, r.cutterSpeed);
+        g.molderSetTemp = firstNonEmpty(g.molderSetTemp, r.molderSetTemp);
+        g.extAmNozzle = firstNonEmpty(g.extAmNozzle, r.extAmNozzle);
+        g.extAmCylinder = firstNonEmpty(g.extAmCylinder, r.extAmCylinder);
+        g.extPmNozzle = firstNonEmpty(g.extPmNozzle, r.extPmNozzle);
+        g.extPmCylinder = firstNonEmpty(g.extPmCylinder, r.extPmCylinder);
+        g.qualityAm = firstNonEmpty(g.qualityAm, r.qualityAm);
+        g.qualityPm = firstNonEmpty(g.qualityPm, r.qualityPm);
+        g.specialNote = mergeText(g.specialNote, r.specialNote);
+        g.specialNotePm = mergeText(g.specialNotePm, r.specialNotePm);
+        g.memo = mergeText(g.memo, r.memo);
+        g.photoUrl = firstNonEmpty(g.photoUrl, r.photoUrl);
+
+        g.items.push({
+          item: r.item || '-',
+          plates: r.plates,
+          boxes: r.boxes,
+          waterAmount: r.waterAmount || '',
+          flour1: r.flour1 || '',
+          flour2: r.flour2 || ''
+        });
       });
 
-      const totalBoxes = filtered.reduce((sum, r) => sum + (Number(r.boxes) || 0), 0);
+      return [...map.values()];
+    }
+
+    function toggleBoard(key) {
+      if (expandedDates.has(key)) {
+        expandedDates.delete(key);
+      } else {
+        expandedDates.add(key);
+      }
+      renderHistory();
+    }
+
+    function buildWhiteboardHtml(g) {
+      const safeUrl = (g.photoUrl && /^https?:\/\//i.test(g.photoUrl)) ? esc(g.photoUrl) : '';
+      const defectCell = g.defectKg > 0
+        ? `<span class="text-rose-400 font-bold">${esc(g.defectKg)}</span>`
+        : '';
+
+      const productRows = g.items.map((it, idx) => `
+        <tr class="border-t border-slate-700/80">
+          <td class="px-2 py-1.5 text-center text-slate-400 border-r border-slate-700/80">${idx + 1}</td>
+          <td class="px-2 py-1.5 text-center font-bold text-indigo-200 border-r border-slate-700/80">${esc(it.item)}</td>
+          <td class="px-2 py-1.5 text-center border-r border-slate-700/80">${showVal(it.plates)}</td>
+          <td class="px-2 py-1.5 text-center font-semibold border-r border-slate-700/80">${showVal(it.boxes)}</td>
+          ${idx === 0 ? `<td rowspan="${g.items.length}" class="px-2 py-1.5 text-center align-middle">${defectCell}</td>` : ''}
+        </tr>
+      `).join('');
+
+      const waterRows = g.items.map((it, idx) => `
+        <tr class="${idx > 0 ? 'border-t border-slate-700/80' : ''}">
+          ${idx === 0 ? `
+            <td rowspan="${g.items.length}" class="w-16 px-1.5 py-2 text-center bg-slate-800/70 border-r border-slate-700/80 align-middle">
+              <div class="text-[11px] text-slate-400">물량</div>
+              <div class="text-xs font-bold text-sky-300 mt-0.5">${showVal(g.doughWaterTemp, '°C')}</div>
+            </td>
+          ` : ''}
+          <td class="w-7 px-1 py-1.5 text-center text-slate-400 border-r border-slate-700/80">${idx + 1}</td>
+          <td class="px-2.5 py-1.5 text-slate-100 break-words">${showVal(it.waterAmount)}</td>
+        </tr>
+      `).join('');
+
+      const flourRows = g.items.map((it, idx) => `
+        <tr class="${idx > 0 ? 'border-t border-slate-700/80' : ''}">
+          ${idx === 0 ? `
+            <td rowspan="${g.items.length * 2}" class="w-16 px-1.5 py-2 text-center bg-slate-800/70 border-r border-slate-700/80 align-middle text-[11px] text-slate-400">
+              밀가루
+            </td>
+          ` : ''}
+          <td rowspan="2" class="w-7 px-1 py-1.5 text-center text-slate-400 border-r border-slate-700/80 align-middle">${idx + 1}</td>
+          <td class="w-10 px-1.5 py-1 text-center text-[11px] text-slate-400 bg-slate-800/40 border-r border-slate-700/80">1등</td>
+          <td class="px-2.5 py-1 text-slate-100">${showVal(it.flour1)}</td>
+        </tr>
+        <tr class="border-t border-slate-700/60">
+          <td class="w-10 px-1.5 py-1 text-center text-[11px] text-slate-400 bg-slate-800/40 border-r border-slate-700/80">2등</td>
+          <td class="px-2.5 py-1 text-slate-100">${showVal(it.flour2)}</td>
+        </tr>
+      `).join('');
+
+      return `
+        <div class="border-t border-slate-800 bg-slate-950/70 p-3 space-y-2.5 text-xs">
+          <!-- 현황판 상단 타이틀 + RPM -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700/80">
+            <span class="font-bold text-slate-200 tracking-wide">품질관리 현황표</span>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="text-slate-400 font-semibold">RPM</span>
+              <span>오전 <strong class="text-amber-300">${showVal(g.rpmAm)}</strong></span>
+              <span>오후 <strong class="text-amber-300">${showVal(g.rpmPm)}</strong></span>
+            </div>
+          </div>
+
+          <!-- 상단 2단: 왼쪽(날짜/온습도) + 오른쪽(제품/생산량/불량) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <!-- 날짜 & 온습도 -->
+            <div class="border border-slate-700/80 rounded-lg overflow-hidden bg-slate-900/70">
+              <table class="w-full border-collapse">
+                <tr>
+                  <th class="w-16 px-2 py-1.5 bg-slate-800/80 text-slate-400 font-medium border-r border-slate-700/80">날짜</th>
+                  <td colspan="3" class="px-2.5 py-1.5 font-bold text-slate-100">${esc(g.date)} ${esc(g.dayOfWeek)}</td>
+                </tr>
+                <tr class="border-t border-slate-700/80 bg-slate-800/50 text-slate-400">
+                  <th class="px-2 py-1 font-medium border-r border-slate-700/80">구분</th>
+                  <th class="px-2 py-1 font-medium border-r border-slate-700/80">시작</th>
+                  <th class="px-2 py-1 font-medium border-r border-slate-700/80">중간</th>
+                  <th class="px-2 py-1 font-medium">끝</th>
+                </tr>
+                <tr class="border-t border-slate-700/80 text-center">
+                  <th class="px-2 py-1.5 bg-slate-800/70 text-slate-400 font-medium border-r border-slate-700/80">온도</th>
+                  <td class="px-2 py-1.5 border-r border-slate-700/80">${showVal(g.tempStart, '°C')}</td>
+                  <td class="px-2 py-1.5 border-r border-slate-700/80">${showVal(g.tempMid, '°C')}</td>
+                  <td class="px-2 py-1.5">${showVal(g.tempEnd, '°C')}</td>
+                </tr>
+                <tr class="border-t border-slate-700/80 text-center">
+                  <th class="px-2 py-1.5 bg-slate-800/70 text-slate-400 font-medium border-r border-slate-700/80">습도</th>
+                  <td class="px-2 py-1.5 border-r border-slate-700/80">${showVal(g.humStart, '%')}</td>
+                  <td class="px-2 py-1.5 border-r border-slate-700/80">${showVal(g.humMid, '%')}</td>
+                  <td class="px-2 py-1.5">${showVal(g.humEnd, '%')}</td>
+                </tr>
+              </table>
+            </div>
+
+            <!-- 제품별 생산량 & 불량 -->
+            <div class="border border-slate-700/80 rounded-lg overflow-hidden bg-slate-900/70">
+              <table class="w-full h-full border-collapse">
+                <tr class="bg-slate-800/80 text-slate-400">
+                  <th class="w-10 px-1.5 py-1.5 font-medium border-r border-slate-700/80">제품</th>
+                  <th class="px-2 py-1.5 font-medium border-r border-slate-700/80">품명</th>
+                  <th class="w-14 px-2 py-1.5 font-medium border-r border-slate-700/80">판수</th>
+                  <th class="w-16 px-2 py-1.5 font-medium border-r border-slate-700/80">박스수</th>
+                  <th class="w-16 px-2 py-1.5 font-medium text-rose-300">불량(kg)</th>
+                </tr>
+                ${productRows}
+              </table>
+            </div>
+          </div>
+
+          <!-- 하단 2단: 왼쪽(전후진·물량·밀가루·품질/특이사항) + 오른쪽(속도·성형/압출온도·메모) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <!-- 왼쪽 배합 & 품질 -->
+            <div class="space-y-2.5">
+              <div class="border border-slate-700/80 rounded-lg overflow-hidden bg-slate-900/70">
+                <table class="w-full border-collapse">
+                  <tr>
+                    <th class="w-16 px-2 py-1.5 bg-slate-800/80 text-slate-400 font-medium border-r border-slate-700/80">전/후진</th>
+                    <td colspan="2" class="px-2.5 py-1.5 font-medium text-slate-100">${showVal(g.fwdRev)}</td>
+                  </tr>
+                </table>
+                <table class="w-full border-collapse border-t border-slate-700/80">
+                  ${waterRows}
+                </table>
+                <table class="w-full border-collapse border-t border-slate-700/80">
+                  ${flourRows}
+                </table>
+              </div>
+
+              <!-- 품질 & 오전/오후 특이사항 -->
+              <div class="border border-slate-700/80 rounded-lg overflow-hidden bg-slate-900/70">
+                <table class="w-full border-collapse">
+                  <tr class="bg-slate-800/80 text-slate-400">
+                    <th class="w-12 px-2 py-1.5 font-medium border-r border-slate-700/80">구분</th>
+                    <th class="w-12 px-2 py-1.5 font-medium border-r border-slate-700/80">등급</th>
+                    <th class="px-2.5 py-1.5 font-medium text-left">특이사항</th>
+                  </tr>
+                  <tr class="border-t border-slate-700/80">
+                    <td class="px-2 py-2 text-center bg-slate-800/40 font-semibold text-slate-300 border-r border-slate-700/80">AM</td>
+                    <td class="px-2 py-2 text-center font-extrabold text-emerald-300 border-r border-slate-700/80">${showVal(g.qualityAm)}</td>
+                    <td class="px-2.5 py-2 text-amber-200 break-words">${showVal(g.specialNote)}</td>
+                  </tr>
+                  <tr class="border-t border-slate-700/80">
+                    <td class="px-2 py-2 text-center bg-slate-800/40 font-semibold text-slate-300 border-r border-slate-700/80">PM</td>
+                    <td class="px-2 py-2 text-center font-extrabold text-emerald-300 border-r border-slate-700/80">${showVal(g.qualityPm)}</td>
+                    <td class="px-2.5 py-2 text-amber-200 break-words">${showVal(g.specialNotePm)}</td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+
+            <!-- 오른쪽 설비 속도 & 성형/압출 온도 & 메모 -->
+            <div class="space-y-2.5 flex flex-col">
+              <!-- 컨베이어 / 절단기 속도 -->
+              <div class="border border-slate-700/80 rounded-lg overflow-hidden bg-slate-900/70">
+                <table class="w-full border-collapse">
+                  <tr>
+                    <th class="w-28 px-2.5 py-1.5 bg-slate-800/80 text-slate-400 font-medium border-r border-slate-700/80 text-left">컨베이어 속도</th>
+                    <td class="px-2.5 py-1.5 font-semibold text-slate-100">${showVal(g.conveyorSpeed)}</td>
+                  </tr>
+                  <tr class="border-t border-slate-700/80">
+                    <th class="w-28 px-2.5 py-1.5 bg-slate-800/80 text-slate-400 font-medium border-r border-slate-700/80 text-left">절단기 속도</th>
+                    <td class="px-2.5 py-1.5 font-semibold text-slate-100">${showVal(g.cutterSpeed)}</td>
+                  </tr>
+                </table>
+              </div>
+
+              <!-- 성형기 온도 & 압출 온도 -->
+              <div class="border border-slate-700/80 rounded-lg overflow-hidden bg-slate-900/70">
+                <table class="w-full border-collapse">
+                  <tr class="bg-slate-800/80 text-slate-300">
+                    <th colspan="4" class="px-2 py-1.5 font-bold">성형기 온도</th>
+                  </tr>
+                  <tr class="border-t border-slate-700/80">
+                    <th colspan="2" class="px-2 py-1.5 bg-slate-800/50 text-slate-400 font-medium border-r border-slate-700/80">세팅온도</th>
+                    <td colspan="2" class="px-2.5 py-1.5 text-center font-bold text-amber-300">${showVal(g.molderSetTemp, '°C')}</td>
+                  </tr>
+                  <tr class="border-t border-slate-700/80 bg-slate-800/50 text-slate-400">
+                    <th class="w-12 px-1.5 py-1.5 font-medium border-r border-slate-700/80" rowspan="3">압출<br/>온도</th>
+                    <th class="w-12 px-1.5 py-1.5 font-medium border-r border-slate-700/80">구분</th>
+                    <th class="px-2 py-1.5 font-medium border-r border-slate-700/80">분창온도</th>
+                    <th class="px-2 py-1.5 font-medium">통온도</th>
+                  </tr>
+                  <tr class="border-t border-slate-700/80 text-center">
+                    <td class="px-1.5 py-1.5 bg-slate-800/40 font-semibold text-slate-300 border-r border-slate-700/80">AM</td>
+                    <td class="px-2 py-1.5 font-semibold text-slate-100 border-r border-slate-700/80">${showVal(g.extAmNozzle)}</td>
+                    <td class="px-2 py-1.5 font-semibold text-slate-100">${showVal(g.extAmCylinder)}</td>
+                  </tr>
+                  <tr class="border-t border-slate-700/80 text-center">
+                    <td class="px-1.5 py-1.5 bg-slate-800/40 font-semibold text-slate-300 border-r border-slate-700/80">PM</td>
+                    <td class="px-2 py-1.5 font-semibold text-slate-100 border-r border-slate-700/80">${showVal(g.extPmNozzle)}</td>
+                    <td class="px-2 py-1.5 font-semibold text-slate-100">${showVal(g.extPmCylinder)}</td>
+                  </tr>
+                </table>
+              </div>
+
+              <!-- 메모 -->
+              <div class="border border-slate-700/80 rounded-lg overflow-hidden bg-slate-900/70 flex-1 flex flex-col">
+                <div class="px-2.5 py-1 bg-slate-800/80 text-slate-400 font-medium text-center border-b border-slate-700/80">메모</div>
+                <div class="px-2.5 py-2 text-slate-200 flex-1 break-words">${showVal(g.memo)}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 원본 사진 링크 -->
+          ${safeUrl ? `
+            <div class="flex justify-end pt-0.5">
+              <a href="${safeUrl}" target="_blank" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 text-xs font-semibold">
+                원본 현황판 사진 보기 ↗
+              </a>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderHistory() {
+      const year = document.getElementById('filterYear').value;
+      const monthOnly = document.getElementById('filterMonthOnly').value;
+      const item = document.getElementById('filterItem').value;
+      const keyword = document.getElementById('filterKeyword').value.trim().toLowerCase();
+
+      const allGroups = groupRecordsByDate(appData.records);
+
+      const filteredGroups = allGroups.filter(g => {
+        const gYear = (g.date || '').slice(0, 4);
+        const gMonth = (g.date || '').slice(5, 7);
+        if (year !== 'ALL' && gYear !== year) return false;
+        if (monthOnly !== 'ALL' && gMonth !== monthOnly) return false;
+        if (item !== 'ALL' && !g.items.some(it => it.item === item)) return false;
+        if (keyword) {
+          const hay = [
+            g.date, g.specialNote, g.specialNotePm, g.memo, g.fwdRev,
+            ...g.items.flatMap(it => [it.item, it.waterAmount, it.flour1, it.flour2])
+          ].join(' ').toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      // 조회 조건에 맞는 총 생산 박스 계산 (품목 필터 선택 시 해당 품목만 합산)
+      let totalBoxes = 0;
+      filteredGroups.forEach(g => {
+        g.items.forEach(it => {
+          if (item === 'ALL' || it.item === item) {
+            totalBoxes += Number(it.boxes) || 0;
+          }
+        });
+      });
+
       document.getElementById('stat-current-defect').textContent = `${appData.summary.currentDefectKg} kg`;
       document.getElementById('stat-total-disposed').textContent = `${appData.summary.totalDisposedKg} kg`;
       document.getElementById('stat-last-date').textContent = appData.summary.lastDisposalDate || '-';
       document.getElementById('stat-month-boxes').textContent = `${totalBoxes.toFixed(1)} 박스`;
+      document.getElementById('recordCount').textContent = `총 ${filteredGroups.length}일`;
 
       const recList = document.getElementById('recordsList');
-      if (filtered.length === 0) {
+      if (filteredGroups.length === 0) {
         recList.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center text-sm text-slate-400">해당 조건의 기록이 없습니다.</div>';
       } else {
-        recList.innerHTML = filtered.map(r => {
-          const extraParts = [];
-          if (r.waterAmount) extraParts.push(`물량 ${esc(r.waterAmount)}`);
-          if (r.flour1 || r.flour2) extraParts.push(`밀가루 ${esc(r.flour1 || '-')}/${esc(r.flour2 || '-')}`);
-          if (r.doughWaterTemp !== '') extraParts.push(`반죽물 ${esc(r.doughWaterTemp)}°C`);
-          if (r.fwdRev) extraParts.push(`전/후진 ${esc(r.fwdRev)}`);
-          if (r.tempEnd !== '' || r.humEnd !== '') extraParts.push(`끝 ${esc(r.tempEnd !== '' ? r.tempEnd + '°C' : '-')}/${esc(r.humEnd !== '' ? r.humEnd + '%' : '-')}`);
-          const safeUrl = (r.photoUrl && /^https?:\/\//i.test(r.photoUrl)) ? esc(r.photoUrl) : '';
+        recList.innerHTML = filteredGroups.map(g => {
+          const isOpen = expandedDates.has(g.key);
+          const itemSummary = g.items
+            .map(it => `<span class="text-indigo-300 font-semibold">${esc(it.item)}</span> <span class="text-slate-300">${esc(it.boxes || 0)}</span>`)
+            .join('<span class="text-slate-600 mx-1">·</span>');
+          const defectBadge = g.defectKg > 0
+            ? `<span class="px-2 py-0.5 rounded-md bg-rose-950/80 border border-rose-500/40 text-rose-300 text-[11px] font-bold">불량 ${esc(g.defectKg)}kg</span>`
+            : '';
+          const qualityText = (g.qualityAm || g.qualityPm)
+            ? `<span class="px-2 py-0.5 rounded-md bg-emerald-950/70 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">${esc(g.qualityAm || '-')}/${esc(g.qualityPm || '-')}</span>`
+            : '';
 
           return `
-            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
-              <div class="flex items-center justify-between text-sm">
-                <span class="font-bold text-slate-100">${esc(r.date)} (${esc(r.dayOfWeek || '-')})</span>
-                <span class="text-indigo-300 font-semibold">${esc(r.item || '-')}</span>
-              </div>
-              <div class="flex items-center justify-between text-xs text-slate-300">
-                <span>${esc(r.plates || 0)}판 / ${esc(r.boxes || 0)}박스</span>
-                <span class="text-rose-400 font-semibold">불량 ${esc(r.defectKg || 0)}kg</span>
-                <span>품질 ${esc(r.qualityAm || '-')}/${esc(r.qualityPm || '-')}</span>
-              </div>
-              ${extraParts.length ? `<p class="text-[11px] text-slate-400">${extraParts.join(' · ')}</p>` : ''}
-              ${r.specialNote ? `<p class="text-xs text-amber-300/90">특이사항: ${esc(r.specialNote)}</p>` : ''}
-              ${r.memo ? `<p class="text-xs text-slate-400">메모: ${esc(r.memo)}</p>` : ''}
-              ${safeUrl ? `<a href="${safeUrl}" target="_blank" class="inline-block text-xs text-sky-400 underline pt-0.5">원본 사진 보기</a>` : ''}
+            <div class="bg-slate-900 border ${isOpen ? 'border-indigo-500/60' : 'border-slate-800'} rounded-xl overflow-hidden transition-colors">
+              <button type="button" onclick="toggleBoard('${esc(g.key)}')" class="w-full px-3.5 py-3 flex flex-wrap items-center justify-between gap-2 text-left hover:bg-slate-800/50">
+                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
+                  <span class="font-bold text-sm text-slate-100 shrink-0">${esc(g.date)} (${esc(shortDay(g.dayOfWeek))})</span>
+                  <span class="text-xs truncate">${itemSummary} <span class="text-slate-500">박스</span></span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+                  ${defectBadge}
+                  ${qualityText}
+                  <span class="text-slate-400 text-xs ml-1 transition-transform ${isOpen ? 'rotate-180' : ''}">▼</span>
+                </div>
+              </button>
+              ${isOpen ? buildWhiteboardHtml(g) : ''}
             </div>
           `;
         }).join('');
