@@ -286,6 +286,9 @@
     let isFilterInitialized = false;
 
     renderItemRows([{}]);
+    if (new URLSearchParams(window.location.search).get('tab') === 'history') {
+      switchTab('history');
+    }
 
     function esc(str) {
       return String(str ?? '')
@@ -488,9 +491,6 @@
         alert('구글 시트에 저장되었습니다.');
         e.target.reset();
         renderItemRows([{}]);
-        if (new URLSearchParams(window.location.search).get('tab') === 'history') {
-      switchTab('history');
-    }
         selectedBase64 = '';
         document.getElementById('photoInput').value = '';
         document.getElementById('previewWrap').classList.add('hidden');
