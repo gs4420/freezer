@@ -59,15 +59,15 @@
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="text-xs text-slate-400">판수</label>
-            <input name="plates" type="number" step="0.1" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <input name="plates" type="number" step="any" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
           </div>
           <div>
             <label class="text-xs text-slate-400">박스수</label>
-            <input name="boxes" type="number" step="0.1" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <input name="boxes" type="number" step="any" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
           </div>
           <div>
             <label class="text-xs text-rose-400 font-semibold">불량(파지 kg)</label>
-            <input name="defectKg" type="number" step="0.1" class="w-full mt-1 bg-slate-800 border border-rose-500/50 rounded-lg px-2 py-1.5 text-sm" />
+            <input name="defectKg" type="number" step="any" class="w-full mt-1 bg-slate-800 border border-rose-500/50 rounded-lg px-2 py-1.5 text-sm" />
           </div>
         </div>
       </div>
@@ -77,19 +77,19 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-xs text-slate-400">온도 시작 (°C)</label>
-            <input name="tempStart" type="number" step="0.1" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <input name="tempStart" type="number" step="any" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
           </div>
           <div>
             <label class="text-xs text-slate-400">온도 중간 (°C)</label>
-            <input name="tempMid" type="number" step="0.1" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <input name="tempMid" type="number" step="any" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
           </div>
           <div>
             <label class="text-xs text-slate-400">습도 시작 (%)</label>
-            <input name="humStart" type="number" step="0.1" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <input name="humStart" type="number" step="any" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
           </div>
           <div>
             <label class="text-xs text-slate-400">습도 중간 (%)</label>
-            <input name="humMid" type="number" step="0.1" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <input name="humMid" type="number" step="any" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
           </div>
         </div>
       </div>
@@ -221,7 +221,7 @@
       </div>
       <div>
         <label class="text-xs text-slate-400">폐기량 (kg)</label>
-        <input id="dispAmount" type="number" step="0.1" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        <input id="dispAmount" type="number" step="any" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
       </div>
       <div>
         <label class="text-xs text-slate-400">비고 (선택)</label>
@@ -291,7 +291,8 @@
 
         const form = document.getElementById('recordForm');
         Object.keys(json.data).forEach(k => {
-          if (form.elements[k]) form.elements[k].value = json.data[k] ?? '';
+          const el = form.elements.namedItem(k);
+if (el) el.value = json.data[k] ?? '';
         });
         console.log('AI 응답:', json.data);
         msg.textContent = 'AI 분석 완료! 내용 확인 후 저장해 주세요.';
