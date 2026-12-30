@@ -287,7 +287,7 @@
       <div class="flex items-center justify-between gap-2">
         <h3 id="photoModalTitle" class="text-sm font-bold text-sky-300">원본 현황판 사진</h3>
         <div class="flex items-center gap-2">
-          <a id="photoExternalLink" href="#" target="_blank" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-sky-400 font-semibold">새 창으로 크게 보기 ↗</a>
+          
           <button type="button" onclick="closePhotoModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">닫기</button>
         </div>
       </div>
@@ -1083,7 +1083,7 @@ function openPhotoModal(url, dateStr) {
       const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
       const previewUrl = match ? `https://drive.google.com/file/d/${match[1]}/preview` : url;
       document.getElementById('photoModalTitle').textContent = `${dateStr || ''} 원본 현황판 사진`;
-      document.getElementById('photoExternalLink').href = url;
+      
       document.getElementById('photoFrame').src = previewUrl;
       document.getElementById('photoModal').classList.remove('hidden');
     }
