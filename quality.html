@@ -184,9 +184,14 @@
         </div>
       </div>
 
-      <button id="saveBtn" type="submit" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-base">
-        구글 시트에 저장하기
-      </button>
+      <div class="flex gap-2">
+  <button id="saveBtn" type="submit" class="flex-1 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-base">
+    구글 시트에 저장하기
+  </button>
+  <button id="deleteBtn" type="button" onclick="deleteRecord()" class="hidden px-4 py-3.5 rounded-xl bg-rose-700 hover:bg-rose-600 font-bold text-base">
+    삭제
+  </button>
+</div>
     </form>
   </main>
 
