@@ -205,5 +205,41 @@
       </a>
     </div>
   </div>
+  <script>
+(function () {
+  if (!window.history || !window.history.pushState) return;
+  let exitArmed = false;
+  let armTimer = null;
+
+  history.pushState({ hanolHome: true }, '', location.href);
+
+  function showToast(msg) {
+    const prev = document.getElementById('hanolBackToast');
+    if (prev) prev.remove();
+    const el = document.createElement('div');
+    el.id = 'hanolBackToast';
+    el.textContent = msg;
+    el.style.cssText =
+      'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);' +
+      'background:#0f172a;color:#fff;border:1px solid #475569;' +
+      'padding:10px 16px;border-radius:999px;font-size:13px;z-index:9999;';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2000);
+  }
+
+  window.addEventListener('popstate', function () {
+    if (exitArmed) {
+      window.close();
+      showToast('앱을 종료하려면 홈 버튼이나 최근 앱에서 닫아주세요.');
+      return;
+    }
+    exitArmed = true;
+    history.pushState({ hanolHome: true }, '', location.href);
+    showToast('한 번 더 누르면 종료됩니다');
+    clearTimeout(armTimer);
+    armTimer = setTimeout(() => { exitArmed = false; }, 2000);
+  });
+})();
+</script>
 </body>
 </html>
