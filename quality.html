@@ -8,7 +8,7 @@
 </head>
 <body class="bg-[#f4f6f4] text-slate-900 min-h-screen pb-24">
   <!-- 상단 헤더 -->
-  <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm px-4 py-3 flex items-center justify-between">
+  <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 border-t-4 border-t-[#4f6d2d] shadow-sm px-4 py-3 flex items-center justify-between">
     <a href="index.html" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-sm font-semibold inline-flex items-center gap-1.5">🏠 <span>홈</span></a>
     <h1 class="text-lg font-bold tracking-tight">생산 관리 현황</h1>
     <button type="button" onclick="refreshPage()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-semibold">새로고침</button>
@@ -257,21 +257,21 @@
 
     <!-- 요약 카드 -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-      <div class="bg-sky-50 border border-sky-200 shadow-sm rounded-2xl p-3.5">
+      <div class="bg-white border border-slate-200 border-l-4 border-l-sky-500 shadow-sm rounded-2xl p-3.5">
         <p class="text-xs text-sky-700">조회 조건 생산량</p>
         <p id="stat-month-boxes" class="text-lg font-bold text-sky-700 mt-1">0 박스</p>
         <p id="stat-month-sub" class="text-[11px] text-sky-700/80 mt-0.5">0판 · 0일 · 불량 0kg</p>
       </div>
-      <div class="bg-rose-50 border border-rose-200 shadow-sm rounded-2xl p-3.5">
+      <div class="bg-white border border-slate-200 border-l-4 border-l-rose-500 shadow-sm rounded-2xl p-3.5">
         <p class="text-xs text-rose-600">현재 파지 누적</p>
         <p id="stat-current-defect" class="text-2xl font-extrabold text-rose-600 mt-1">0 kg</p>
       </div>
-      <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5">
+      <div class="bg-white border border-slate-200 border-l-4 border-l-indigo-500 shadow-sm rounded-2xl p-3.5">
         <p class="text-xs text-indigo-700">총 폐기 처리량</p>
         <p id="stat-total-disposed" class="text-2xl font-extrabold text-indigo-700 mt-1">0 kg</p>
         <p id="stat-total-cost" class="text-xs font-semibold text-indigo-600 mt-0.5">누적 0원</p>
       </div>
-      <button type="button" onclick="openDisposalHistoryModal()" class="text-left bg-emerald-50 hover:bg-emerald-100/80 active:scale-[0.99] border border-emerald-200 shadow-sm rounded-2xl p-3.5 transition cursor-pointer">
+      <button type="button" onclick="openDisposalHistoryModal()" class="text-left bg-white hover:bg-emerald-50/50 active:scale-[0.99] border border-slate-200 border-l-4 border-l-emerald-600 shadow-sm rounded-2xl p-3.5 transition cursor-pointer">
         <div class="flex items-center justify-between gap-1">
           <p class="text-xs text-emerald-700">최종 폐기일</p>
           <span class="text-[11px] text-emerald-600">이력 ↗</span>
@@ -999,15 +999,23 @@
 
         const totalBoxes = g.items.reduce((s, it) => s + (Number(it.boxes) || 0), 0);
         const totalPlates = g.items.reduce((s, it) => s + (Number(it.plates) || 0), 0);
-        const subText = g.defectKg > 0
-          ? `${fmtNum(totalBoxes)}박스 · <span class="text-rose-600">파지 ${esc(g.defectKg)}kg</span>`
-          : (totalPlates > 0 ? `${fmtNum(totalPlates)}판 · ${fmtNum(totalBoxes)}박스` : `${fmtNum(totalBoxes)}박스`);
+        const hasDefect = g.defectKg > 0;
+        const barClass = hasDefect ? 'border-l-rose-500' : (totalBoxes > 0 ? 'border-l-[#4f6d2d]' : 'border-l-slate-300');
+        const badgeHtml = hasDefect
+          ? `<span class="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200">파지 ${esc(g.defectKg)}</span>`
+          : `<span class="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#eef4e8] text-[#4f6d2d] border border-[#c7d9b5]">생산</span>`;
+        const subText = totalPlates > 0
+          ? `${fmtNum(totalPlates)}판 · ${fmtNum(totalBoxes)}박스`
+          : `${fmtNum(totalBoxes)}박스`;
 
         return `
           <button type="button" onclick="openDetailModal('${esc(g.date)}')"
-            class="text-left rounded-xl border border-slate-200 hover:border-indigo-500 active:scale-[0.98] p-2.5 space-y-1 transition bg-white shadow-sm">
-            <div class="text-xs font-bold text-slate-900 truncate">${esc(formatCardDate(g.date, g.dayOfWeek))}</div>
-            <div class="text-[11px] text-slate-700 truncate">${esc(itemText)}</div>
+            class="text-left rounded-xl border border-slate-200 border-l-4 ${barClass} hover:border-indigo-400 active:scale-[0.98] p-2.5 space-y-1 transition bg-white shadow-sm">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold text-slate-900 truncate">${esc(formatCardDate(g.date, g.dayOfWeek))}</span>
+              ${badgeHtml}
+            </div>
+            <div class="text-[11px] font-medium text-slate-700 truncate">${esc(itemText)}</div>
             <div class="text-[10px] text-slate-500 truncate">${subText}</div>
           </button>
         `;
