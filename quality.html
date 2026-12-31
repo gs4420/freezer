@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>생산 관리 현황</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-24">
   <!-- 상단 헤더 -->
@@ -185,13 +185,13 @@
       </div>
 
       <div class="flex gap-2">
-  <button id="saveBtn" type="submit" class="flex-1 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-base">
-    구글 시트에 저장하기
-  </button>
-  <button id="deleteBtn" type="button" onclick="deleteRecord()" class="hidden px-4 py-3.5 rounded-xl bg-rose-700 hover:bg-rose-600 font-bold text-base">
-    삭제
-  </button>
-</div>
+        <button id="saveBtn" type="submit" class="flex-1 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-base">
+          구글 시트에 저장하기
+        </button>
+        <button id="deleteBtn" type="button" onclick="deleteRecord()" class="hidden px-4 py-3.5 rounded-xl bg-rose-700 hover:bg-rose-600 font-bold text-base">
+          삭제
+        </button>
+      </div>
     </form>
   </main>
 
@@ -292,7 +292,6 @@
       <div class="flex items-center justify-between gap-2">
         <h3 id="photoModalTitle" class="text-sm font-bold text-sky-300">원본 사진</h3>
         <div class="flex items-center gap-2">
-          
           <button type="button" onclick="closePhotoModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">닫기</button>
         </div>
       </div>
@@ -301,6 +300,7 @@
       </div>
     </div>
   </div>
+
   <!-- 파지 폐기 모달 -->
   <div id="disposalModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-sm space-y-3">
@@ -329,7 +329,7 @@
   </div>
 
   <script>
-    const SCRIPT_URL ='https://script.google.com/macros/s/AKfycbw4VlsYM8P4_GHxC1tu_NTyEgzFgdetZJwvdbVNnmyPMePyKFyjbaJrvtGYo93cPXHV/exec';
+    const SCRIPT_URL = '[https://script.google.com/macros/s/AKfycbw4VlsYM8P4_GHxC1tu_NTyEgzFgdetZJwvdbVNnmyPMePyKFyjbaJrvtGYo93cPXHV/exec](https://script.google.com/macros/s/AKfycbw4VlsYM8P4_GHxC1tu_NTyEgzFgdetZJwvdbVNnmyPMePyKFyjbaJrvtGYo93cPXHV/exec)';
 
     let selectedBase64 = '';
     let selectedMime = 'image/jpeg';
@@ -484,7 +484,8 @@
 
       const saveBtn = document.getElementById('saveBtn');
       saveBtn.textContent = '수정 내용 저장하기';
-      saveBtn.className = 'w-full py-3.5 rounded-xl bg-amber-600 hover:bg-amber-500 font-bold text-base';
+      saveBtn.className = 'flex-1 py-3.5 rounded-xl bg-amber-600 hover:bg-amber-500 font-bold text-base';
+      document.getElementById('deleteBtn').classList.remove('hidden');
 
       switchTab('upload');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -505,7 +506,8 @@
 
       const saveBtn = document.getElementById('saveBtn');
       saveBtn.textContent = '구글 시트에 저장하기';
-      saveBtn.className = 'w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-base';
+      saveBtn.className = 'flex-1 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-base';
+      document.getElementById('deleteBtn').classList.add('hidden');
     }
 
     function switchTab(tab) {
@@ -584,9 +586,12 @@
 
     async function saveRecord(e) {
       e.preventDefault();
+      const wasUpdate = editMode;
       const btn = document.getElementById('saveBtn');
+      const delBtn = document.getElementById('deleteBtn');
       btn.disabled = true;
-      btn.textContent = editMode ? '수정 저장 중...' : '저장 중...';
+      delBtn.disabled = true;
+      btn.textContent = wasUpdate ? '수정 저장 중...' : '저장 중...';
 
       const formData = new FormData(e.target);
       const data = Object.fromEntries(formData.entries());
@@ -608,21 +613,54 @@
             data,
             imageBase64: selectedBase64,
             mimeType: selectedMime,
-            mode: editMode ? 'update' : 'create',
+            mode: wasUpdate ? 'update' : 'create',
             originalDate: editingOriginalDate
           })
         });
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || '저장 실패');
 
-        alert(editMode ? '수정 내용이 저장되었습니다.' : '구글 시트에 저장되었습니다.');
         cancelEdit();
+        alert(wasUpdate ? '수정 내용이 저장되었습니다.' : '구글 시트에 저장되었습니다.');
         switchTab('history');
       } catch (err) {
         alert('저장 오류: ' + err.message);
       } finally {
         btn.disabled = false;
+        delBtn.disabled = false;
         btn.textContent = editMode ? '수정 내용 저장하기' : '구글 시트에 저장하기';
+      }
+    }
+
+    async function deleteRecord() {
+      if (!editMode || !editingOriginalDate) return;
+      const targetDate = editingOriginalDate;
+      if (!confirm(`${targetDate} 기록을 구글 시트에서 삭제할까요?`)) return;
+
+      const btn = document.getElementById('saveBtn');
+      const delBtn = document.getElementById('deleteBtn');
+      btn.disabled = true;
+      delBtn.disabled = true;
+      delBtn.textContent = '삭제 중...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'deleteRecord', date: targetDate })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || '삭제 실패');
+
+        expandedDates.delete(targetDate);
+        cancelEdit();
+        alert(`${targetDate} 기록이 삭제되었습니다.`);
+        switchTab('history');
+      } catch (err) {
+        alert('삭제 오류: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        delBtn.disabled = false;
+        delBtn.textContent = '삭제';
       }
     }
 
@@ -1047,7 +1085,6 @@
           const defectBadge = g.defectKg > 0
             ? `<span class="px-2 py-0.5 rounded-md bg-rose-950/80 border border-rose-500/40 text-rose-300 text-[11px] font-bold">불량 ${esc(g.defectKg)}kg</span>`
             : '';
-          
 
           return `
             <div class="bg-slate-900 border ${isOpen ? 'border-indigo-500/60' : 'border-slate-800'} rounded-xl overflow-hidden transition-colors">
@@ -1058,7 +1095,6 @@
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0 ml-auto">
                   ${defectBadge}
-                  
                   <span class="text-slate-400 text-xs ml-1 transition-transform ${isOpen ? 'rotate-180' : ''}">▼</span>
                 </div>
               </button>
@@ -1082,11 +1118,11 @@
     function closeDisposalHistoryModal() {
       document.getElementById('disposalHistoryModal').classList.add('hidden');
     }
-function openPhotoModal(url, dateStr) {
+
+    function openPhotoModal(url, dateStr) {
       const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      const previewUrl = match ? `https://drive.google.com/file/d/${match[1]}/preview` : url;
+      const previewUrl = match ? `[https://drive.google.com/file/d/$](https://drive.google.com/file/d/$){match[1]}/preview` : url;
       document.getElementById('photoModalTitle').textContent = `${dateStr || ''} 원본 사진`;
-      
       document.getElementById('photoFrame').src = previewUrl;
       document.getElementById('photoModal').classList.remove('hidden');
     }
@@ -1095,6 +1131,7 @@ function openPhotoModal(url, dateStr) {
       document.getElementById('photoModal').classList.add('hidden');
       document.getElementById('photoFrame').src = '';
     }
+
     function openDisposalModal() {
       document.getElementById('dispDate').value = getLocalToday();
       document.getElementById('dispAmount').value = appData.summary.currentDefectKg || 0;
