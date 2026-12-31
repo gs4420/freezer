@@ -533,7 +533,7 @@
         repairs: [],
         inventory: []
       };
-    }    
+    }
 
     function loadGasUrl() {
       const saved = localStorage.getItem(GAS_URL_KEY);
@@ -544,10 +544,6 @@
     function todayISO() {
       const d = new Date();
       return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    }
-
-    function nowTimeStr() {
-      return new Date().toTimeString().slice(0, 8);
     }
 
     function toDateStr(val) {
@@ -671,7 +667,6 @@
         }
       };
 
-      (existingData?.equipments || []).forEach(e => registerEq(e.name, e.category, e.id, e.created_at));
       eqRaw.forEach(e => registerEq(e.name, e.category, e.id, e.created_at));
 
       const repairs = repairsRaw.map((r, idx) => {
@@ -679,7 +674,6 @@
         const prev = prevRepMap.get(id);
         const rawEq = r.equipment || r.facility || '공통';
         const mapped = mapLegacyEquipment(rawEq);
-        registerEq(mapped.name, mapped.category);
         const { beforePhotos, afterPhotos } = unpackRepairPhotos(r);
         return {
           id,
@@ -702,7 +696,6 @@
         const prev = prevInvMap.get(id);
         const qty = Math.max(0, Number(item.qty || 0));
         const mapped = mapLegacyEquipment(item.equipment || item.facility || '공통');
-        registerEq(mapped.name, mapped.category);
         return {
           id,
           regDate: toDateStr(item.regDate ?? item.reg_date) || todayISO(),
@@ -721,10 +714,6 @@
           photo: String(item.photo ?? item.photo_data ?? '')
         };
       });
-
-      if (eqMap.size === 0) {
-        getDefaultData().equipments.forEach(e => registerEq(e.name, e.category, e.id, e.created_at));
-      }
 
       return { equipments: [...eqMap.values()], repairs, inventory };
     }
@@ -770,7 +759,7 @@
 
     function loadData() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('hanol_repair_inventory_v2');
+        const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) return normalizeData(JSON.parse(raw));
       } catch (e) {
         console.error('로컬 데이터 읽기 오류:', e);
@@ -874,8 +863,8 @@
         if (json?.ok === false) throw new Error(json.error || '응답 오류');
 
         const nextData = normalizeData(json, state.data);
-        const sheetEmpty = nextData.repairs.length === 0 && nextData.inventory.length === 0;
-        const localHas = state.data.repairs.length > 0 || state.data.inventory.length > 0;
+        const sheetEmpty = nextData.equipments.length === 0 && nextData.repairs.length === 0 && nextData.inventory.length === 0;
+        const localHas = state.data.equipments.length > 0 || state.data.repairs.length > 0 || state.data.inventory.length > 0;
         if (keepLocalIfSheetEmpty && sheetEmpty && localHas) return;
 
         state.data = nextData;
@@ -916,11 +905,10 @@
 
     function populateSelects() {
       document.getElementById('newEquipCategory').innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
-      const eqOpts = state.data.equipments
-        .slice()
-        .sort((a, b) => a.name.localeCompare(b.name, 'ko'))
-        .map(e => `<option value="${escapeHtml(e.name)}">${escapeHtml(e.category)} · ${escapeHtml(e.name)}</option>`)
-        .join('');
+      const list = state.data.equipments.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      const eqOpts = list.length > 0
+        ? list.map(e => `<option value="${escapeHtml(e.name)}">${escapeHtml(e.category)} · ${escapeHtml(e.name)}</option>`).join('')
+        : `<option value="공통">공통 (설비 미등록)</option>`;
       document.getElementById('repEquipment').innerHTML = eqOpts;
       document.getElementById('invEquipment').innerHTML = eqOpts;
     }
@@ -1007,14 +995,13 @@
       return filtered;
     }
 
-    // 1번 탭: 설비별 3열 카드 (대분류 색띠 + 최근 정비일 / 설비명 / 최근 제목)
     function renderEquipmentCards() {
       const listEl = document.getElementById('equipmentCardList');
       const cards = buildEquipmentCards();
       document.getElementById('repairFilteredCount').textContent = cards.length;
 
       if (cards.length === 0) {
-        listEl.innerHTML = `<div class="col-span-3 card-surface p-7 text-center text-sm text-slate-500">등록된 설비가 없습니다.</div>`;
+        listEl.innerHTML = `<div class="col-span-3 card-surface p-7 text-center text-sm text-slate-500">등록된 설비가 없습니다. <strong>+ 새 설비 등록</strong>으로 추가하세요.</div>`;
         return;
       }
 
@@ -1034,7 +1021,6 @@
       }).join('');
     }
 
-    // 설비 상세 팝업: 해당 설비의 수리·점검 이력 누적 보기
     window.openEquipDetail = function (eqName) {
       state.activeEquipName = eqName;
       const cat = getEquipmentCategory(eqName);
@@ -1102,7 +1088,6 @@
       openModal('equipDetailModal');
     };
 
-    // 부품 묶음
     function groupInventoryByName(list) {
       const map = new Map();
       list.forEach(item => {
@@ -1258,7 +1243,7 @@
       document.getElementById('repDate').value = toDateStr(r.date) || todayISO();
       const eqSelect = document.getElementById('repEquipment');
       eqSelect.value = r.equipment;
-      eqSelect.disabled = true; // 설비명 고정
+      eqSelect.disabled = true;
       document.getElementById('repStatus').value = r.status || '조치완료';
       document.getElementById('repWorker').value = r.worker || '';
       document.getElementById('repTitle').value = r.title || '';
