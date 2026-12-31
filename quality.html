@@ -18,11 +18,11 @@
   <div class="max-w-4xl mx-auto px-4 pt-4">
     <div class="grid grid-cols-2 gap-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
       <button id="tab-upload" type="button" onclick="switchTab('upload')" class="py-2 rounded-lg text-sm font-bold bg-indigo-600 text-white">일지 등록</button>
-      <button id="tab-history" type="button" onclick="switchTab('history')" class="py-2 rounded-lg text-sm font-bold text-slate-400">지난 일지 &amp; 파지</button>
+      <button id="tab-history" type="button" onclick="switchTab('history')" class="py-2 rounded-lg text-sm font-bold text-slate-400">데이터 조회 &amp; 파지</button>
     </div>
   </div>
 
-  <!-- 탭 1: 사진 등록 / 수정 -->
+  <!-- 탭 1: 일지 등록 (사진 업로드 + 3열 기록 카드 / 필요 시 입력 폼 표시) -->
   <main id="section-upload" class="max-w-4xl mx-auto px-4 pt-4 space-y-4">
     <!-- 수정 모드 알림 배너 -->
     <div id="editBanner" class="hidden bg-amber-950/60 border border-amber-500/50 rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
@@ -33,28 +33,60 @@
       <button type="button" onclick="cancelEdit()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 shrink-0">수정 취소</button>
     </div>
 
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-      <label class="block w-full text-center py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold cursor-pointer">
-        현황표 사진 촬영 / 업로드
-        <input id="photoInput" type="file" accept="image/*" class="hidden" onchange="handlePhotoSelected(event)" />
-      </label>
-      <div id="previewWrap" class="hidden space-y-2">
-        <img id="photoPreview" class="w-full rounded-xl border border-slate-700 max-h-56 object-contain bg-black" />
-        <button id="analyzeBtn" type="button" onclick="analyzePhoto()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">
-          AI로 손글씨 자동 읽기
-        </button>
-      </div>
-      <p id="statusMsg" class="text-xs text-slate-400 text-center"></p>
+    <!-- 신규 입력 모드 알림 배너 -->
+    <div id="newFormBanner" class="hidden bg-indigo-950/50 border border-indigo-500/40 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
+      <p class="text-xs text-indigo-200 font-semibold">입력 폼이 열려 있습니다. 내용 확인 후 저장하세요.</p>
+      <button type="button" onclick="cancelEdit()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 shrink-0">입력 닫기</button>
     </div>
 
-    <!-- 입력/검수 폼 -->
-    <form id="recordForm" class="space-y-4" onsubmit="saveRecord(event)">
+    <!-- 상단 사진 촬영/업로드 + 직접 입력 버튼 -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex gap-2">
+        <label class="flex-1 text-center py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold cursor-pointer text-sm sm:text-base">
+          현황표 사진 촬영 / 업로드
+          <input id="photoInput" type="file" accept="image/*" class="hidden" onchange="handlePhotoSelected(event)" />
+        </label>
+        <button id="manualBtn" type="button" onclick="openManualForm()" class="px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold text-slate-200 shrink-0">
+          직접 입력
+        </button>
+      </div>
+
+      <div id="previewWrap" class="hidden space-y-2">
+        <img id="photoPreview" class="w-full rounded-xl border border-slate-700 max-h-56 object-contain bg-black" />
+        <div class="flex gap-2">
+          <button id="analyzeBtn" type="button" onclick="analyzePhoto()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">
+            AI로 손글씨 자동 읽기
+          </button>
+          <button type="button" onclick="clearSelectedPhoto()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 shrink-0">
+            사진 취소
+          </button>
+        </div>
+      </div>
+      <p id="statusMsg" class="hidden text-xs text-slate-400 text-center"></p>
+    </div>
+
+    <!-- 앨범형 3열 최근 기록 카드 (기본 표시, 입력 폼 열리면 숨김) -->
+    <section id="albumSection" class="space-y-2.5">
+      <div class="flex items-center justify-between px-0.5">
+        <h2 class="text-sm font-bold text-slate-200">등록된 일지 <span class="text-xs font-normal text-slate-400">(누르면 상세 보기)</span></h2>
+        <span id="albumCount" class="text-xs text-slate-400"></span>
+      </div>
+      <div id="albumGrid" class="grid grid-cols-3 gap-2">
+        <div class="col-span-3 rounded-xl border border-slate-800 p-6 text-center text-xs text-slate-400">기록을 불러오는 중...</div>
+      </div>
+      <button id="albumMoreBtn" type="button" onclick="showMoreAlbum()" class="hidden w-full py-2.5 rounded-xl border border-slate-700 hover:border-slate-500 text-xs font-semibold text-slate-300">
+        이전 기록 더 보기
+      </button>
+    </section>
+
+    <!-- 입력/검수 폼 (기본 숨김: AI 분석 완료 / 직접 입력 / 수정 시 표시) -->
+    <form id="recordForm" class="hidden space-y-4" onsubmit="saveRecord(event)">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
         <h2 class="text-sm font-bold text-indigo-300">기본 정보 및 제품별 기록</h2>
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="text-xs text-slate-400">날짜</label>
-            <input name="date" type="date" required class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <input name="date" type="date" required onchange="syncDayOfWeek(this.value)" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
           </div>
           <div>
             <label class="text-xs text-slate-400">요일</label>
@@ -195,7 +227,7 @@
     </form>
   </main>
 
-  <!-- 탭 2: 지난 기록 & 파지 폐기 현황 -->
+  <!-- 탭 2: 데이터 조회 · 집계 & 파지 폐기 현황 -->
   <main id="section-history" class="hidden max-w-4xl mx-auto px-4 pt-4 space-y-4">
     <!-- 조회 필터 (연도 / 월 / 품목 / 검색어) -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -227,7 +259,8 @@
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
       <div class="bg-sky-950/40 border border-sky-500/40 rounded-2xl p-3.5">
         <p class="text-xs text-sky-300">조회 조건 생산량</p>
-        <p id="stat-month-boxes" class="text-lg font-bold text-sky-300 mt-1.5">0 박스</p>
+        <p id="stat-month-boxes" class="text-lg font-bold text-sky-300 mt-1">0 박스</p>
+        <p id="stat-month-sub" class="text-[11px] text-sky-200/75 mt-0.5">0판 · 0일 · 불량 0kg</p>
       </div>
       <div class="bg-rose-950/50 border border-rose-500/40 rounded-2xl p-3.5">
         <p class="text-xs text-rose-300">현재 파지 누적</p>
@@ -255,13 +288,31 @@
       </button>
     </div>
 
-    <!-- 일별 기록 목록 (클릭 시 현황판 펼침) -->
+    <!-- 품목별 생산 집계 -->
     <section class="space-y-2">
       <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-slate-200">일별 생산•품질관리 기록<br> <span class="text-xs font-normal text-slate-400">(날짜를 누르면 현황판이 펼쳐집니다)</span></h2>
+        <h2 class="text-sm font-bold text-slate-200">품목별 생산 집계</h2>
+        <span id="itemSummaryCount" class="text-xs text-slate-400"></span>
+      </div>
+      <div id="itemSummaryWrap" class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden"></div>
+    </section>
+
+    <!-- 월별 생산·불량 집계 -->
+    <section class="space-y-2">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-200">월별 생산·불량 집계</h2>
+        <span id="monthSummaryCount" class="text-xs text-slate-400"></span>
+      </div>
+      <div id="monthSummaryWrap" class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden"></div>
+    </section>
+
+    <!-- 조회 조건 일치 일자 (간단 표 · 클릭 시 상세 팝업) -->
+    <section class="space-y-2">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-200">조회 결과 내역 <span class="text-xs font-normal text-slate-400">(행 클릭 시 상세 팝업)</span></h2>
         <span id="recordCount" class="text-xs text-slate-400"></span>
       </div>
-      <div id="recordsList" class="space-y-2.5"></div>
+      <div id="queryResultTable" class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden"></div>
     </section>
 
     <!-- 폐기 이력 -->
@@ -270,6 +321,21 @@
       <div id="disposalsList" class="space-y-2"></div>
     </section>
   </main>
+
+  <!-- 상세 현황판 팝업 모달 (3열 카드 / 조회 결과 클릭 시) -->
+  <div id="detailModal" onclick="if (event.target === this) closeDetailModal()" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 id="detailModalTitle" class="text-sm sm:text-base font-bold text-slate-100">상세 기록</h3>
+          <p id="detailModalSub" class="text-[11px] text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeDetailModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">닫기</button>
+      </div>
+      <div id="detailModalBody" class="overflow-y-auto flex-1"></div>
+      <div id="detailModalFooter" class="px-4 py-3 border-t border-slate-800 bg-slate-900/95 flex flex-wrap items-center justify-end gap-2 shrink-0"></div>
+    </div>
+  </div>
 
   <!-- 지난 폐기 이력 팝업 모달 -->
   <div id="disposalHistoryModal" onclick="if (event.target === this) closeDisposalHistoryModal()" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
@@ -286,14 +352,12 @@
     </div>
   </div>
 
-  <!-- 원본 현황판 사진 팝업 모달 -->
-  <div id="photoModal" onclick="if (event.target === this) closePhotoModal()" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
+  <!-- 원본 현황판 사진 팝업 모달 (상세 모달 위에 표시되도록 z-[60]) -->
+  <div id="photoModal" onclick="if (event.target === this) closePhotoModal()" class="hidden fixed inset-0 z-[60] bg-black/85 flex items-center justify-center p-3">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 w-full max-w-3xl space-y-3">
       <div class="flex items-center justify-between gap-2">
         <h3 id="photoModalTitle" class="text-sm font-bold text-sky-300">원본 사진</h3>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="closePhotoModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">닫기</button>
-        </div>
+        <button type="button" onclick="closePhotoModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">닫기</button>
       </div>
       <div class="w-full h-[70vh] bg-black rounded-xl overflow-hidden border border-slate-800">
         <iframe id="photoFrame" class="w-full h-full border-0" allow="autoplay"></iframe>
@@ -302,7 +366,7 @@
   </div>
 
   <!-- 파지 폐기 모달 -->
-  <div id="disposalModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+  <div id="disposalModal" onclick="if (event.target === this) closeDisposalModal()" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-sm space-y-3">
       <h3 class="text-base font-bold">파지 폐기 처리</h3>
       <div>
@@ -334,18 +398,37 @@
     let selectedBase64 = '';
     let selectedMime = 'image/jpeg';
     let appData = { records: [], disposals: [], summary: { currentDefectKg: 0, totalDisposedKg: 0, totalDisposalCost: 0, lastDisposalDate: '-' } };
-    const expandedDates = new Set();
     let isFilterInitialized = false;
+    let albumLimit = 30;
+    let currentDetailDate = '';
 
-    // 수정 모드 상태
+    // 폼 / 수정 모드 상태
     let editMode = false;
     let editingOriginalDate = '';
     let editingPhotoUrl = '';
 
     renderItemRows([{}]);
+
+    // 초기 진입 시 탭 세팅 + 즉시 데이터 로드 (일지 등록 3열 카드 표시용)
     if (new URLSearchParams(window.location.search).get('tab') === 'history') {
       switchTab('history');
+    } else {
+      loadData();
     }
+
+    // ESC 키로 열려있는 모달 닫기 (최상위 사진 모달 우선)
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (!document.getElementById('photoModal').classList.contains('hidden')) {
+        closePhotoModal();
+      } else if (!document.getElementById('detailModal').classList.contains('hidden')) {
+        closeDetailModal();
+      } else if (!document.getElementById('disposalHistoryModal').classList.contains('hidden')) {
+        closeDisposalHistoryModal();
+      } else if (!document.getElementById('disposalModal').classList.contains('hidden')) {
+        closeDisposalModal();
+      }
+    });
 
     function esc(str) {
       return String(str ?? '')
@@ -361,8 +444,39 @@
       return s !== '' ? `${esc(s)}${suffix}` : '<span class="text-slate-600">-</span>';
     }
 
+    function fmtNum(n) {
+      const v = Number(n) || 0;
+      return Number(v.toFixed(1)).toLocaleString();
+    }
+
     function shortDay(dayStr) {
       return String(dayStr || '').replace('요일', '').trim() || '-';
+    }
+
+    function getKoreanDayOfWeek(dateStr) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const days = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+      return days[new Date(y, m - 1, d).getDay()] || '';
+    }
+
+    function syncDayOfWeek(dateStr) {
+      const form = document.getElementById('recordForm');
+      const dayEl = form.elements.namedItem('dayOfWeek');
+      const day = getKoreanDayOfWeek(dateStr);
+      if (dayEl && day) dayEl.value = day;
+    }
+
+    function formatCardDate(dateStr, dayStr) {
+      const d = shortDay(dayStr);
+      const dayPart = d !== '-' ? `(${d})` : '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        const curYear = String(new Date().getFullYear());
+        const [y, m, dd] = dateStr.split('-');
+        const datePart = (y === curYear) ? `${m}/${dd}` : `${y.slice(2)}/${m}/${dd}`;
+        return `${datePart}${dayPart}`;
+      }
+      return `${dateStr || '-'}${dayPart}`;
     }
 
     function getLocalToday() {
@@ -370,10 +484,48 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
+    function setStatusMsg(text) {
+      const el = document.getElementById('statusMsg');
+      el.textContent = text || '';
+      el.classList.toggle('hidden', !text);
+    }
+
     function refreshPage() {
       const url = new URL(window.location.href);
       url.searchParams.set('r', Date.now());
       window.location.replace(url.toString());
+    }
+
+    // 입력 폼 표시 / 숨김 (폼이 열리면 3열 앨범 목록은 숨겨 입력에 집중)
+    function setFormVisible(visible, isEdit = false) {
+      document.getElementById('recordForm').classList.toggle('hidden', !visible);
+      document.getElementById('albumSection').classList.toggle('hidden', visible);
+      document.getElementById('editBanner').classList.toggle('hidden', !(visible && isEdit));
+      document.getElementById('newFormBanner').classList.toggle('hidden', !(visible && !isEdit));
+    }
+
+    function openManualForm() {
+      if (editMode) cancelEdit();
+      const form = document.getElementById('recordForm');
+      const dateEl = form.elements.namedItem('date');
+      if (dateEl && !dateEl.value) {
+        const today = getLocalToday();
+        dateEl.value = today;
+        syncDayOfWeek(today);
+      }
+      setFormVisible(true, false);
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function clearSelectedPhoto() {
+      selectedBase64 = '';
+      document.getElementById('photoInput').value = '';
+      document.getElementById('previewWrap').classList.add('hidden');
+      if (editMode && editingPhotoUrl) {
+        setStatusMsg('기존 사진이 연결되어 있습니다. 새 사진을 올리지 않으면 기존 사진이 유지됩니다.');
+      } else {
+        setStatusMsg('');
+      }
     }
 
     function updateRowLabels() {
@@ -451,6 +603,8 @@
       const g = groups.find(item => item.date === dateStr);
       if (!g) return;
 
+      closeDetailModal();
+
       editMode = true;
       editingOriginalDate = g.date;
       editingPhotoUrl = g.photoUrl || '';
@@ -475,18 +629,18 @@
       selectedBase64 = '';
       document.getElementById('photoInput').value = '';
       document.getElementById('previewWrap').classList.add('hidden');
-      document.getElementById('statusMsg').textContent = editingPhotoUrl
+      setStatusMsg(editingPhotoUrl
         ? '기존 사진이 연결되어 있습니다. 새 사진을 올리지 않으면 기존 사진이 유지됩니다.'
-        : '';
+        : '');
 
       document.getElementById('editBannerTitle').textContent = `수정 모드: ${g.date} 기록`;
-      document.getElementById('editBanner').classList.remove('hidden');
 
       const saveBtn = document.getElementById('saveBtn');
       saveBtn.textContent = '수정 내용 저장하기';
       saveBtn.className = 'flex-1 py-3.5 rounded-xl bg-amber-600 hover:bg-amber-500 font-bold text-base';
       document.getElementById('deleteBtn').classList.remove('hidden');
 
+      setFormVisible(true, true);
       switchTab('upload');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -501,13 +655,14 @@
       selectedBase64 = '';
       document.getElementById('photoInput').value = '';
       document.getElementById('previewWrap').classList.add('hidden');
-      document.getElementById('statusMsg').textContent = '';
-      document.getElementById('editBanner').classList.add('hidden');
+      setStatusMsg('');
 
       const saveBtn = document.getElementById('saveBtn');
       saveBtn.textContent = '구글 시트에 저장하기';
       saveBtn.className = 'flex-1 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-base';
       document.getElementById('deleteBtn').classList.add('hidden');
+
+      setFormVisible(false, false);
     }
 
     function switchTab(tab) {
@@ -523,7 +678,13 @@
       const url = new URL(window.location.href);
       url.searchParams.set('tab', tab);
       history.replaceState(null, '', url);
-      if (!isUpload) loadData();
+      if (!isUpload) {
+        loadData();
+      } else if (appData.records.length === 0) {
+        loadData();
+      } else {
+        renderAlbum();
+      }
     }
 
     function handlePhotoSelected(e) {
@@ -536,7 +697,7 @@
         document.getElementById('photoPreview').src = result;
         document.getElementById('previewWrap').classList.remove('hidden');
         selectedBase64 = result.split(',')[1];
-        document.getElementById('statusMsg').textContent = '사진 준비 완료. [AI로 손글씨 자동 읽기]를 눌러주세요.';
+        setStatusMsg('사진 준비 완료. [AI로 손글씨 자동 읽기]를 눌러주세요.');
       };
       reader.readAsDataURL(file);
     }
@@ -544,9 +705,8 @@
     async function analyzePhoto() {
       if (!selectedBase64) return;
       const btn = document.getElementById('analyzeBtn');
-      const msg = document.getElementById('statusMsg');
       btn.disabled = true;
-      msg.textContent = '사진 분석 중입니다...';
+      setStatusMsg('사진 분석 중입니다...');
 
       try {
         const res = await fetch(SCRIPT_URL, {
@@ -576,9 +736,11 @@
           }]);
         }
 
-        msg.textContent = 'AI 분석 완료! 내용 확인 후 저장해 주세요.';
+        // 분석 완료 시 입력 폼 자동 펼침
+        setFormVisible(true, editMode);
+        setStatusMsg('AI 분석 완료! 아래 내용을 확인·수정한 뒤 저장해 주세요.');
       } catch (err) {
-        msg.textContent = '오류: ' + err.message;
+        setStatusMsg('오류: ' + err.message);
       } finally {
         btn.disabled = false;
       }
@@ -621,8 +783,9 @@
         if (!json.ok) throw new Error(json.error || '저장 실패');
 
         cancelEdit();
+        await loadData();
         alert(wasUpdate ? '수정 내용이 저장되었습니다.' : '구글 시트에 저장되었습니다.');
-        switchTab('history');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (err) {
         alert('저장 오류: ' + err.message);
       } finally {
@@ -632,16 +795,19 @@
       }
     }
 
-    async function deleteRecord() {
-      if (!editMode || !editingOriginalDate) return;
-      const targetDate = editingOriginalDate;
+    async function deleteRecordByDate(targetDate, triggerBtn = null) {
+      if (!targetDate) return;
       if (!confirm(`${targetDate} 기록을 구글 시트에서 삭제할까요?`)) return;
 
-      const btn = document.getElementById('saveBtn');
+      const saveBtn = document.getElementById('saveBtn');
       const delBtn = document.getElementById('deleteBtn');
-      btn.disabled = true;
+      const prevText = triggerBtn ? triggerBtn.textContent : '';
+      saveBtn.disabled = true;
       delBtn.disabled = true;
-      delBtn.textContent = '삭제 중...';
+      if (triggerBtn) {
+        triggerBtn.disabled = true;
+        triggerBtn.textContent = '삭제 중...';
+      }
 
       try {
         const res = await fetch(SCRIPT_URL, {
@@ -651,17 +817,27 @@
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || '삭제 실패');
 
-        expandedDates.delete(targetDate);
-        cancelEdit();
+        closeDetailModal();
+        if (editMode && editingOriginalDate === targetDate) {
+          cancelEdit();
+        }
+        await loadData();
         alert(`${targetDate} 기록이 삭제되었습니다.`);
-        switchTab('history');
       } catch (err) {
         alert('삭제 오류: ' + err.message);
       } finally {
-        btn.disabled = false;
+        saveBtn.disabled = false;
         delBtn.disabled = false;
-        delBtn.textContent = '삭제';
+        if (triggerBtn) {
+          triggerBtn.disabled = false;
+          triggerBtn.textContent = prevText || '삭제';
+        }
       }
+    }
+
+    async function deleteRecord() {
+      if (!editMode || !editingOriginalDate) return;
+      await deleteRecordByDate(editingOriginalDate, document.getElementById('deleteBtn'));
     }
 
     async function loadData() {
@@ -701,8 +877,13 @@
           items.map(it => `<option value="${esc(it)}">${esc(it)}</option>`).join('');
         if (items.includes(prevItem)) itemSel.value = prevItem;
 
+        renderAlbum();
         renderHistory();
       } catch (err) {
+        const grid = document.getElementById('albumGrid');
+        if (grid) {
+          grid.innerHTML = `<div class="col-span-3 rounded-xl border border-rose-500/40 p-4 text-center text-xs text-rose-300">데이터 불러오기 실패: ${esc(err.message)}</div>`;
+        }
         alert('데이터 불러오기 실패: ' + err.message);
       }
     }
@@ -781,7 +962,7 @@
         g.photoUrl = firstNonEmpty(g.photoUrl, r.photoUrl);
 
         g.items.push({
-          item: r.item || '-',
+          item: String(r.item || '').trim(),
           plates: r.plates,
           boxes: r.boxes,
           waterAmount: r.waterAmount || '',
@@ -793,17 +974,102 @@
       return [...map.values()];
     }
 
-    function toggleBoard(key) {
-      if (expandedDates.has(key)) {
-        expandedDates.delete(key);
-      } else {
-        expandedDates.add(key);
+    // 탭 1: 앨범형 3열 텍스트 카드 렌더링
+    function renderAlbum() {
+      const groups = groupRecordsByDate(appData.records);
+      const grid = document.getElementById('albumGrid');
+      const countEl = document.getElementById('albumCount');
+      const moreBtn = document.getElementById('albumMoreBtn');
+
+      countEl.textContent = `총 ${groups.length}일`;
+
+      if (groups.length === 0) {
+        grid.innerHTML = '<div class="col-span-3 rounded-xl border border-slate-800 p-6 text-center text-xs text-slate-400">아직 등록된 생산 일지가 없습니다.</div>';
+        moreBtn.classList.add('hidden');
+        return;
       }
-      renderHistory();
+
+      const visible = groups.slice(0, albumLimit);
+      grid.innerHTML = visible.map(g => {
+        const names = g.items.map(it => it.item).filter(Boolean);
+        let itemText = '-';
+        if (names.length === 1) itemText = names[0];
+        else if (names.length === 2) itemText = `${names[0]}, ${names[1]}`;
+        else if (names.length > 2) itemText = `${names[0]}, ${names[1]} 외 ${names.length - 2}`;
+
+        const totalBoxes = g.items.reduce((s, it) => s + (Number(it.boxes) || 0), 0);
+        const totalPlates = g.items.reduce((s, it) => s + (Number(it.plates) || 0), 0);
+        const subText = g.defectKg > 0
+          ? `${fmtNum(totalBoxes)}박스 · <span class="text-rose-400">파지 ${esc(g.defectKg)}kg</span>`
+          : (totalPlates > 0 ? `${fmtNum(totalPlates)}판 · ${fmtNum(totalBoxes)}박스` : `${fmtNum(totalBoxes)}박스`);
+
+        return `
+          <button type="button" onclick="openDetailModal('${esc(g.date)}')"
+            class="text-left rounded-xl border border-slate-700/90 hover:border-indigo-500 active:scale-[0.98] p-2.5 space-y-1 transition bg-transparent">
+            <div class="text-xs font-bold text-white truncate">${esc(formatCardDate(g.date, g.dayOfWeek))}</div>
+            <div class="text-[11px] text-slate-300 truncate">${esc(itemText)}</div>
+            <div class="text-[10px] text-slate-400 truncate">${subText}</div>
+          </button>
+        `;
+      }).join('');
+
+      const remaining = groups.length - visible.length;
+      if (remaining > 0) {
+        moreBtn.textContent = `이전 기록 더 보기 (남은 ${remaining}일)`;
+        moreBtn.classList.remove('hidden');
+      } else {
+        moreBtn.classList.add('hidden');
+      }
+    }
+
+    function showMoreAlbum() {
+      albumLimit += 30;
+      renderAlbum();
+    }
+
+    // 상세 현황판 팝업 열기 / 닫기
+    function openDetailModal(dateStr) {
+      const groups = groupRecordsByDate(appData.records);
+      const g = groups.find(item => item.date === dateStr);
+      if (!g) return;
+
+      currentDetailDate = g.date;
+      const totalBoxes = g.items.reduce((s, it) => s + (Number(it.boxes) || 0), 0);
+      const totalPlates = g.items.reduce((s, it) => s + (Number(it.plates) || 0), 0);
+      const safeUrl = (g.photoUrl && /^https?:\/\//i.test(g.photoUrl)) ? esc(g.photoUrl) : '';
+
+      document.getElementById('detailModalTitle').textContent = `${g.date} ${g.dayOfWeek || ''}`.trim();
+      document.getElementById('detailModalSub').textContent =
+        `총 ${fmtNum(totalPlates)}판 · ${fmtNum(totalBoxes)}박스${g.defectKg > 0 ? ` · 불량 ${g.defectKg}kg` : ''}`;
+
+      document.getElementById('detailModalBody').innerHTML = buildWhiteboardHtml(g);
+
+      document.getElementById('detailModalFooter').innerHTML = `
+        ${safeUrl ? `
+          <button type="button" onclick="openPhotoModal('${safeUrl}', '${esc(g.date)}')" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 text-xs font-semibold mr-auto">
+            원본 사진 보기
+          </button>
+        ` : ''}
+        <button type="button" onclick="startEdit('${esc(g.date)}')" class="px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">
+          수정
+        </button>
+        <button type="button" onclick="deleteRecordByDate('${esc(g.date)}', this)" class="px-3.5 py-2 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold">
+          삭제
+        </button>
+        <button type="button" onclick="closeDetailModal()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">
+          닫기
+        </button>
+      `;
+
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      currentDetailDate = '';
+      document.getElementById('detailModal').classList.add('hidden');
     }
 
     function buildWhiteboardHtml(g) {
-      const safeUrl = (g.photoUrl && /^https?:\/\//i.test(g.photoUrl)) ? esc(g.photoUrl) : '';
       const defectCell = g.defectKg > 0
         ? `<span class="text-rose-400 font-bold">${esc(g.defectKg)}</span>`
         : '';
@@ -811,7 +1077,7 @@
       const productRows = g.items.map((it, idx) => `
         <tr class="border-t border-slate-700/80">
           <td class="px-2 py-1.5 text-center text-slate-400 border-r border-slate-700/80">${idx + 1}</td>
-          <td class="px-2 py-1.5 text-center font-bold text-indigo-200 border-r border-slate-700/80">${esc(it.item)}</td>
+          <td class="px-2 py-1.5 text-center font-bold text-indigo-200 border-r border-slate-700/80">${esc(it.item || '-')}</td>
           <td class="px-2 py-1.5 text-center border-r border-slate-700/80">${showVal(it.plates)}</td>
           <td class="px-2 py-1.5 text-center font-semibold border-r border-slate-700/80">${showVal(it.boxes)}</td>
           ${idx === 0 ? `<td rowspan="${g.items.length}" class="px-2 py-1.5 text-center align-middle">${defectCell}</td>` : ''}
@@ -849,7 +1115,7 @@
       `).join('');
 
       return `
-        <div class="border-t border-slate-800 bg-slate-950/70 p-3 space-y-2.5 text-xs">
+        <div class="bg-slate-950/70 p-3 space-y-2.5 text-xs">
           <!-- 현황판 상단 타이틀 + RPM -->
           <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700/80">
             <span class="font-bold text-slate-200 tracking-wide">품질관리 현황표</span>
@@ -998,18 +1264,6 @@
               </div>
             </div>
           </div>
-
-          <!-- 하단 버튼: 수정 + 원본 사진 링크 -->
-          <div class="flex flex-wrap items-center justify-end gap-2 pt-0.5">
-            <button type="button" onclick="startEdit('${esc(g.date)}')" class="px-3 py-1.5 rounded-lg bg-amber-600/90 hover:bg-amber-500 text-white text-xs font-semibold">
-              이 기록 수정
-            </button>
-            ${safeUrl ? `
-              <button type="button" onclick="openPhotoModal('${safeUrl}', '${esc(g.date)}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 text-xs font-semibold">
-                원본 현황판 사진 보기
-              </button>
-            ` : ''}
-          </div>
         </div>
       `;
     }
@@ -1032,6 +1286,7 @@
       `).join('');
     }
 
+    // 탭 2: 데이터 조회·집계 & 파지 현황 렌더링
     function renderHistory() {
       const year = document.getElementById('filterYear').value;
       const monthOnly = document.getElementById('filterMonthOnly').value;
@@ -1056,13 +1311,44 @@
         return true;
       });
 
-      // 조회 조건에 맞는 총 생산 박스 계산 (품목 필터 선택 시 해당 품목만 합산)
+      // 조회 조건 기준 집계 (총 생산량 / 품목별 / 월별)
       let totalBoxes = 0;
+      let totalPlates = 0;
+      let totalPeriodDefect = 0;
+      const itemMap = new Map();
+      const monthMap = new Map();
+
       filteredGroups.forEach(g => {
+        const ym = /^\d{4}-\d{2}/.test(g.date) ? g.date.slice(0, 7) : '미지정';
+        if (!monthMap.has(ym)) {
+          monthMap.set(ym, { ym, days: 0, plates: 0, boxes: 0, defectKg: 0 });
+        }
+        const mStat = monthMap.get(ym);
+        mStat.days += 1;
+        mStat.defectKg = Number((mStat.defectKg + (Number(g.defectKg) || 0)).toFixed(2));
+        totalPeriodDefect = Number((totalPeriodDefect + (Number(g.defectKg) || 0)).toFixed(2));
+
+        const seenItemInDay = new Set();
         g.items.forEach(it => {
-          if (item === 'ALL' || it.item === item) {
-            totalBoxes += Number(it.boxes) || 0;
+          if (item !== 'ALL' && it.item !== item) return;
+          const name = it.item || '(미입력)';
+          const p = Number(it.plates) || 0;
+          const b = Number(it.boxes) || 0;
+          totalPlates += p;
+          totalBoxes += b;
+          mStat.plates += p;
+          mStat.boxes += b;
+
+          if (!itemMap.has(name)) {
+            itemMap.set(name, { name, days: 0, plates: 0, boxes: 0 });
           }
+          const iStat = itemMap.get(name);
+          if (!seenItemInDay.has(name)) {
+            iStat.days += 1;
+            seenItemInDay.add(name);
+          }
+          iStat.plates += p;
+          iStat.boxes += b;
         });
       });
 
@@ -1070,38 +1356,125 @@
       document.getElementById('stat-total-disposed').textContent = `${appData.summary.totalDisposedKg} kg`;
       document.getElementById('stat-total-cost').textContent = `누적 ${(appData.summary.totalDisposalCost || 0).toLocaleString()}원`;
       document.getElementById('stat-last-date').textContent = appData.summary.lastDisposalDate || '-';
-      document.getElementById('stat-month-boxes').textContent = `${totalBoxes.toFixed(1)} 박스`;
-      document.getElementById('recordCount').textContent = `총 ${filteredGroups.length}일`;
+      document.getElementById('stat-month-boxes').textContent = `${fmtNum(totalBoxes)} 박스`;
+      document.getElementById('stat-month-sub').textContent = `${fmtNum(totalPlates)}판 · ${filteredGroups.length}일 · 불량 ${fmtNum(totalPeriodDefect)}kg`;
 
-      const recList = document.getElementById('recordsList');
-      if (filteredGroups.length === 0) {
-        recList.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center text-sm text-slate-400">해당 조건의 기록이 없습니다.</div>';
+      // 1) 품목별 생산 집계 표
+      const itemList = [...itemMap.values()].sort((a, b) => b.boxes - a.boxes);
+      document.getElementById('itemSummaryCount').textContent = `${itemList.length}개 품목`;
+      const itemWrap = document.getElementById('itemSummaryWrap');
+      if (itemList.length === 0) {
+        itemWrap.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">해당 조건의 품목 집계 데이터가 없습니다.</div>';
       } else {
-        recList.innerHTML = filteredGroups.map(g => {
-          const isOpen = expandedDates.has(g.key);
-          const itemSummary = g.items
-            .map(it => `<span class="text-indigo-300 font-semibold">${esc(it.item)}</span> <span class="text-slate-300">${esc(it.boxes || 0)}</span>`)
-            .join('<span class="text-slate-600 mx-1">·</span>');
-          const defectBadge = g.defectKg > 0
-            ? `<span class="px-2 py-0.5 rounded-md bg-rose-950/80 border border-rose-500/40 text-rose-300 text-[11px] font-bold">불량 ${esc(g.defectKg)}kg</span>`
-            : '';
+        itemWrap.innerHTML = `
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-800/80 text-slate-400 border-b border-slate-800">
+                  <th class="px-3 py-2 text-left font-medium">품목</th>
+                  <th class="px-2.5 py-2 text-right font-medium">생산일</th>
+                  <th class="px-2.5 py-2 text-right font-medium">판수</th>
+                  <th class="px-2.5 py-2 text-right font-medium">박스수</th>
+                  <th class="px-3 py-2 text-right font-medium">비중</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${itemList.map(r => {
+                  const pct = totalBoxes > 0 ? ((r.boxes / totalBoxes) * 100).toFixed(1) : '0.0';
+                  return `
+                    <tr class="border-b border-slate-800/70">
+                      <td class="px-3 py-2 font-bold text-indigo-200">${esc(r.name)}</td>
+                      <td class="px-2.5 py-2 text-right text-slate-300">${r.days}일</td>
+                      <td class="px-2.5 py-2 text-right text-slate-300">${fmtNum(r.plates)}</td>
+                      <td class="px-2.5 py-2 text-right font-semibold text-slate-100">${fmtNum(r.boxes)}</td>
+                      <td class="px-3 py-2 text-right text-slate-400">${pct}%</td>
+                    </tr>
+                  `;
+                }).join('')}
+                <tr class="bg-slate-800/40 font-bold text-slate-100">
+                  <td class="px-3 py-2">합계</td>
+                  <td class="px-2.5 py-2 text-right">${filteredGroups.length}일</td>
+                  <td class="px-2.5 py-2 text-right">${fmtNum(totalPlates)}</td>
+                  <td class="px-2.5 py-2 text-right text-sky-300">${fmtNum(totalBoxes)}</td>
+                  <td class="px-3 py-2 text-right">100%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
 
-          return `
-            <div class="bg-slate-900 border ${isOpen ? 'border-indigo-500/60' : 'border-slate-800'} rounded-xl overflow-hidden transition-colors">
-              <button type="button" onclick="toggleBoard('${esc(g.key)}')" class="w-full px-3.5 py-3 flex flex-wrap items-center justify-between gap-2 text-left hover:bg-slate-800/50">
-                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
-                  <span class="font-bold text-sm text-slate-100 shrink-0">${esc(g.date)} (${esc(shortDay(g.dayOfWeek))})</span>
-                  <span class="text-xs truncate">${itemSummary} <span class="text-slate-500">박스</span></span>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0 ml-auto">
-                  ${defectBadge}
-                  <span class="text-slate-400 text-xs ml-1 transition-transform ${isOpen ? 'rotate-180' : ''}">▼</span>
-                </div>
-              </button>
-              ${isOpen ? buildWhiteboardHtml(g) : ''}
-            </div>
-          `;
-        }).join('');
+      // 2) 월별 생산·불량 집계 표
+      const monthList = [...monthMap.values()].sort((a, b) => b.ym.localeCompare(a.ym));
+      document.getElementById('monthSummaryCount').textContent = `${monthList.length}개월`;
+      const monthWrap = document.getElementById('monthSummaryWrap');
+      if (monthList.length === 0) {
+        monthWrap.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">해당 조건의 월별 집계 데이터가 없습니다.</div>';
+      } else {
+        monthWrap.innerHTML = `
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-800/80 text-slate-400 border-b border-slate-800">
+                  <th class="px-3 py-2 text-left font-medium">연-월</th>
+                  <th class="px-2.5 py-2 text-right font-medium">생산일</th>
+                  <th class="px-2.5 py-2 text-right font-medium">판수</th>
+                  <th class="px-2.5 py-2 text-right font-medium">박스수</th>
+                  <th class="px-3 py-2 text-right font-medium text-rose-300">불량(kg)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${monthList.map(m => `
+                  <tr class="border-b border-slate-800/70">
+                    <td class="px-3 py-2 font-semibold text-slate-100">${esc(m.ym)}</td>
+                    <td class="px-2.5 py-2 text-right text-slate-300">${m.days}일</td>
+                    <td class="px-2.5 py-2 text-right text-slate-300">${fmtNum(m.plates)}</td>
+                    <td class="px-2.5 py-2 text-right font-semibold text-slate-100">${fmtNum(m.boxes)}</td>
+                    <td class="px-3 py-2 text-right ${m.defectKg > 0 ? 'text-rose-400 font-semibold' : 'text-slate-500'}">${fmtNum(m.defectKg)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // 3) 조회 결과 간단 내역 표 (클릭 시 상세 팝업)
+      document.getElementById('recordCount').textContent = `총 ${filteredGroups.length}일`;
+      const queryWrap = document.getElementById('queryResultTable');
+      if (filteredGroups.length === 0) {
+        queryWrap.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">해당 조건의 기록이 없습니다.</div>';
+      } else {
+        queryWrap.innerHTML = `
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-800/80 text-slate-400 border-b border-slate-800">
+                  <th class="px-3 py-2 text-left font-medium whitespace-nowrap">날짜</th>
+                  <th class="px-2.5 py-2 text-left font-medium">품목 · 박스</th>
+                  <th class="px-2.5 py-2 text-right font-medium whitespace-nowrap">불량</th>
+                  <th class="px-3 py-2 text-left font-medium">특이사항 / 메모</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filteredGroups.map(g => {
+                  const prodSummary = g.items
+                    .map(it => `${esc(it.item || '-')} ${esc(it.boxes || 0)}`)
+                    .join(' · ');
+                  const notePreview = [g.specialNote, g.specialNotePm, g.memo].filter(Boolean).join(' / ');
+                  return `
+                    <tr onclick="openDetailModal('${esc(g.date)}')" class="border-b border-slate-800/70 hover:bg-slate-800/60 cursor-pointer transition-colors">
+                      <td class="px-3 py-2 font-semibold text-slate-100 whitespace-nowrap">${esc(g.date)} <span class="text-slate-400 font-normal">(${esc(shortDay(g.dayOfWeek))})</span></td>
+                      <td class="px-2.5 py-2 text-indigo-200">${prodSummary}</td>
+                      <td class="px-2.5 py-2 text-right whitespace-nowrap ${g.defectKg > 0 ? 'text-rose-400 font-bold' : 'text-slate-600'}">${g.defectKg > 0 ? `${esc(g.defectKg)}kg` : '-'}</td>
+                      <td class="px-3 py-2 text-slate-400 max-w-[180px] truncate">${notePreview ? esc(notePreview) : '<span class="text-slate-600">-</span>'}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
       }
 
       document.getElementById('disposalsList').innerHTML = renderDisposalRowsHtml(appData.disposals, 'bg-slate-900');
@@ -1121,7 +1494,7 @@
 
     function openPhotoModal(url, dateStr) {
       const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      const previewUrl = match ? `[https://drive.google.com/file/d/$](https://drive.google.com/file/d/$){match[1]}/preview` : url;
+      const previewUrl = match ? ('https://drive.google.com/file/d/' + match[1] + '/preview') : url;
       document.getElementById('photoModalTitle').textContent = `${dateStr || ''} 원본 사진`;
       document.getElementById('photoFrame').src = previewUrl;
       document.getElementById('photoModal').classList.remove('hidden');
