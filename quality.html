@@ -308,9 +308,15 @@
 
     <!-- 조회 조건 일치 일자 (간단 표 · 클릭 시 상세 팝업) -->
     <section class="space-y-2">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-slate-800">조회 결과 내역 <span class="text-xs font-normal text-slate-500">(행 클릭 시 상세 팝업)</span></h2>
-        <span id="recordCount" class="text-xs text-slate-500"></span>
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800">조회 결과 내역</h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">행 클릭 시 상세 팝업</p>
+        </div>
+        <div class="text-right shrink-0">
+          <span class="text-[11px] text-slate-500">좌우 스크롤 보세요</span>
+          <p id="recordCount" class="text-xs font-medium text-slate-600 mt-0.5"></p>
+        </div>
       </div>
       <div id="queryResultTable" class="bg-white border border-slate-200 shadow-sm rounded-xl overflow-hidden"></div>
     </section>
@@ -989,34 +995,46 @@
         return;
       }
 
+      function getOriginAccent(names) {
+        const joined = names.join(' ');
+        const hasGom = joined.includes('곰취');
+        const hasGon = joined.includes('곤드레');
+        const hasChwinamul = joined.includes('취나물');
+        const hasArrow = joined.includes('칡');
+        const hasBuck = joined.includes('메밀');
+        const hasDev = /쌀냉면|쌀국수|감자면|밀면/.test(joined);
+
+        const kinds = [hasGom, hasGon, hasChwinamul, hasArrow, hasBuck, hasDev].filter(Boolean).length;
+        if (kinds >= 2) return '#4f46e5'; // 혼합일: 인디고
+        if (hasGom) return '#2f6f4e';      // 곰취: 진한 녹색
+        if (hasGon) return '#5c9452';      // 곤드레: 연두·청록
+        if (hasChwinamul) return '#7c9a3e'; // 취나물: 올리브·라임
+        if (hasArrow) return '#a67c52';    // 칡: 황토·갈색
+        if (hasBuck) return '#7a6a5f';     // 메밀: 모카·회갈색
+        if (hasDev) return '#7c3aed';      // 개발 품목: 보라
+        return '#cbd5e1';
+      }
+
       const visible = groups.slice(0, albumLimit);
       grid.innerHTML = visible.map(g => {
         const names = g.items.map(it => it.item).filter(Boolean);
         let itemText = '-';
         if (names.length === 1) itemText = names[0];
         else if (names.length === 2) itemText = `${names[0]}, ${names[1]}`;
-        else if (names.length > 2) itemText = `${names[0]}, ${names[1]} 외 ${names.length - 2}`;
+        else if (names.length > 2) itemText = `${names[0]}, ${names[1]} 외 ${names[names.length - 2]}`;
 
         const totalBoxes = g.items.reduce((s, it) => s + (Number(it.boxes) || 0), 0);
         const totalPlates = g.items.reduce((s, it) => s + (Number(it.plates) || 0), 0);
-        const hasDefect = g.defectKg > 0;
-        const barClass = hasDefect ? 'border-l-rose-500' : (totalBoxes > 0 ? 'border-l-[#4f6d2d]' : 'border-l-slate-300');
-        const badgeHtml = hasDefect
-          ? `<span class="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200">파지 ${esc(g.defectKg)}</span>`
-          : `<span class="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#eef4e8] text-[#4f6d2d] border border-[#c7d9b5]">생산</span>`;
-        const subText = totalPlates > 0
-          ? `${fmtNum(totalPlates)}판 · ${fmtNum(totalBoxes)}박스`
-          : `${fmtNum(totalBoxes)}박스`;
+        const accentColor = getOriginAccent(names);
+        const subText = `${fmtNum(totalPlates)}판 · ${fmtNum(totalBoxes)}박스`;
 
         return `
           <button type="button" onclick="openDetailModal('${esc(g.date)}')"
-            class="text-left rounded-xl border border-slate-200 border-l-4 ${barClass} hover:border-indigo-400 active:scale-[0.98] p-2.5 space-y-1 transition bg-white shadow-sm">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-bold text-slate-900 truncate">${esc(formatCardDate(g.date, g.dayOfWeek))}</span>
-              ${badgeHtml}
-            </div>
-            <div class="text-[11px] font-medium text-slate-700 truncate">${esc(itemText)}</div>
-            <div class="text-[10px] text-slate-500 truncate">${subText}</div>
+            style="border-left-color: ${accentColor};"
+            class="text-left rounded-xl border border-slate-200 border-l-4 hover:border-indigo-400 active:scale-[0.98] p-2.5 space-y-1 transition bg-white shadow-sm">
+            <div class="text-xs font-bold text-slate-900 whitespace-nowrap truncate">${esc(formatCardDate(g.date, g.dayOfWeek))}</div>
+            <div class="text-[11px] font-medium text-slate-700 whitespace-nowrap truncate">${esc(itemText)}</div>
+            <div class="text-[10px] text-slate-500 whitespace-nowrap truncate">${subText}</div>
           </button>
         `;
       }).join('');
@@ -1455,13 +1473,13 @@
       } else {
         queryWrap.innerHTML = `
           <div class="overflow-x-auto">
-            <table class="w-full text-xs border-collapse">
+            <table class="min-w-max w-full text-xs border-collapse">
               <thead>
                 <tr class="bg-slate-100 text-slate-500 border-b border-slate-200">
                   <th class="px-3 py-2 text-left font-medium whitespace-nowrap">날짜</th>
-                  <th class="px-2.5 py-2 text-left font-medium">품목 · 박스</th>
-                  <th class="px-2.5 py-2 text-right font-medium whitespace-nowrap">불량</th>
-                  <th class="px-3 py-2 text-left font-medium">특이사항 / 메모</th>
+                  <th class="px-3 py-2 text-left font-medium whitespace-nowrap">품목 · 박스</th>
+                  <th class="px-3 py-2 text-right font-medium whitespace-nowrap">불량</th>
+                  <th class="px-3 py-2 text-left font-medium whitespace-nowrap">특이사항 / 메모</th>
                 </tr>
               </thead>
               <tbody>
@@ -1473,9 +1491,9 @@
                   return `
                     <tr onclick="openDetailModal('${esc(g.date)}')" class="border-b border-slate-200 hover:bg-indigo-50/60 cursor-pointer transition-colors">
                       <td class="px-3 py-2 font-semibold text-slate-900 whitespace-nowrap">${esc(g.date)} <span class="text-slate-500 font-normal">(${esc(shortDay(g.dayOfWeek))})</span></td>
-                      <td class="px-2.5 py-2 text-indigo-700">${prodSummary}</td>
-                      <td class="px-2.5 py-2 text-right whitespace-nowrap ${g.defectKg > 0 ? 'text-rose-600 font-bold' : 'text-slate-500'}">${g.defectKg > 0 ? `${esc(g.defectKg)}kg` : '-'}</td>
-                      <td class="px-3 py-2 text-slate-500 max-w-[180px] truncate">${notePreview ? esc(notePreview) : '<span class="text-slate-500">-</span>'}</td>
+                      <td class="px-3 py-2 text-indigo-700 whitespace-nowrap">${prodSummary}</td>
+                      <td class="px-3 py-2 text-right whitespace-nowrap ${g.defectKg > 0 ? 'text-rose-600 font-bold' : 'text-slate-500'}">${g.defectKg > 0 ? `${esc(g.defectKg)}kg` : '-'}</td>
+                      <td class="px-3 py-2 text-slate-500 whitespace-nowrap">${notePreview ? esc(notePreview) : '<span class="text-slate-500">-</span>'}</td>
                     </tr>
                   `;
                 }).join('')}
