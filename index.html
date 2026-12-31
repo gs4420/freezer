@@ -211,7 +211,9 @@
   let exitArmed = false;
   let armTimer = null;
 
-  history.pushState({ hanolHome: true }, '', location.href);
+  function lockHome() {
+    history.pushState({ hanolHome: true }, '', location.href);
+  }
 
   function showToast(msg) {
     const prev = document.getElementById('hanolBackToast');
@@ -224,17 +226,24 @@
       'background:#0f172a;color:#fff;border:1px solid #475569;' +
       'padding:10px 16px;border-radius:999px;font-size:13px;z-index:9999;';
     document.body.appendChild(el);
-    setTimeout(() => el.remove(), 2000);
+    setTimeout(() => { if (el.isConnected) el.remove(); }, 2000);
   }
 
+  lockHome();
+  window.addEventListener('pageshow', lockHome);
+
   window.addEventListener('popstate', function () {
+    lockHome();
     if (exitArmed) {
-      window.close();
-      showToast('앱을 종료하려면 홈 버튼이나 최근 앱에서 닫아주세요.');
+      exitArmed = false;
+      clearTimeout(armTimer);
+      try { window.close(); } catch (e) {}
+      setTimeout(() => {
+        showToast('종료는 홈 버튼이나 최근 앱에서 닫아주세요.');
+      }, 80);
       return;
     }
     exitArmed = true;
-    history.pushState({ hanolHome: true }, '', location.href);
     showToast('한 번 더 누르면 종료됩니다');
     clearTimeout(armTimer);
     armTimer = setTimeout(() => { exitArmed = false; }, 2000);
