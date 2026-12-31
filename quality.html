@@ -997,7 +997,6 @@
 
       function getOriginAccent(names) {
         const joined = names.join(' ');
-        const hasFire = /(^|\s|,)불(\s|,|$)|불냉면/.test(joined);
         const hasGom = joined.includes('곰취');
         const hasGon = joined.includes('곤드레');
         const hasChwinamul = joined.includes('취나물');
@@ -1005,7 +1004,6 @@
         const hasBuck = joined.includes('메밀');
         const hasDev = /쌀냉면|쌀국수|감자면|밀면/.test(joined);
 
-        if (hasFire) return '#dc2626'; // 불 / 불냉면: 빨강
         const kinds = [hasGom, hasGon, hasChwinamul, hasArrow, hasBuck, hasDev].filter(Boolean).length;
         if (kinds >= 2) return '#4f46e5'; // 혼합일: 인디고
         if (hasGom) return '#2f6f4e';      // 곰취: 진한 녹색
@@ -1016,6 +1014,7 @@
         if (hasDev) return '#7c3aed';      // 개발 품목: 보라
         return '#cbd5e1';
       }
+
       const visible = groups.slice(0, albumLimit);
       grid.innerHTML = visible.map(g => {
         const names = g.items.map(it => it.item).filter(Boolean);
@@ -1398,32 +1397,26 @@
             <table class="w-full text-xs border-collapse">
               <thead>
                 <tr class="bg-slate-100 text-slate-500 border-b border-slate-200">
-                  <th class="px-3 py-2 text-left font-medium">품목</th>
-                  <th class="px-2.5 py-2 text-right font-medium">생산일</th>
-                  <th class="px-2.5 py-2 text-right font-medium">판수</th>
-                  <th class="px-2.5 py-2 text-right font-medium">박스수</th>
-                  <th class="px-3 py-2 text-right font-medium">비중</th>
+                  <th class="px-3 py-2 text-left font-medium whitespace-nowrap">품목</th>
+                  <th class="px-2.5 py-2 text-right font-medium whitespace-nowrap">생산일</th>
+                  <th class="px-2.5 py-2 text-right font-medium whitespace-nowrap">판수</th>
+                  <th class="px-2.5 py-2 text-right font-medium whitespace-nowrap">박스수</th>
                 </tr>
               </thead>
               <tbody>
-                ${itemList.map(r => {
-                  const pct = totalBoxes > 0 ? ((r.boxes / totalBoxes) * 100).toFixed(1) : '0.0';
-                  return `
-                    <tr class="border-b border-slate-200">
-                      <td class="px-3 py-2 font-bold text-indigo-700">${esc(r.name)}</td>
-                      <td class="px-2.5 py-2 text-right text-slate-700">${r.days}일</td>
-                      <td class="px-2.5 py-2 text-right text-slate-700">${fmtNum(r.plates)}</td>
-                      <td class="px-2.5 py-2 text-right font-semibold text-slate-900">${fmtNum(r.boxes)}</td>
-                      <td class="px-3 py-2 text-right text-slate-500">${pct}%</td>
-                    </tr>
-                  `;
-                }).join('')}
+                ${itemList.map(r => `
+                  <tr class="border-b border-slate-200">
+                    <td class="px-3 py-2 font-bold text-indigo-700 whitespace-nowrap">${esc(r.name)}</td>
+                    <td class="px-2.5 py-2 text-right text-slate-700 whitespace-nowrap">${r.days}일</td>
+                    <td class="px-2.5 py-2 text-right text-slate-700 whitespace-nowrap">${fmtNum(r.plates)}</td>
+                    <td class="px-2.5 py-2 text-right font-semibold text-slate-900 whitespace-nowrap">${fmtNum(r.boxes)}</td>
+                  </tr>
+                `).join('')}
                 <tr class="bg-slate-50 font-bold text-slate-900">
-                  <td class="px-3 py-2">합계</td>
-                  <td class="px-2.5 py-2 text-right">${filteredGroups.length}일</td>
-                  <td class="px-2.5 py-2 text-right">${fmtNum(totalPlates)}</td>
-                  <td class="px-2.5 py-2 text-right text-sky-700">${fmtNum(totalBoxes)}</td>
-                  <td class="px-3 py-2 text-right">100%</td>
+                  <td class="px-3 py-2 whitespace-nowrap">합계</td>
+                  <td class="px-2.5 py-2 text-right whitespace-nowrap">${filteredGroups.length}일</td>
+                  <td class="px-2.5 py-2 text-right whitespace-nowrap">${fmtNum(totalPlates)}</td>
+                  <td class="px-2.5 py-2 text-right text-sky-700 whitespace-nowrap">${fmtNum(totalBoxes)}</td>
                 </tr>
               </tbody>
             </table>
@@ -1443,23 +1436,26 @@
             <table class="w-full text-xs border-collapse">
               <thead>
                 <tr class="bg-slate-100 text-slate-500 border-b border-slate-200">
-                  <th class="px-3 py-2 text-left font-medium">연-월</th>
-                  <th class="px-2.5 py-2 text-right font-medium">생산일</th>
-                  <th class="px-2.5 py-2 text-right font-medium">판수</th>
-                  <th class="px-2.5 py-2 text-right font-medium">박스수</th>
-                  <th class="px-3 py-2 text-right font-medium text-rose-600">불량(kg)</th>
+                  <th class="px-3 py-2 text-left font-medium whitespace-nowrap">연-월</th>
+                  <th class="px-2.5 py-2 text-right font-medium whitespace-nowrap">생산일</th>
+                  <th class="px-2.5 py-2 text-right font-medium whitespace-nowrap">판수</th>
+                  <th class="px-2.5 py-2 text-right font-medium whitespace-nowrap">박스수</th>
+                  <th class="px-3 py-2 text-right font-medium text-rose-600 whitespace-nowrap">불량(kg)</th>
                 </tr>
               </thead>
               <tbody>
-                ${monthList.map(m => `
-                  <tr class="border-b border-slate-200">
-                    <td class="px-3 py-2 font-semibold text-slate-900">${esc(m.ym)}</td>
-                    <td class="px-2.5 py-2 text-right text-slate-700">${m.days}일</td>
-                    <td class="px-2.5 py-2 text-right text-slate-700">${fmtNum(m.plates)}</td>
-                    <td class="px-2.5 py-2 text-right font-semibold text-slate-900">${fmtNum(m.boxes)}</td>
-                    <td class="px-3 py-2 text-right ${m.defectKg > 0 ? 'text-rose-600 font-semibold' : 'text-slate-500'}">${fmtNum(m.defectKg)}</td>
-                  </tr>
-                `).join('')}
+                ${monthList.map(m => {
+                  const shortYm = /^\d{4}-\d{2}/.test(m.ym) ? m.ym.slice(2) : m.ym;
+                  return `
+                    <tr class="border-b border-slate-200">
+                      <td class="px-3 py-2 font-semibold text-slate-900 whitespace-nowrap">${esc(shortYm)}</td>
+                      <td class="px-2.5 py-2 text-right text-slate-700 whitespace-nowrap">${m.days}일</td>
+                      <td class="px-2.5 py-2 text-right text-slate-700 whitespace-nowrap">${fmtNum(m.plates)}</td>
+                      <td class="px-2.5 py-2 text-right font-semibold text-slate-900 whitespace-nowrap">${fmtNum(m.boxes)}</td>
+                      <td class="px-3 py-2 text-right whitespace-nowrap ${m.defectKg > 0 ? 'text-rose-600 font-semibold' : 'text-slate-500'}">${fmtNum(m.defectKg)}</td>
+                    </tr>
+                  `;
+                }).join('')}
               </tbody>
             </table>
           </div>
