@@ -15,7 +15,7 @@
   </header>
 
   <!-- 탭 전환 -->
-  <div class="max-w-4xl mx-auto px-4 pt-4">
+  <div class="px-4 pt-4">
     <div class="grid grid-cols-2 gap-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
       <button id="tab-upload" type="button" onclick="switchTab('upload')" class="py-2 rounded-lg text-sm font-bold bg-indigo-600 text-white">일지 등록</button>
       <button id="tab-history" type="button" onclick="switchTab('history')" class="py-2 rounded-lg text-sm font-bold text-slate-400">데이터 조회 &amp; 파지</button>
@@ -23,7 +23,7 @@
   </div>
 
   <!-- 탭 1: 일지 등록 (사진 업로드 + 3열 기록 카드 / 필요 시 입력 폼 표시) -->
-  <main id="section-upload" class="max-w-4xl mx-auto px-4 pt-4 space-y-4">
+  <main id="section-upload" class="px-4 pt-4 space-y-4">
     <!-- 수정 모드 알림 배너 -->
     <div id="editBanner" class="hidden bg-amber-950/60 border border-amber-500/50 rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
       <div>
@@ -228,7 +228,7 @@
   </main>
 
   <!-- 탭 2: 데이터 조회 · 집계 & 파지 폐기 현황 -->
-  <main id="section-history" class="hidden max-w-4xl mx-auto px-4 pt-4 space-y-4">
+  <main id="section-history" class="hidden px-4 pt-4 space-y-4">
     <!-- 조회 필터 (연도 / 월 / 품목 / 검색어) -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
       <select id="filterYear" onchange="renderHistory()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm">
