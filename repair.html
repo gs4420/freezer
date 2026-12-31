@@ -986,6 +986,11 @@
       });
 
       filtered.sort((a, b) => {
+        const catA = CATEGORIES.indexOf(a.category);
+        const catB = CATEGORIES.indexOf(b.category);
+        const orderA = catA === -1 ? 999 : catA;
+        const orderB = catB === -1 ? 999 : catB;
+        if (orderA !== orderB) return orderA - orderB;
         if (a.latestDate && b.latestDate) return b.latestDate.localeCompare(a.latestDate);
         if (a.latestDate) return -1;
         if (b.latestDate) return 1;
