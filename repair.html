@@ -1001,16 +1001,10 @@
           <button type="button" onclick="openRepairDetail('${safeId}')"
             class="text-left rounded-xl border ${borderAccent} hover:border-emerald-400 active:scale-[0.98] p-2.5 flex flex-col justify-between gap-1.5 min-h-[86px] transition bg-transparent">
             <div class="space-y-1 min-w-0">
-              <div class="flex items-center justify-between gap-1 text-[10px]">
-                <span class="font-bold text-slate-200 truncate">${escapeHtml(formatShortDate(r.date))}</span>
-                <span class="text-blue-300 font-semibold shrink-0">${escapeHtml(r.equipment)}</span>
-              </div>
-              <div class="text-xs font-bold text-white leading-snug line-clamp-2 break-words">${escapeHtml(r.title)}</div>
-            </div>
-            <div class="flex items-center justify-between gap-1 text-[10px]">
-              <span class="${statusColor} font-semibold truncate">${escapeHtml(r.status || '조치완료')}</span>
-              ${photoCount > 0 ? `<span class="text-slate-400 shrink-0">📷${photoCount}</span>` : ''}
-            </div>
+            <div class="text-[10px] font-bold text-slate-200 whitespace-nowrap">${escapeHtml(formatShortDate(r.date))}</div>
+            <div class="text-[11px] font-semibold text-blue-300 truncate">${escapeHtml(r.equipment)}</div>
+            <div class="text-xs font-bold text-white truncate">${escapeHtml(r.title)}</div>
+          </div>
           </button>
         `;
       }).join('');
