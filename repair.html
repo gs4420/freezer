@@ -529,15 +529,11 @@
 
     function getDefaultData() {
       return {
-        equipments: CATEGORIES.map((cat, i) => ({
-          id: `eq_default_${i}`,
-          category: cat,
-          name: cat === '공통' ? '공통' : `${cat}설비`,
-          created_at: new Date().toISOString()
-        })),
+        equipments: [],
         repairs: [],
         inventory: []
       };
+    }
     }
 
     function loadGasUrl() {
