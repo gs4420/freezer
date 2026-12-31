@@ -6,221 +6,221 @@
   <title>생산 관리 현황</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen pb-24">
+<body class="bg-[#f4f6f4] text-slate-900 min-h-screen pb-24">
   <!-- 상단 헤더 -->
-  <header class="sticky top-0 z-20 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3 flex items-center justify-between">
-    <a href="index.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-semibold inline-flex items-center gap-1.5">🏠 <span>홈</span></a>
+  <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm px-4 py-3 flex items-center justify-between">
+    <a href="index.html" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-sm font-semibold inline-flex items-center gap-1.5">🏠 <span>홈</span></a>
     <h1 class="text-lg font-bold tracking-tight">생산 관리 현황</h1>
-    <button type="button" onclick="refreshPage()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">새로고침</button>
+    <button type="button" onclick="refreshPage()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-semibold">새로고침</button>
   </header>
 
   <!-- 탭 전환 -->
   <div class="px-4 pt-4">
-    <div class="grid grid-cols-2 gap-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
+    <div class="grid grid-cols-2 gap-2 bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
       <button id="tab-upload" type="button" onclick="switchTab('upload')" class="py-2 rounded-lg text-sm font-bold bg-indigo-600 text-white">일지 등록</button>
-      <button id="tab-history" type="button" onclick="switchTab('history')" class="py-2 rounded-lg text-sm font-bold text-slate-400">데이터 조회 &amp; 파지</button>
+      <button id="tab-history" type="button" onclick="switchTab('history')" class="py-2 rounded-lg text-sm font-bold text-slate-500">데이터 조회 &amp; 파지</button>
     </div>
   </div>
 
   <!-- 탭 1: 일지 등록 (사진 업로드 + 3열 기록 카드 / 필요 시 입력 폼 표시) -->
   <main id="section-upload" class="px-4 pt-4 space-y-4">
     <!-- 수정 모드 알림 배너 -->
-    <div id="editBanner" class="hidden bg-amber-950/60 border border-amber-500/50 rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+    <div id="editBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
       <div>
-        <p class="text-sm font-bold text-amber-300" id="editBannerTitle">수정 모드</p>
-        <p class="text-xs text-amber-200/80">내용을 고친 뒤 아래 [수정 내용 저장하기]를 누르면 기존 기록에 덮어씌워집니다.</p>
+        <p class="text-sm font-bold text-amber-700" id="editBannerTitle">수정 모드</p>
+        <p class="text-xs text-amber-700">내용을 고친 뒤 아래 [수정 내용 저장하기]를 누르면 기존 기록에 덮어씌워집니다.</p>
       </div>
-      <button type="button" onclick="cancelEdit()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 shrink-0">수정 취소</button>
+      <button type="button" onclick="cancelEdit()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 shrink-0">수정 취소</button>
     </div>
 
     <!-- 신규 입력 모드 알림 배너 -->
-    <div id="newFormBanner" class="hidden bg-indigo-950/50 border border-indigo-500/40 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
-      <p class="text-xs text-indigo-200 font-semibold">입력 폼이 열려 있습니다. 내용 확인 후 저장하세요.</p>
-      <button type="button" onclick="cancelEdit()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 shrink-0">입력 닫기</button>
+    <div id="newFormBanner" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
+      <p class="text-xs text-indigo-700 font-semibold">입력 폼이 열려 있습니다. 내용 확인 후 저장하세요.</p>
+      <button type="button" onclick="cancelEdit()" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 shrink-0">입력 닫기</button>
     </div>
 
     <!-- 상단 사진 촬영/업로드 + 직접 입력 버튼 -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+    <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-4 space-y-3">
       <div class="flex gap-2">
-        <label class="flex-1 text-center py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold cursor-pointer text-sm sm:text-base">
+        <label class="flex-1 text-center py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold cursor-pointer text-sm sm:text-base shadow-sm">
           현황표 사진 촬영 / 업로드
           <input id="photoInput" type="file" accept="image/*" class="hidden" onchange="handlePhotoSelected(event)" />
         </label>
-        <button id="manualBtn" type="button" onclick="openManualForm()" class="px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold text-slate-200 shrink-0">
+        <button id="manualBtn" type="button" onclick="openManualForm()" class="px-3.5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs sm:text-sm font-semibold text-slate-800 shrink-0">
           직접 입력
         </button>
       </div>
 
       <div id="previewWrap" class="hidden space-y-2">
-        <img id="photoPreview" class="w-full rounded-xl border border-slate-700 max-h-56 object-contain bg-black" />
+        <img id="photoPreview" class="w-full rounded-xl border border-slate-300 max-h-56 object-contain bg-slate-100" />
         <div class="flex gap-2">
-          <button id="analyzeBtn" type="button" onclick="analyzePhoto()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">
+          <button id="analyzeBtn" type="button" onclick="analyzePhoto()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-sm">
             AI로 손글씨 자동 읽기
           </button>
-          <button type="button" onclick="clearSelectedPhoto()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 shrink-0">
+          <button type="button" onclick="clearSelectedPhoto()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 shrink-0">
             사진 취소
           </button>
         </div>
       </div>
-      <p id="statusMsg" class="hidden text-xs text-slate-400 text-center"></p>
+      <p id="statusMsg" class="hidden text-xs text-slate-500 text-center"></p>
     </div>
 
     <!-- 앨범형 3열 최근 기록 카드 (기본 표시, 입력 폼 열리면 숨김) -->
     <section id="albumSection" class="space-y-2.5">
       <div class="flex items-center justify-between px-0.5">
-        <h2 class="text-sm font-bold text-slate-200">등록된 일지 <span class="text-xs font-normal text-slate-400">(누르면 상세 보기)</span></h2>
-        <span id="albumCount" class="text-xs text-slate-400"></span>
+        <h2 class="text-sm font-bold text-slate-800">등록된 일지 <span class="text-xs font-normal text-slate-500">(누르면 상세 보기)</span></h2>
+        <span id="albumCount" class="text-xs text-slate-500"></span>
       </div>
       <div id="albumGrid" class="grid grid-cols-3 gap-2">
-        <div class="col-span-3 rounded-xl border border-slate-800 p-6 text-center text-xs text-slate-400">기록을 불러오는 중...</div>
+        <div class="col-span-3 rounded-xl border border-slate-200 p-6 text-center text-xs text-slate-500">기록을 불러오는 중...</div>
       </div>
-      <button id="albumMoreBtn" type="button" onclick="showMoreAlbum()" class="hidden w-full py-2.5 rounded-xl border border-slate-700 hover:border-slate-500 text-xs font-semibold text-slate-300">
+      <button id="albumMoreBtn" type="button" onclick="showMoreAlbum()" class="hidden w-full py-2.5 rounded-xl border border-slate-300 hover:border-slate-400 text-xs font-semibold text-slate-700">
         이전 기록 더 보기
       </button>
     </section>
 
     <!-- 입력/검수 폼 (기본 숨김: AI 분석 완료 / 직접 입력 / 수정 시 표시) -->
     <form id="recordForm" class="hidden space-y-4" onsubmit="saveRecord(event)">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <h2 class="text-sm font-bold text-indigo-300">기본 정보 및 제품별 기록</h2>
+      <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-indigo-700">기본 정보 및 제품별 기록</h2>
         <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="text-xs text-slate-400">날짜</label>
-            <input name="date" type="date" required onchange="syncDayOfWeek(this.value)" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">날짜</label>
+            <input name="date" type="date" required onchange="syncDayOfWeek(this.value)" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div>
-            <label class="text-xs text-slate-400">요일</label>
-            <input name="dayOfWeek" type="text" placeholder="목요일" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">요일</label>
+            <input name="dayOfWeek" type="text" placeholder="목요일" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div>
-            <label class="text-xs text-rose-400 font-semibold">불량(kg)</label>
-            <input name="defectKg" type="number" step="any" class="w-full mt-1 bg-slate-800 border border-rose-500/50 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-rose-600 font-semibold">불량(kg)</label>
+            <input name="defectKg" type="number" step="any" class="w-full mt-1 bg-white border border-rose-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
         </div>
 
         <div class="pt-1 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-300">제품별 생산량·물량·밀가루</span>
-            <button type="button" onclick="addItemRow()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-indigo-300 font-semibold">+ 품목 추가</button>
+            <span class="text-xs font-semibold text-slate-700">제품별 생산량·물량·밀가루</span>
+            <button type="button" onclick="addItemRow()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs text-indigo-700 font-semibold">+ 품목 추가</button>
           </div>
           <div id="itemRows" class="space-y-2.5"></div>
           <p class="text-[11px] text-slate-500">불량(kg)은 첫 번째 품목 줄에만 저장되고 나머지 줄은 0으로 저장됩니다.</p>
         </div>
       </div>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <h2 class="text-sm font-bold text-sky-300">온·습도 (시작 / 중간 / 끝) &amp; 반죽·전후진</h2>
+      <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-sky-700">온·습도 (시작 / 중간 / 끝) &amp; 반죽·전후진</h2>
         <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="text-xs text-slate-400">온도 시작 (°C)</label>
-            <input name="tempStart" type="number" step="any" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">온도 시작 (°C)</label>
+            <input name="tempStart" type="number" step="any" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div>
-            <label class="text-xs text-slate-400">온도 중간 (°C)</label>
-            <input name="tempMid" type="number" step="any" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">온도 중간 (°C)</label>
+            <input name="tempMid" type="number" step="any" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div>
-            <label class="text-xs text-slate-400">온도 끝 (°C)</label>
-            <input name="tempEnd" type="number" step="any" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">온도 끝 (°C)</label>
+            <input name="tempEnd" type="number" step="any" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div>
-            <label class="text-xs text-slate-400">습도 시작 (%)</label>
-            <input name="humStart" type="number" step="any" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">습도 시작 (%)</label>
+            <input name="humStart" type="number" step="any" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div>
-            <label class="text-xs text-slate-400">습도 중간 (%)</label>
-            <input name="humMid" type="number" step="any" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">습도 중간 (%)</label>
+            <input name="humMid" type="number" step="any" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div>
-            <label class="text-xs text-slate-400">습도 끝 (%)</label>
-            <input name="humEnd" type="number" step="any" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">습도 끝 (%)</label>
+            <input name="humEnd" type="number" step="any" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="text-xs text-slate-400">반죽물 온도 (°C)</label>
-            <input name="doughWaterTemp" type="number" step="any" placeholder="35" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">반죽물 온도 (°C)</label>
+            <input name="doughWaterTemp" type="number" step="any" placeholder="35" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div class="col-span-2">
-            <label class="text-xs text-slate-400">전/후진 (여러 개 가능)</label>
-            <input name="fwdRev" type="text" placeholder="예: -50~-100 / -50" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">전/후진 (여러 개 가능)</label>
+            <input name="fwdRev" type="text" placeholder="예: -50~-100 / -50" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
         </div>
       </div>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <h2 class="text-sm font-bold text-amber-300">설비 운영 및 압출 온도</h2>
+      <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-amber-700">설비 운영 및 압출 온도</h2>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="text-xs text-slate-400">RPM 오전</label>
-            <input name="rpmAm" type="text" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">RPM 오전</label>
+            <input name="rpmAm" type="text" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div>
-            <label class="text-xs text-slate-400">RPM 오후</label>
-            <input name="rpmPm" type="text" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">RPM 오후</label>
+            <input name="rpmPm" type="text" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div>
-            <label class="text-xs text-slate-400">컨베이어 속도</label>
-            <input name="conveyorSpeed" type="text" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">컨베이어 속도</label>
+            <input name="conveyorSpeed" type="text" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div>
-            <label class="text-xs text-slate-400">절단기 속도 (여러 개 가능)</label>
-            <input name="cutterSpeed" type="text" placeholder="예: 28.8 / 29" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">절단기 속도 (여러 개 가능)</label>
+            <input name="cutterSpeed" type="text" placeholder="예: 28.8 / 29" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div class="col-span-2">
-            <label class="text-xs text-slate-400">성형기 세팅온도 (°C)</label>
-            <input name="molderSetTemp" type="text" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">성형기 세팅온도 (°C)</label>
+            <input name="molderSetTemp" type="text" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div>
-            <label class="text-xs text-slate-400">압출 AM 분창</label>
-            <input name="extAmNozzle" type="text" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">압출 AM 분창</label>
+            <input name="extAmNozzle" type="text" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div>
-            <label class="text-xs text-slate-400">압출 AM 통온도(실린더)</label>
-            <input name="extAmCylinder" type="text" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">압출 AM 통온도(실린더)</label>
+            <input name="extAmCylinder" type="text" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div>
-            <label class="text-xs text-slate-400">압출 PM 분창</label>
-            <input name="extPmNozzle" type="text" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">압출 PM 분창</label>
+            <input name="extPmNozzle" type="text" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div>
-            <label class="text-xs text-slate-400">압출 PM 통온도(실린더)</label>
-            <input name="extPmCylinder" type="text" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">압출 PM 통온도(실린더)</label>
+            <input name="extPmCylinder" type="text" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
         </div>
       </div>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <h2 class="text-sm font-bold text-emerald-300">품질 등급 · 특이사항(AM/PM) · 메모</h2>
+      <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-emerald-700">품질 등급 · 특이사항(AM/PM) · 메모</h2>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="text-xs text-slate-400">품질 오전 (AM)</label>
-            <input name="qualityAm" type="text" placeholder="S" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">품질 오전 (AM)</label>
+            <input name="qualityAm" type="text" placeholder="S" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div>
-            <label class="text-xs text-slate-400">품질 오후 (PM)</label>
-            <input name="qualityPm" type="text" placeholder="S" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-xs text-slate-500">품질 오후 (PM)</label>
+            <input name="qualityPm" type="text" placeholder="S" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
         </div>
         <div>
-          <label class="text-xs text-slate-400">특이사항 (오전 AM)</label>
-          <input name="specialNote" type="text" placeholder="예: 시작전 면불량으로 분창교체 (2회)" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          <label class="text-xs text-slate-500">특이사항 (오전 AM)</label>
+          <input name="specialNote" type="text" placeholder="예: 시작전 면불량으로 분창교체 (2회)" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
         </div>
         <div>
-          <label class="text-xs text-slate-400">특이사항 (오후 PM)</label>
-          <input name="specialNotePm" type="text" placeholder="오후 특이사항 입력" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          <label class="text-xs text-slate-500">특이사항 (오후 PM)</label>
+          <input name="specialNotePm" type="text" placeholder="오후 특이사항 입력" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
         </div>
         <div>
-          <label class="text-xs text-slate-400">메모</label>
-          <input name="memo" type="text" placeholder="추가 메모" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          <label class="text-xs text-slate-500">메모</label>
+          <input name="memo" type="text" placeholder="추가 메모" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
         </div>
       </div>
 
       <div class="flex gap-2">
-        <button id="saveBtn" type="submit" class="flex-1 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-base">
+        <button id="saveBtn" type="submit" class="flex-1 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base shadow-sm">
           구글 시트에 저장하기
         </button>
-        <button id="deleteBtn" type="button" onclick="deleteRecord()" class="hidden px-4 py-3.5 rounded-xl bg-rose-700 hover:bg-rose-600 font-bold text-base">
+        <button id="deleteBtn" type="button" onclick="deleteRecord()" class="hidden px-4 py-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-base shadow-sm">
           삭제
         </button>
       </div>
@@ -231,10 +231,10 @@
   <main id="section-history" class="hidden px-4 pt-4 space-y-4">
     <!-- 조회 필터 (연도 / 월 / 품목 / 검색어) -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-      <select id="filterYear" onchange="renderHistory()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm">
+      <select id="filterYear" onchange="renderHistory()" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 shadow-sm">
         <option value="ALL">연도: 전체</option>
       </select>
-      <select id="filterMonthOnly" onchange="renderHistory()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm">
+      <select id="filterMonthOnly" onchange="renderHistory()" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 shadow-sm">
         <option value="ALL">월: 전체</option>
         <option value="01">1월</option>
         <option value="02">2월</option>
@@ -249,41 +249,41 @@
         <option value="11">11월</option>
         <option value="12">12월</option>
       </select>
-      <select id="filterItem" onchange="renderHistory()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm">
+      <select id="filterItem" onchange="renderHistory()" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 shadow-sm">
         <option value="ALL">품목: 전체</option>
       </select>
-      <input id="filterKeyword" type="text" oninput="renderHistory()" placeholder="특이사항·밀가루 검색" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm placeholder-slate-500" />
+      <input id="filterKeyword" type="text" oninput="renderHistory()" placeholder="특이사항·밀가루 검색" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 shadow-sm placeholder-slate-400" />
     </div>
 
     <!-- 요약 카드 -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-      <div class="bg-sky-950/40 border border-sky-500/40 rounded-2xl p-3.5">
-        <p class="text-xs text-sky-300">조회 조건 생산량</p>
-        <p id="stat-month-boxes" class="text-lg font-bold text-sky-300 mt-1">0 박스</p>
-        <p id="stat-month-sub" class="text-[11px] text-sky-200/75 mt-0.5">0판 · 0일 · 불량 0kg</p>
+      <div class="bg-sky-50 border border-sky-200 shadow-sm rounded-2xl p-3.5">
+        <p class="text-xs text-sky-700">조회 조건 생산량</p>
+        <p id="stat-month-boxes" class="text-lg font-bold text-sky-700 mt-1">0 박스</p>
+        <p id="stat-month-sub" class="text-[11px] text-sky-700/80 mt-0.5">0판 · 0일 · 불량 0kg</p>
       </div>
-      <div class="bg-rose-950/50 border border-rose-500/40 rounded-2xl p-3.5">
-        <p class="text-xs text-rose-300">현재 파지 누적</p>
-        <p id="stat-current-defect" class="text-2xl font-extrabold text-rose-400 mt-1">0 kg</p>
+      <div class="bg-rose-50 border border-rose-200 shadow-sm rounded-2xl p-3.5">
+        <p class="text-xs text-rose-600">현재 파지 누적</p>
+        <p id="stat-current-defect" class="text-2xl font-extrabold text-rose-600 mt-1">0 kg</p>
       </div>
-      <div class="bg-indigo-950/50 border border-indigo-500/40 rounded-2xl p-3.5">
-        <p class="text-xs text-indigo-300">총 폐기 처리량</p>
-        <p id="stat-total-disposed" class="text-2xl font-extrabold text-indigo-300 mt-1">0 kg</p>
-        <p id="stat-total-cost" class="text-xs font-semibold text-indigo-200/80 mt-0.5">누적 0원</p>
+      <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5">
+        <p class="text-xs text-indigo-700">총 폐기 처리량</p>
+        <p id="stat-total-disposed" class="text-2xl font-extrabold text-indigo-700 mt-1">0 kg</p>
+        <p id="stat-total-cost" class="text-xs font-semibold text-indigo-600 mt-0.5">누적 0원</p>
       </div>
-      <button type="button" onclick="openDisposalHistoryModal()" class="text-left bg-emerald-950/40 hover:bg-emerald-900/50 active:scale-[0.99] border border-emerald-500/40 rounded-2xl p-3.5 transition cursor-pointer">
+      <button type="button" onclick="openDisposalHistoryModal()" class="text-left bg-emerald-50 hover:bg-emerald-100/80 active:scale-[0.99] border border-emerald-200 shadow-sm rounded-2xl p-3.5 transition cursor-pointer">
         <div class="flex items-center justify-between gap-1">
-          <p class="text-xs text-emerald-300">최종 폐기일</p>
-          <span class="text-[11px] text-emerald-300/80">이력 ↗</span>
+          <p class="text-xs text-emerald-700">최종 폐기일</p>
+          <span class="text-[11px] text-emerald-600">이력 ↗</span>
         </div>
-        <p id="stat-last-date" class="text-lg font-bold text-emerald-300 mt-1.5">-</p>
+        <p id="stat-last-date" class="text-lg font-bold text-emerald-700 mt-1.5">-</p>
       </button>
     </div>
 
     <!-- 파지 폐기 버튼 -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-      <p class="text-xs text-slate-400">폐기 날짜와 수량(kg)을 기록하면 현재 누적 수치는 0으로 리셋됩니다.</p>
-      <button type="button" onclick="openDisposalModal()" class="sm:w-auto w-full px-5 py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 font-bold text-sm shrink-0">
+    <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <p class="text-xs text-slate-500">폐기 날짜와 수량(kg)을 기록하면 현재 누적 수치는 0으로 리셋됩니다.</p>
+      <button type="button" onclick="openDisposalModal()" class="sm:w-auto w-full px-5 py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white font-bold text-sm shrink-0 shadow-sm">
         파지 폐기 처리 및 누적 리셋
       </button>
     </div>
@@ -291,103 +291,103 @@
     <!-- 품목별 생산 집계 -->
     <section class="space-y-2">
       <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-slate-200">품목별 생산 집계</h2>
-        <span id="itemSummaryCount" class="text-xs text-slate-400"></span>
+        <h2 class="text-sm font-bold text-slate-800">품목별 생산 집계</h2>
+        <span id="itemSummaryCount" class="text-xs text-slate-500"></span>
       </div>
-      <div id="itemSummaryWrap" class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden"></div>
+      <div id="itemSummaryWrap" class="bg-white border border-slate-200 shadow-sm rounded-xl overflow-hidden"></div>
     </section>
 
     <!-- 월별 생산·불량 집계 -->
     <section class="space-y-2">
       <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-slate-200">월별 생산·불량 집계</h2>
-        <span id="monthSummaryCount" class="text-xs text-slate-400"></span>
+        <h2 class="text-sm font-bold text-slate-800">월별 생산·불량 집계</h2>
+        <span id="monthSummaryCount" class="text-xs text-slate-500"></span>
       </div>
-      <div id="monthSummaryWrap" class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden"></div>
+      <div id="monthSummaryWrap" class="bg-white border border-slate-200 shadow-sm rounded-xl overflow-hidden"></div>
     </section>
 
     <!-- 조회 조건 일치 일자 (간단 표 · 클릭 시 상세 팝업) -->
     <section class="space-y-2">
       <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-slate-200">조회 결과 내역 <span class="text-xs font-normal text-slate-400">(행 클릭 시 상세 팝업)</span></h2>
-        <span id="recordCount" class="text-xs text-slate-400"></span>
+        <h2 class="text-sm font-bold text-slate-800">조회 결과 내역 <span class="text-xs font-normal text-slate-500">(행 클릭 시 상세 팝업)</span></h2>
+        <span id="recordCount" class="text-xs text-slate-500"></span>
       </div>
-      <div id="queryResultTable" class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden"></div>
+      <div id="queryResultTable" class="bg-white border border-slate-200 shadow-sm rounded-xl overflow-hidden"></div>
     </section>
 
     <!-- 폐기 이력 -->
     <section class="space-y-2 pt-2">
-      <h2 class="text-sm font-bold text-slate-200">최근 폐기 이력</h2>
+      <h2 class="text-sm font-bold text-slate-800">최근 폐기 이력</h2>
       <div id="disposalsList" class="space-y-2"></div>
     </section>
   </main>
 
   <!-- 상세 현황판 팝업 모달 (3열 카드 / 조회 결과 클릭 시) -->
-  <div id="detailModal" onclick="if (event.target === this) closeDetailModal()" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-2.5 sm:p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+  <div id="detailModal" onclick="if (event.target === this) closeDetailModal()" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[2px] flex items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-white border border-slate-200 shadow-2xl rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
         <div>
-          <h3 id="detailModalTitle" class="text-sm sm:text-base font-bold text-slate-100">상세 기록</h3>
-          <p id="detailModalSub" class="text-[11px] text-slate-400 mt-0.5"></p>
+          <h3 id="detailModalTitle" class="text-sm sm:text-base font-bold text-slate-900">상세 기록</h3>
+          <p id="detailModalSub" class="text-[11px] text-slate-500 mt-0.5"></p>
         </div>
-        <button type="button" onclick="closeDetailModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">닫기</button>
+        <button type="button" onclick="closeDetailModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs text-slate-700">닫기</button>
       </div>
       <div id="detailModalBody" class="overflow-y-auto flex-1"></div>
-      <div id="detailModalFooter" class="px-4 py-3 border-t border-slate-800 bg-slate-900/95 flex flex-wrap items-center justify-end gap-2 shrink-0"></div>
+      <div id="detailModalFooter" class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-end gap-2 shrink-0"></div>
     </div>
   </div>
 
   <!-- 지난 폐기 이력 팝업 모달 -->
-  <div id="disposalHistoryModal" onclick="if (event.target === this) closeDisposalHistoryModal()" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-md space-y-3">
+  <div id="disposalHistoryModal" onclick="if (event.target === this) closeDisposalHistoryModal()" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 shadow-2xl rounded-2xl p-5 w-full max-w-md space-y-3">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold text-emerald-300">지난 폐기 이력</h3>
-          <p id="disposalHistorySummary" class="text-xs text-slate-400 mt-0.5"></p>
+          <h3 class="text-base font-bold text-emerald-700">지난 폐기 이력</h3>
+          <p id="disposalHistorySummary" class="text-xs text-slate-500 mt-0.5"></p>
         </div>
-        <button type="button" onclick="closeDisposalHistoryModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">닫기</button>
+        <button type="button" onclick="closeDisposalHistoryModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs text-slate-700">닫기</button>
       </div>
       <div id="disposalHistoryList" class="max-h-[60vh] overflow-y-auto space-y-2 pr-1"></div>
-      <button type="button" onclick="closeDisposalHistoryModal()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">확인</button>
+      <button type="button" onclick="closeDisposalHistoryModal()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold">확인</button>
     </div>
   </div>
 
   <!-- 원본 현황판 사진 팝업 모달 (상세 모달 위에 표시되도록 z-[60]) -->
-  <div id="photoModal" onclick="if (event.target === this) closePhotoModal()" class="hidden fixed inset-0 z-[60] bg-black/85 flex items-center justify-center p-3">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 w-full max-w-3xl space-y-3">
+  <div id="photoModal" onclick="if (event.target === this) closePhotoModal()" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-3">
+    <div class="bg-white border border-slate-200 shadow-2xl rounded-2xl p-4 w-full max-w-3xl space-y-3">
       <div class="flex items-center justify-between gap-2">
-        <h3 id="photoModalTitle" class="text-sm font-bold text-sky-300">원본 사진</h3>
-        <button type="button" onclick="closePhotoModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">닫기</button>
+        <h3 id="photoModalTitle" class="text-sm font-bold text-sky-700">원본 사진</h3>
+        <button type="button" onclick="closePhotoModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs text-slate-700">닫기</button>
       </div>
-      <div class="w-full h-[70vh] bg-black rounded-xl overflow-hidden border border-slate-800">
+      <div class="w-full h-[70vh] bg-slate-100 rounded-xl overflow-hidden border border-slate-200">
         <iframe id="photoFrame" class="w-full h-full border-0" allow="autoplay"></iframe>
       </div>
     </div>
   </div>
 
   <!-- 파지 폐기 모달 -->
-  <div id="disposalModal" onclick="if (event.target === this) closeDisposalModal()" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-sm space-y-3">
+  <div id="disposalModal" onclick="if (event.target === this) closeDisposalModal()" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 shadow-2xl rounded-2xl p-5 w-full max-w-sm space-y-3">
       <h3 class="text-base font-bold">파지 폐기 처리</h3>
       <div>
-        <label class="text-xs text-slate-400">폐기 날짜</label>
-        <input id="dispDate" type="date" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        <label class="text-xs text-slate-500">폐기 날짜</label>
+        <input id="dispDate" type="date" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900" />
       </div>
       <div>
-        <label class="text-xs text-slate-400">폐기량 (kg)</label>
-        <input id="dispAmount" type="number" step="any" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        <label class="text-xs text-slate-500">폐기량 (kg)</label>
+        <input id="dispAmount" type="number" step="any" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900" />
       </div>
       <div>
-        <label class="text-xs text-slate-400">처리비용 (원)</label>
-        <input id="dispCost" type="number" step="any" placeholder="예: 60000" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        <label class="text-xs text-slate-500">처리비용 (원)</label>
+        <input id="dispCost" type="number" step="any" placeholder="예: 60000" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900" />
       </div>
       <div>
-        <label class="text-xs text-slate-400">비고 (선택)</label>
-        <input id="dispNote" type="text" placeholder="예: 수거 업체 반출" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        <label class="text-xs text-slate-500">비고 (선택)</label>
+        <input id="dispNote" type="text" placeholder="예: 수거 업체 반출" class="w-full mt-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900" />
       </div>
       <div class="grid grid-cols-2 gap-2 pt-2">
-        <button type="button" onclick="closeDisposalModal()" class="py-2 rounded-xl bg-slate-800 text-sm font-semibold">취소</button>
-        <button type="button" onclick="submitDisposal()" class="py-2 rounded-xl bg-fuchsia-600 text-sm font-bold">폐기 확정</button>
+        <button type="button" onclick="closeDisposalModal()" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">취소</button>
+        <button type="button" onclick="submitDisposal()" class="py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-sm font-bold">폐기 확정</button>
       </div>
     </div>
   </div>
@@ -441,7 +441,7 @@
 
     function showVal(val, suffix = '') {
       const s = String(val ?? '').trim();
-      return s !== '' ? `${esc(s)}${suffix}` : '<span class="text-slate-600">-</span>';
+      return s !== '' ? `${esc(s)}${suffix}` : '<span class="text-slate-500">-</span>';
     }
 
     function fmtNum(n) {
@@ -538,38 +538,38 @@
     function addItemRow(data = {}) {
       const container = document.getElementById('itemRows');
       const row = document.createElement('div');
-      row.className = 'item-row bg-slate-800/60 border border-slate-700/80 rounded-xl p-2.5 space-y-2';
+      row.className = 'item-row bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2';
       row.innerHTML = `
         <div class="flex items-center justify-between">
-          <span class="row-badge text-[11px] font-bold text-indigo-300">제품</span>
-          <button type="button" class="remove-row-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-300 text-xs">삭제</button>
+          <span class="row-badge text-[11px] font-bold text-indigo-700">제품</span>
+          <button type="button" class="remove-row-btn px-2 py-0.5 rounded bg-white hover:bg-rose-50 border border-slate-200 text-slate-500 hover:text-rose-600 text-xs">삭제</button>
         </div>
         <div class="grid grid-cols-3 gap-1.5">
           <div>
-            <label class="text-[11px] text-slate-400">품목</label>
-            <input type="text" placeholder="곰취, 칡, 메밀" class="item-name w-full mt-0.5 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-[11px] text-slate-500">품목</label>
+            <input type="text" placeholder="곰취, 칡, 메밀" class="item-name w-full mt-0.5 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div>
-            <label class="text-[11px] text-slate-400">판수</label>
-            <input type="number" step="any" placeholder="0" class="item-plates w-full mt-0.5 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-[11px] text-slate-500">판수</label>
+            <input type="number" step="any" placeholder="0" class="item-plates w-full mt-0.5 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div>
-            <label class="text-[11px] text-slate-400">박스수</label>
-            <input type="number" step="any" placeholder="0" class="item-boxes w-full mt-0.5 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-[11px] text-slate-500">박스수</label>
+            <input type="number" step="any" placeholder="0" class="item-boxes w-full mt-0.5 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
         </div>
         <div>
-          <label class="text-[11px] text-slate-400">물량 (여러 개 가능)</label>
-          <input type="text" placeholder="예: 52.5(1판) 52.8(2판) 53.0" class="item-water w-full mt-0.5 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+          <label class="text-[11px] text-slate-500">물량 (여러 개 가능)</label>
+          <input type="text" placeholder="예: 52.5(1판) 52.8(2판) 53.0" class="item-water w-full mt-0.5 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
         </div>
         <div class="grid grid-cols-2 gap-1.5">
           <div>
-            <label class="text-[11px] text-slate-400">밀가루 1등</label>
-            <input type="text" placeholder="예: 맥선 1" class="item-flour1 w-full mt-0.5 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-[11px] text-slate-500">밀가루 1등</label>
+            <input type="text" placeholder="예: 맥선 1" class="item-flour1 w-full mt-0.5 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
           <div>
-            <label class="text-[11px] text-slate-400">밀가루 2등</label>
-            <input type="text" placeholder="예: 맥선 3" class="item-flour2 w-full mt-0.5 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-sm" />
+            <label class="text-[11px] text-slate-500">밀가루 2등</label>
+            <input type="text" placeholder="예: 맥선 3" class="item-flour2 w-full mt-0.5 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-slate-900" />
           </div>
         </div>
       `;
@@ -637,7 +637,7 @@
 
       const saveBtn = document.getElementById('saveBtn');
       saveBtn.textContent = '수정 내용 저장하기';
-      saveBtn.className = 'flex-1 py-3.5 rounded-xl bg-amber-600 hover:bg-amber-500 font-bold text-base';
+      saveBtn.className = 'flex-1 py-3.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-base shadow-sm';
       document.getElementById('deleteBtn').classList.remove('hidden');
 
       setFormVisible(true, true);
@@ -659,7 +659,7 @@
 
       const saveBtn = document.getElementById('saveBtn');
       saveBtn.textContent = '구글 시트에 저장하기';
-      saveBtn.className = 'flex-1 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-base';
+      saveBtn.className = 'flex-1 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base shadow-sm';
       document.getElementById('deleteBtn').classList.add('hidden');
 
       setFormVisible(false, false);
@@ -671,10 +671,10 @@
       document.getElementById('section-history').classList.toggle('hidden', isUpload);
       document.getElementById('tab-upload').className = isUpload
         ? 'py-2 rounded-lg text-sm font-bold bg-indigo-600 text-white'
-        : 'py-2 rounded-lg text-sm font-bold text-slate-400';
+        : 'py-2 rounded-lg text-sm font-bold text-slate-500';
       document.getElementById('tab-history').className = !isUpload
         ? 'py-2 rounded-lg text-sm font-bold bg-indigo-600 text-white'
-        : 'py-2 rounded-lg text-sm font-bold text-slate-400';
+        : 'py-2 rounded-lg text-sm font-bold text-slate-500';
       const url = new URL(window.location.href);
       url.searchParams.set('tab', tab);
       history.replaceState(null, '', url);
@@ -882,7 +882,7 @@
       } catch (err) {
         const grid = document.getElementById('albumGrid');
         if (grid) {
-          grid.innerHTML = `<div class="col-span-3 rounded-xl border border-rose-500/40 p-4 text-center text-xs text-rose-300">데이터 불러오기 실패: ${esc(err.message)}</div>`;
+          grid.innerHTML = `<div class="col-span-3 rounded-xl border border-rose-500/40 p-4 text-center text-xs text-rose-600">데이터 불러오기 실패: ${esc(err.message)}</div>`;
         }
         alert('데이터 불러오기 실패: ' + err.message);
       }
@@ -984,7 +984,7 @@
       countEl.textContent = `총 ${groups.length}일`;
 
       if (groups.length === 0) {
-        grid.innerHTML = '<div class="col-span-3 rounded-xl border border-slate-800 p-6 text-center text-xs text-slate-400">아직 등록된 생산 일지가 없습니다.</div>';
+        grid.innerHTML = '<div class="col-span-3 rounded-xl border border-slate-200 p-6 text-center text-xs text-slate-500">아직 등록된 생산 일지가 없습니다.</div>';
         moreBtn.classList.add('hidden');
         return;
       }
@@ -1000,15 +1000,15 @@
         const totalBoxes = g.items.reduce((s, it) => s + (Number(it.boxes) || 0), 0);
         const totalPlates = g.items.reduce((s, it) => s + (Number(it.plates) || 0), 0);
         const subText = g.defectKg > 0
-          ? `${fmtNum(totalBoxes)}박스 · <span class="text-rose-400">파지 ${esc(g.defectKg)}kg</span>`
+          ? `${fmtNum(totalBoxes)}박스 · <span class="text-rose-600">파지 ${esc(g.defectKg)}kg</span>`
           : (totalPlates > 0 ? `${fmtNum(totalPlates)}판 · ${fmtNum(totalBoxes)}박스` : `${fmtNum(totalBoxes)}박스`);
 
         return `
           <button type="button" onclick="openDetailModal('${esc(g.date)}')"
-            class="text-left rounded-xl border border-slate-700/90 hover:border-indigo-500 active:scale-[0.98] p-2.5 space-y-1 transition bg-transparent">
-            <div class="text-xs font-bold text-white truncate">${esc(formatCardDate(g.date, g.dayOfWeek))}</div>
-            <div class="text-[11px] text-slate-300 truncate">${esc(itemText)}</div>
-            <div class="text-[10px] text-slate-400 truncate">${subText}</div>
+            class="text-left rounded-xl border border-slate-200 hover:border-indigo-500 active:scale-[0.98] p-2.5 space-y-1 transition bg-white shadow-sm">
+            <div class="text-xs font-bold text-slate-900 truncate">${esc(formatCardDate(g.date, g.dayOfWeek))}</div>
+            <div class="text-[11px] text-slate-700 truncate">${esc(itemText)}</div>
+            <div class="text-[10px] text-slate-500 truncate">${subText}</div>
           </button>
         `;
       }).join('');
@@ -1046,7 +1046,7 @@
 
       document.getElementById('detailModalFooter').innerHTML = `
         ${safeUrl ? `
-          <button type="button" onclick="openPhotoModal('${safeUrl}', '${esc(g.date)}')" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 text-xs font-semibold mr-auto">
+          <button type="button" onclick="openPhotoModal('${safeUrl}', '${esc(g.date)}')" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sky-700 text-xs font-semibold mr-auto">
             원본 사진 보기
           </button>
         ` : ''}
@@ -1056,7 +1056,7 @@
         <button type="button" onclick="deleteRecordByDate('${esc(g.date)}', this)" class="px-3.5 py-2 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold">
           삭제
         </button>
-        <button type="button" onclick="closeDetailModal()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">
+        <button type="button" onclick="closeDetailModal()" class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">
           닫기
         </button>
       `;
@@ -1071,100 +1071,100 @@
 
     function buildWhiteboardHtml(g) {
       const defectCell = g.defectKg > 0
-        ? `<span class="text-rose-400 font-bold">${esc(g.defectKg)}</span>`
+        ? `<span class="text-rose-600 font-bold">${esc(g.defectKg)}</span>`
         : '';
 
       const productRows = g.items.map((it, idx) => `
-        <tr class="border-t border-slate-700/80">
-          <td class="px-2 py-1.5 text-center text-slate-400 border-r border-slate-700/80">${idx + 1}</td>
-          <td class="px-2 py-1.5 text-center font-bold text-indigo-200 border-r border-slate-700/80">${esc(it.item || '-')}</td>
-          <td class="px-2 py-1.5 text-center border-r border-slate-700/80">${showVal(it.plates)}</td>
-          <td class="px-2 py-1.5 text-center font-semibold border-r border-slate-700/80">${showVal(it.boxes)}</td>
+        <tr class="border-t border-slate-200">
+          <td class="px-2 py-1.5 text-center text-slate-500 border-r border-slate-200">${idx + 1}</td>
+          <td class="px-2 py-1.5 text-center font-bold text-indigo-700 border-r border-slate-200">${esc(it.item || '-')}</td>
+          <td class="px-2 py-1.5 text-center border-r border-slate-200">${showVal(it.plates)}</td>
+          <td class="px-2 py-1.5 text-center font-semibold border-r border-slate-200">${showVal(it.boxes)}</td>
           ${idx === 0 ? `<td rowspan="${g.items.length}" class="px-2 py-1.5 text-center align-middle">${defectCell}</td>` : ''}
         </tr>
       `).join('');
 
       const waterRows = g.items.map((it, idx) => `
-        <tr class="${idx > 0 ? 'border-t border-slate-700/80' : ''}">
+        <tr class="${idx > 0 ? 'border-t border-slate-200' : ''}">
           ${idx === 0 ? `
-            <td rowspan="${g.items.length}" class="w-16 px-1.5 py-2 text-center bg-slate-800/70 border-r border-slate-700/80 align-middle">
-              <div class="text-[11px] text-slate-400">물량</div>
-              <div class="text-xs font-bold text-sky-300 mt-0.5">${showVal(g.doughWaterTemp, '°C')}</div>
+            <td rowspan="${g.items.length}" class="w-16 px-1.5 py-2 text-center bg-slate-100 border-r border-slate-200 align-middle">
+              <div class="text-[11px] text-slate-500">물량</div>
+              <div class="text-xs font-bold text-sky-700 mt-0.5">${showVal(g.doughWaterTemp, '°C')}</div>
             </td>
           ` : ''}
-          <td class="w-7 px-1 py-1.5 text-center text-slate-400 border-r border-slate-700/80">${idx + 1}</td>
-          <td class="px-2.5 py-1.5 text-slate-100 break-words">${showVal(it.waterAmount)}</td>
+          <td class="w-7 px-1 py-1.5 text-center text-slate-500 border-r border-slate-200">${idx + 1}</td>
+          <td class="px-2.5 py-1.5 text-slate-900 break-words">${showVal(it.waterAmount)}</td>
         </tr>
       `).join('');
 
       const flourRows = g.items.map((it, idx) => `
-        <tr class="${idx > 0 ? 'border-t border-slate-700/80' : ''}">
+        <tr class="${idx > 0 ? 'border-t border-slate-200' : ''}">
           ${idx === 0 ? `
-            <td rowspan="${g.items.length * 2}" class="w-16 px-1.5 py-2 text-center bg-slate-800/70 border-r border-slate-700/80 align-middle text-[11px] text-slate-400">
+            <td rowspan="${g.items.length * 2}" class="w-16 px-1.5 py-2 text-center bg-slate-100 border-r border-slate-200 align-middle text-[11px] text-slate-500">
               밀가루
             </td>
           ` : ''}
-          <td rowspan="2" class="w-7 px-1 py-1.5 text-center text-slate-400 border-r border-slate-700/80 align-middle">${idx + 1}</td>
-          <td class="w-10 px-1.5 py-1 text-center text-[11px] text-slate-400 bg-slate-800/40 border-r border-slate-700/80">1등</td>
-          <td class="px-2.5 py-1 text-slate-100">${showVal(it.flour1)}</td>
+          <td rowspan="2" class="w-7 px-1 py-1.5 text-center text-slate-500 border-r border-slate-200 align-middle">${idx + 1}</td>
+          <td class="w-10 px-1.5 py-1 text-center text-[11px] text-slate-500 bg-slate-50 border-r border-slate-200">1등</td>
+          <td class="px-2.5 py-1 text-slate-900">${showVal(it.flour1)}</td>
         </tr>
-        <tr class="border-t border-slate-700/60">
-          <td class="w-10 px-1.5 py-1 text-center text-[11px] text-slate-400 bg-slate-800/40 border-r border-slate-700/80">2등</td>
-          <td class="px-2.5 py-1 text-slate-100">${showVal(it.flour2)}</td>
+        <tr class="border-t border-slate-200">
+          <td class="w-10 px-1.5 py-1 text-center text-[11px] text-slate-500 bg-slate-50 border-r border-slate-200">2등</td>
+          <td class="px-2.5 py-1 text-slate-900">${showVal(it.flour2)}</td>
         </tr>
       `).join('');
 
       return `
-        <div class="bg-slate-950/70 p-3 space-y-2.5 text-xs">
+        <div class="bg-slate-100/80 p-3 space-y-2.5 text-xs">
           <!-- 현황판 상단 타이틀 + RPM -->
-          <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700/80">
-            <span class="font-bold text-slate-200 tracking-wide">품질관리 현황표</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-white border border-slate-200">
+            <span class="font-bold text-slate-800 tracking-wide">품질관리 현황표</span>
             <div class="flex items-center gap-3 text-xs">
-              <span class="text-slate-400 font-semibold">RPM</span>
-              <span>오전 <strong class="text-amber-300">${showVal(g.rpmAm)}</strong></span>
-              <span>오후 <strong class="text-amber-300">${showVal(g.rpmPm)}</strong></span>
+              <span class="text-slate-500 font-semibold">RPM</span>
+              <span>오전 <strong class="text-amber-700">${showVal(g.rpmAm)}</strong></span>
+              <span>오후 <strong class="text-amber-700">${showVal(g.rpmPm)}</strong></span>
             </div>
           </div>
 
           <!-- 상단 2단: 왼쪽(날짜/온습도) + 오른쪽(제품/생산량/불량) -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             <!-- 날짜 & 온습도 -->
-            <div class="border border-slate-700/80 rounded-lg overflow-hidden bg-slate-900/70">
+            <div class="border border-slate-200 rounded-lg overflow-hidden bg-white">
               <table class="w-full border-collapse">
                 <tr>
-                  <th class="w-16 px-2 py-1.5 bg-slate-800/80 text-slate-400 font-medium border-r border-slate-700/80">날짜</th>
-                  <td colspan="3" class="px-2.5 py-1.5 font-bold text-slate-100">${esc(g.date)} ${esc(g.dayOfWeek)}</td>
+                  <th class="w-16 px-2 py-1.5 bg-slate-100 text-slate-500 font-medium border-r border-slate-200">날짜</th>
+                  <td colspan="3" class="px-2.5 py-1.5 font-bold text-slate-900">${esc(g.date)} ${esc(g.dayOfWeek)}</td>
                 </tr>
-                <tr class="border-t border-slate-700/80 bg-slate-800/50 text-slate-400">
-                  <th class="px-2 py-1 font-medium border-r border-slate-700/80">구분</th>
-                  <th class="px-2 py-1 font-medium border-r border-slate-700/80">시작</th>
-                  <th class="px-2 py-1 font-medium border-r border-slate-700/80">중간</th>
+                <tr class="border-t border-slate-200 bg-slate-50 text-slate-500">
+                  <th class="px-2 py-1 font-medium border-r border-slate-200">구분</th>
+                  <th class="px-2 py-1 font-medium border-r border-slate-200">시작</th>
+                  <th class="px-2 py-1 font-medium border-r border-slate-200">중간</th>
                   <th class="px-2 py-1 font-medium">끝</th>
                 </tr>
-                <tr class="border-t border-slate-700/80 text-center">
-                  <th class="px-2 py-1.5 bg-slate-800/70 text-slate-400 font-medium border-r border-slate-700/80">온도</th>
-                  <td class="px-2 py-1.5 border-r border-slate-700/80">${showVal(g.tempStart, '°C')}</td>
-                  <td class="px-2 py-1.5 border-r border-slate-700/80">${showVal(g.tempMid, '°C')}</td>
+                <tr class="border-t border-slate-200 text-center">
+                  <th class="px-2 py-1.5 bg-slate-100 text-slate-500 font-medium border-r border-slate-200">온도</th>
+                  <td class="px-2 py-1.5 border-r border-slate-200">${showVal(g.tempStart, '°C')}</td>
+                  <td class="px-2 py-1.5 border-r border-slate-200">${showVal(g.tempMid, '°C')}</td>
                   <td class="px-2 py-1.5">${showVal(g.tempEnd, '°C')}</td>
                 </tr>
-                <tr class="border-t border-slate-700/80 text-center">
-                  <th class="px-2 py-1.5 bg-slate-800/70 text-slate-400 font-medium border-r border-slate-700/80">습도</th>
-                  <td class="px-2 py-1.5 border-r border-slate-700/80">${showVal(g.humStart, '%')}</td>
-                  <td class="px-2 py-1.5 border-r border-slate-700/80">${showVal(g.humMid, '%')}</td>
+                <tr class="border-t border-slate-200 text-center">
+                  <th class="px-2 py-1.5 bg-slate-100 text-slate-500 font-medium border-r border-slate-200">습도</th>
+                  <td class="px-2 py-1.5 border-r border-slate-200">${showVal(g.humStart, '%')}</td>
+                  <td class="px-2 py-1.5 border-r border-slate-200">${showVal(g.humMid, '%')}</td>
                   <td class="px-2 py-1.5">${showVal(g.humEnd, '%')}</td>
                 </tr>
               </table>
             </div>
 
             <!-- 제품별 생산량 & 불량 -->
-            <div class="border border-slate-700/80 rounded-lg overflow-hidden bg-slate-900/70">
+            <div class="border border-slate-200 rounded-lg overflow-hidden bg-white">
               <table class="w-full h-full border-collapse">
-                <tr class="bg-slate-800/80 text-slate-400">
-                  <th class="w-10 px-1.5 py-1.5 font-medium border-r border-slate-700/80">제품</th>
-                  <th class="px-2 py-1.5 font-medium border-r border-slate-700/80">품명</th>
-                  <th class="w-14 px-2 py-1.5 font-medium border-r border-slate-700/80">판수</th>
-                  <th class="w-16 px-2 py-1.5 font-medium border-r border-slate-700/80">박스수</th>
-                  <th class="w-16 px-2 py-1.5 font-medium text-rose-300">불량(kg)</th>
+                <tr class="bg-slate-100 text-slate-500">
+                  <th class="w-10 px-1.5 py-1.5 font-medium border-r border-slate-200">제품</th>
+                  <th class="px-2 py-1.5 font-medium border-r border-slate-200">품명</th>
+                  <th class="w-14 px-2 py-1.5 font-medium border-r border-slate-200">판수</th>
+                  <th class="w-16 px-2 py-1.5 font-medium border-r border-slate-200">박스수</th>
+                  <th class="w-16 px-2 py-1.5 font-medium text-rose-600">불량(kg)</th>
                 </tr>
                 ${productRows}
               </table>
@@ -1175,38 +1175,38 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             <!-- 왼쪽 배합 & 품질 -->
             <div class="space-y-2.5">
-              <div class="border border-slate-700/80 rounded-lg overflow-hidden bg-slate-900/70">
+              <div class="border border-slate-200 rounded-lg overflow-hidden bg-white">
                 <table class="w-full border-collapse">
                   <tr>
-                    <th class="w-16 px-2 py-1.5 bg-slate-800/80 text-slate-400 font-medium border-r border-slate-700/80">전/후진</th>
-                    <td colspan="2" class="px-2.5 py-1.5 font-medium text-slate-100">${showVal(g.fwdRev)}</td>
+                    <th class="w-16 px-2 py-1.5 bg-slate-100 text-slate-500 font-medium border-r border-slate-200">전/후진</th>
+                    <td colspan="2" class="px-2.5 py-1.5 font-medium text-slate-900">${showVal(g.fwdRev)}</td>
                   </tr>
                 </table>
-                <table class="w-full border-collapse border-t border-slate-700/80">
+                <table class="w-full border-collapse border-t border-slate-200">
                   ${waterRows}
                 </table>
-                <table class="w-full border-collapse border-t border-slate-700/80">
+                <table class="w-full border-collapse border-t border-slate-200">
                   ${flourRows}
                 </table>
               </div>
 
               <!-- 품질 & 오전/오후 특이사항 -->
-              <div class="border border-slate-700/80 rounded-lg overflow-hidden bg-slate-900/70">
+              <div class="border border-slate-200 rounded-lg overflow-hidden bg-white">
                 <table class="w-full border-collapse">
-                  <tr class="bg-slate-800/80 text-slate-400">
-                    <th class="w-12 px-2 py-1.5 font-medium border-r border-slate-700/80">구분</th>
-                    <th class="w-12 px-2 py-1.5 font-medium border-r border-slate-700/80">등급</th>
+                  <tr class="bg-slate-100 text-slate-500">
+                    <th class="w-12 px-2 py-1.5 font-medium border-r border-slate-200">구분</th>
+                    <th class="w-12 px-2 py-1.5 font-medium border-r border-slate-200">등급</th>
                     <th class="px-2.5 py-1.5 font-medium text-left">특이사항</th>
                   </tr>
-                  <tr class="border-t border-slate-700/80">
-                    <td class="px-2 py-2 text-center bg-slate-800/40 font-semibold text-slate-300 border-r border-slate-700/80">AM</td>
-                    <td class="px-2 py-2 text-center font-extrabold text-emerald-300 border-r border-slate-700/80">${showVal(g.qualityAm)}</td>
-                    <td class="px-2.5 py-2 text-amber-200 break-words">${showVal(g.specialNote)}</td>
+                  <tr class="border-t border-slate-200">
+                    <td class="px-2 py-2 text-center bg-slate-50 font-semibold text-slate-700 border-r border-slate-200">AM</td>
+                    <td class="px-2 py-2 text-center font-extrabold text-emerald-700 border-r border-slate-200">${showVal(g.qualityAm)}</td>
+                    <td class="px-2.5 py-2 text-amber-700 break-words">${showVal(g.specialNote)}</td>
                   </tr>
-                  <tr class="border-t border-slate-700/80">
-                    <td class="px-2 py-2 text-center bg-slate-800/40 font-semibold text-slate-300 border-r border-slate-700/80">PM</td>
-                    <td class="px-2 py-2 text-center font-extrabold text-emerald-300 border-r border-slate-700/80">${showVal(g.qualityPm)}</td>
-                    <td class="px-2.5 py-2 text-amber-200 break-words">${showVal(g.specialNotePm)}</td>
+                  <tr class="border-t border-slate-200">
+                    <td class="px-2 py-2 text-center bg-slate-50 font-semibold text-slate-700 border-r border-slate-200">PM</td>
+                    <td class="px-2 py-2 text-center font-extrabold text-emerald-700 border-r border-slate-200">${showVal(g.qualityPm)}</td>
+                    <td class="px-2.5 py-2 text-amber-700 break-words">${showVal(g.specialNotePm)}</td>
                   </tr>
                 </table>
               </div>
@@ -1215,52 +1215,52 @@
             <!-- 오른쪽 설비 속도 & 성형/압출 온도 & 메모 -->
             <div class="space-y-2.5 flex flex-col">
               <!-- 컨베이어 / 절단기 속도 -->
-              <div class="border border-slate-700/80 rounded-lg overflow-hidden bg-slate-900/70">
+              <div class="border border-slate-200 rounded-lg overflow-hidden bg-white">
                 <table class="w-full border-collapse">
                   <tr>
-                    <th class="w-28 px-2.5 py-1.5 bg-slate-800/80 text-slate-400 font-medium border-r border-slate-700/80 text-left">컨베이어 속도</th>
-                    <td class="px-2.5 py-1.5 font-semibold text-slate-100">${showVal(g.conveyorSpeed)}</td>
+                    <th class="w-28 px-2.5 py-1.5 bg-slate-100 text-slate-500 font-medium border-r border-slate-200 text-left">컨베이어 속도</th>
+                    <td class="px-2.5 py-1.5 font-semibold text-slate-900">${showVal(g.conveyorSpeed)}</td>
                   </tr>
-                  <tr class="border-t border-slate-700/80">
-                    <th class="w-28 px-2.5 py-1.5 bg-slate-800/80 text-slate-400 font-medium border-r border-slate-700/80 text-left">절단기 속도</th>
-                    <td class="px-2.5 py-1.5 font-semibold text-slate-100">${showVal(g.cutterSpeed)}</td>
+                  <tr class="border-t border-slate-200">
+                    <th class="w-28 px-2.5 py-1.5 bg-slate-100 text-slate-500 font-medium border-r border-slate-200 text-left">절단기 속도</th>
+                    <td class="px-2.5 py-1.5 font-semibold text-slate-900">${showVal(g.cutterSpeed)}</td>
                   </tr>
                 </table>
               </div>
 
               <!-- 성형기 온도 & 압출 온도 -->
-              <div class="border border-slate-700/80 rounded-lg overflow-hidden bg-slate-900/70">
+              <div class="border border-slate-200 rounded-lg overflow-hidden bg-white">
                 <table class="w-full border-collapse">
-                  <tr class="bg-slate-800/80 text-slate-300">
+                  <tr class="bg-slate-100 text-slate-700">
                     <th colspan="4" class="px-2 py-1.5 font-bold">성형기 온도</th>
                   </tr>
-                  <tr class="border-t border-slate-700/80">
-                    <th colspan="2" class="px-2 py-1.5 bg-slate-800/50 text-slate-400 font-medium border-r border-slate-700/80">세팅온도</th>
-                    <td colspan="2" class="px-2.5 py-1.5 text-center font-bold text-amber-300">${showVal(g.molderSetTemp, '°C')}</td>
+                  <tr class="border-t border-slate-200">
+                    <th colspan="2" class="px-2 py-1.5 bg-slate-50 text-slate-500 font-medium border-r border-slate-200">세팅온도</th>
+                    <td colspan="2" class="px-2.5 py-1.5 text-center font-bold text-amber-700">${showVal(g.molderSetTemp, '°C')}</td>
                   </tr>
-                  <tr class="border-t border-slate-700/80 bg-slate-800/50 text-slate-400">
-                    <th class="w-12 px-1.5 py-1.5 font-medium border-r border-slate-700/80" rowspan="3">압출<br/>온도</th>
-                    <th class="w-12 px-1.5 py-1.5 font-medium border-r border-slate-700/80">구분</th>
-                    <th class="px-2 py-1.5 font-medium border-r border-slate-700/80">분창온도</th>
+                  <tr class="border-t border-slate-200 bg-slate-50 text-slate-500">
+                    <th class="w-12 px-1.5 py-1.5 font-medium border-r border-slate-200" rowspan="3">압출<br/>온도</th>
+                    <th class="w-12 px-1.5 py-1.5 font-medium border-r border-slate-200">구분</th>
+                    <th class="px-2 py-1.5 font-medium border-r border-slate-200">분창온도</th>
                     <th class="px-2 py-1.5 font-medium">통온도</th>
                   </tr>
-                  <tr class="border-t border-slate-700/80 text-center">
-                    <td class="px-1.5 py-1.5 bg-slate-800/40 font-semibold text-slate-300 border-r border-slate-700/80">AM</td>
-                    <td class="px-2 py-1.5 font-semibold text-slate-100 border-r border-slate-700/80">${showVal(g.extAmNozzle)}</td>
-                    <td class="px-2 py-1.5 font-semibold text-slate-100">${showVal(g.extAmCylinder)}</td>
+                  <tr class="border-t border-slate-200 text-center">
+                    <td class="px-1.5 py-1.5 bg-slate-50 font-semibold text-slate-700 border-r border-slate-200">AM</td>
+                    <td class="px-2 py-1.5 font-semibold text-slate-900 border-r border-slate-200">${showVal(g.extAmNozzle)}</td>
+                    <td class="px-2 py-1.5 font-semibold text-slate-900">${showVal(g.extAmCylinder)}</td>
                   </tr>
-                  <tr class="border-t border-slate-700/80 text-center">
-                    <td class="px-1.5 py-1.5 bg-slate-800/40 font-semibold text-slate-300 border-r border-slate-700/80">PM</td>
-                    <td class="px-2 py-1.5 font-semibold text-slate-100 border-r border-slate-700/80">${showVal(g.extPmNozzle)}</td>
-                    <td class="px-2 py-1.5 font-semibold text-slate-100">${showVal(g.extPmCylinder)}</td>
+                  <tr class="border-t border-slate-200 text-center">
+                    <td class="px-1.5 py-1.5 bg-slate-50 font-semibold text-slate-700 border-r border-slate-200">PM</td>
+                    <td class="px-2 py-1.5 font-semibold text-slate-900 border-r border-slate-200">${showVal(g.extPmNozzle)}</td>
+                    <td class="px-2 py-1.5 font-semibold text-slate-900">${showVal(g.extPmCylinder)}</td>
                   </tr>
                 </table>
               </div>
 
               <!-- 메모 -->
-              <div class="border border-slate-700/80 rounded-lg overflow-hidden bg-slate-900/70 flex-1 flex flex-col">
-                <div class="px-2.5 py-1 bg-slate-800/80 text-slate-400 font-medium text-center border-b border-slate-700/80">메모</div>
-                <div class="px-2.5 py-2 text-slate-200 flex-1 break-words">${showVal(g.memo)}</div>
+              <div class="border border-slate-200 rounded-lg overflow-hidden bg-white flex-1 flex flex-col">
+                <div class="px-2.5 py-1 bg-slate-100 text-slate-500 font-medium text-center border-b border-slate-200">메모</div>
+                <div class="px-2.5 py-2 text-slate-800 flex-1 break-words">${showVal(g.memo)}</div>
               </div>
             </div>
           </div>
@@ -1268,19 +1268,19 @@
       `;
     }
 
-    function renderDisposalRowsHtml(list, cardBgClass = 'bg-slate-900') {
+    function renderDisposalRowsHtml(list, cardBgClass = 'bg-white') {
       if (!list || list.length === 0) {
-        return `<div class="${cardBgClass} border border-slate-800 rounded-xl p-4 text-center text-sm text-slate-400">아직 폐기 이력이 없습니다.</div>`;
+        return `<div class="${cardBgClass} border border-slate-200 rounded-xl p-4 text-center text-sm text-slate-500">아직 폐기 이력이 없습니다.</div>`;
       }
       return list.map(d => `
-        <div class="${cardBgClass} border border-slate-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between text-sm">
+        <div class="${cardBgClass} border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between text-sm">
           <div class="min-w-0">
             <span class="font-semibold">${esc(d.disposalDate)}</span>
-            ${d.note ? `<span class="text-xs text-slate-400 ml-2 break-words">${esc(d.note)}</span>` : ''}
+            ${d.note ? `<span class="text-xs text-slate-500 ml-2 break-words">${esc(d.note)}</span>` : ''}
           </div>
           <div class="text-right shrink-0 ml-2">
-            <span class="font-bold text-fuchsia-300">${esc(d.amountKg)} kg 폐기</span>
-            ${d.cost ? `<span class="text-xs text-amber-300 font-semibold ml-1.5">${Number(d.cost).toLocaleString()}원</span>` : ''}
+            <span class="font-bold text-fuchsia-700">${esc(d.amountKg)} kg 폐기</span>
+            ${d.cost ? `<span class="text-xs text-amber-700 font-semibold ml-1.5">${Number(d.cost).toLocaleString()}원</span>` : ''}
           </div>
         </div>
       `).join('');
@@ -1364,13 +1364,13 @@
       document.getElementById('itemSummaryCount').textContent = `${itemList.length}개 품목`;
       const itemWrap = document.getElementById('itemSummaryWrap');
       if (itemList.length === 0) {
-        itemWrap.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">해당 조건의 품목 집계 데이터가 없습니다.</div>';
+        itemWrap.innerHTML = '<div class="p-4 text-center text-xs text-slate-500">해당 조건의 품목 집계 데이터가 없습니다.</div>';
       } else {
         itemWrap.innerHTML = `
           <div class="overflow-x-auto">
             <table class="w-full text-xs border-collapse">
               <thead>
-                <tr class="bg-slate-800/80 text-slate-400 border-b border-slate-800">
+                <tr class="bg-slate-100 text-slate-500 border-b border-slate-200">
                   <th class="px-3 py-2 text-left font-medium">품목</th>
                   <th class="px-2.5 py-2 text-right font-medium">생산일</th>
                   <th class="px-2.5 py-2 text-right font-medium">판수</th>
@@ -1382,20 +1382,20 @@
                 ${itemList.map(r => {
                   const pct = totalBoxes > 0 ? ((r.boxes / totalBoxes) * 100).toFixed(1) : '0.0';
                   return `
-                    <tr class="border-b border-slate-800/70">
-                      <td class="px-3 py-2 font-bold text-indigo-200">${esc(r.name)}</td>
-                      <td class="px-2.5 py-2 text-right text-slate-300">${r.days}일</td>
-                      <td class="px-2.5 py-2 text-right text-slate-300">${fmtNum(r.plates)}</td>
-                      <td class="px-2.5 py-2 text-right font-semibold text-slate-100">${fmtNum(r.boxes)}</td>
-                      <td class="px-3 py-2 text-right text-slate-400">${pct}%</td>
+                    <tr class="border-b border-slate-200">
+                      <td class="px-3 py-2 font-bold text-indigo-700">${esc(r.name)}</td>
+                      <td class="px-2.5 py-2 text-right text-slate-700">${r.days}일</td>
+                      <td class="px-2.5 py-2 text-right text-slate-700">${fmtNum(r.plates)}</td>
+                      <td class="px-2.5 py-2 text-right font-semibold text-slate-900">${fmtNum(r.boxes)}</td>
+                      <td class="px-3 py-2 text-right text-slate-500">${pct}%</td>
                     </tr>
                   `;
                 }).join('')}
-                <tr class="bg-slate-800/40 font-bold text-slate-100">
+                <tr class="bg-slate-50 font-bold text-slate-900">
                   <td class="px-3 py-2">합계</td>
                   <td class="px-2.5 py-2 text-right">${filteredGroups.length}일</td>
                   <td class="px-2.5 py-2 text-right">${fmtNum(totalPlates)}</td>
-                  <td class="px-2.5 py-2 text-right text-sky-300">${fmtNum(totalBoxes)}</td>
+                  <td class="px-2.5 py-2 text-right text-sky-700">${fmtNum(totalBoxes)}</td>
                   <td class="px-3 py-2 text-right">100%</td>
                 </tr>
               </tbody>
@@ -1409,28 +1409,28 @@
       document.getElementById('monthSummaryCount').textContent = `${monthList.length}개월`;
       const monthWrap = document.getElementById('monthSummaryWrap');
       if (monthList.length === 0) {
-        monthWrap.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">해당 조건의 월별 집계 데이터가 없습니다.</div>';
+        monthWrap.innerHTML = '<div class="p-4 text-center text-xs text-slate-500">해당 조건의 월별 집계 데이터가 없습니다.</div>';
       } else {
         monthWrap.innerHTML = `
           <div class="overflow-x-auto">
             <table class="w-full text-xs border-collapse">
               <thead>
-                <tr class="bg-slate-800/80 text-slate-400 border-b border-slate-800">
+                <tr class="bg-slate-100 text-slate-500 border-b border-slate-200">
                   <th class="px-3 py-2 text-left font-medium">연-월</th>
                   <th class="px-2.5 py-2 text-right font-medium">생산일</th>
                   <th class="px-2.5 py-2 text-right font-medium">판수</th>
                   <th class="px-2.5 py-2 text-right font-medium">박스수</th>
-                  <th class="px-3 py-2 text-right font-medium text-rose-300">불량(kg)</th>
+                  <th class="px-3 py-2 text-right font-medium text-rose-600">불량(kg)</th>
                 </tr>
               </thead>
               <tbody>
                 ${monthList.map(m => `
-                  <tr class="border-b border-slate-800/70">
-                    <td class="px-3 py-2 font-semibold text-slate-100">${esc(m.ym)}</td>
-                    <td class="px-2.5 py-2 text-right text-slate-300">${m.days}일</td>
-                    <td class="px-2.5 py-2 text-right text-slate-300">${fmtNum(m.plates)}</td>
-                    <td class="px-2.5 py-2 text-right font-semibold text-slate-100">${fmtNum(m.boxes)}</td>
-                    <td class="px-3 py-2 text-right ${m.defectKg > 0 ? 'text-rose-400 font-semibold' : 'text-slate-500'}">${fmtNum(m.defectKg)}</td>
+                  <tr class="border-b border-slate-200">
+                    <td class="px-3 py-2 font-semibold text-slate-900">${esc(m.ym)}</td>
+                    <td class="px-2.5 py-2 text-right text-slate-700">${m.days}일</td>
+                    <td class="px-2.5 py-2 text-right text-slate-700">${fmtNum(m.plates)}</td>
+                    <td class="px-2.5 py-2 text-right font-semibold text-slate-900">${fmtNum(m.boxes)}</td>
+                    <td class="px-3 py-2 text-right ${m.defectKg > 0 ? 'text-rose-600 font-semibold' : 'text-slate-500'}">${fmtNum(m.defectKg)}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -1443,13 +1443,13 @@
       document.getElementById('recordCount').textContent = `총 ${filteredGroups.length}일`;
       const queryWrap = document.getElementById('queryResultTable');
       if (filteredGroups.length === 0) {
-        queryWrap.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">해당 조건의 기록이 없습니다.</div>';
+        queryWrap.innerHTML = '<div class="p-4 text-center text-xs text-slate-500">해당 조건의 기록이 없습니다.</div>';
       } else {
         queryWrap.innerHTML = `
           <div class="overflow-x-auto">
             <table class="w-full text-xs border-collapse">
               <thead>
-                <tr class="bg-slate-800/80 text-slate-400 border-b border-slate-800">
+                <tr class="bg-slate-100 text-slate-500 border-b border-slate-200">
                   <th class="px-3 py-2 text-left font-medium whitespace-nowrap">날짜</th>
                   <th class="px-2.5 py-2 text-left font-medium">품목 · 박스</th>
                   <th class="px-2.5 py-2 text-right font-medium whitespace-nowrap">불량</th>
@@ -1463,11 +1463,11 @@
                     .join(' · ');
                   const notePreview = [g.specialNote, g.specialNotePm, g.memo].filter(Boolean).join(' / ');
                   return `
-                    <tr onclick="openDetailModal('${esc(g.date)}')" class="border-b border-slate-800/70 hover:bg-slate-800/60 cursor-pointer transition-colors">
-                      <td class="px-3 py-2 font-semibold text-slate-100 whitespace-nowrap">${esc(g.date)} <span class="text-slate-400 font-normal">(${esc(shortDay(g.dayOfWeek))})</span></td>
-                      <td class="px-2.5 py-2 text-indigo-200">${prodSummary}</td>
-                      <td class="px-2.5 py-2 text-right whitespace-nowrap ${g.defectKg > 0 ? 'text-rose-400 font-bold' : 'text-slate-600'}">${g.defectKg > 0 ? `${esc(g.defectKg)}kg` : '-'}</td>
-                      <td class="px-3 py-2 text-slate-400 max-w-[180px] truncate">${notePreview ? esc(notePreview) : '<span class="text-slate-600">-</span>'}</td>
+                    <tr onclick="openDetailModal('${esc(g.date)}')" class="border-b border-slate-200 hover:bg-indigo-50/60 cursor-pointer transition-colors">
+                      <td class="px-3 py-2 font-semibold text-slate-900 whitespace-nowrap">${esc(g.date)} <span class="text-slate-500 font-normal">(${esc(shortDay(g.dayOfWeek))})</span></td>
+                      <td class="px-2.5 py-2 text-indigo-700">${prodSummary}</td>
+                      <td class="px-2.5 py-2 text-right whitespace-nowrap ${g.defectKg > 0 ? 'text-rose-600 font-bold' : 'text-slate-500'}">${g.defectKg > 0 ? `${esc(g.defectKg)}kg` : '-'}</td>
+                      <td class="px-3 py-2 text-slate-500 max-w-[180px] truncate">${notePreview ? esc(notePreview) : '<span class="text-slate-500">-</span>'}</td>
                     </tr>
                   `;
                 }).join('')}
@@ -1477,14 +1477,14 @@
         `;
       }
 
-      document.getElementById('disposalsList').innerHTML = renderDisposalRowsHtml(appData.disposals, 'bg-slate-900');
+      document.getElementById('disposalsList').innerHTML = renderDisposalRowsHtml(appData.disposals, 'bg-white shadow-sm');
     }
 
     function openDisposalHistoryModal() {
       const list = appData.disposals || [];
       document.getElementById('disposalHistorySummary').textContent =
         `총 ${list.length}건 · 누적 ${appData.summary.totalDisposedKg} kg · ${(appData.summary.totalDisposalCost || 0).toLocaleString()}원`;
-      document.getElementById('disposalHistoryList').innerHTML = renderDisposalRowsHtml(list, 'bg-slate-800/70');
+      document.getElementById('disposalHistoryList').innerHTML = renderDisposalRowsHtml(list, 'bg-slate-50');
       document.getElementById('disposalHistoryModal').classList.remove('hidden');
     }
 
