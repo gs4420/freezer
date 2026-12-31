@@ -1159,7 +1159,7 @@
 
       const groups = groupInventoryByName(filtered);
       document.getElementById('inventoryFilteredCount').textContent = groups.length;
-      document.getElementById('inventorySpecCount').textContent = filtered.length > 0 ? `(총 ${filtered.length}규격)` : '';
+      document.getElementById('inventorySpecCount').textContent = filtered.length > 0 ? `(총 ${filtered.length}종)` : '';
 
       if (groups.length === 0) {
         listEl.innerHTML = `<div class="col-span-3 card-surface p-7 text-center text-sm text-slate-400">표시할 부품·공구가 없습니다.</div>`;
@@ -1172,26 +1172,34 @@
           ? 'border-red-500/60 bg-[#231d2b]/70 hover:border-red-400'
           : 'border-white/15 bg-transparent hover:border-blue-400';
 
+        let specLineHtml = '';
         let qtyLineHtml = '';
         if (g.items.length === 1) {
           const only = g.items[0];
           const unit = escapeHtml(only.unit || '개');
           const qtyColor = only.qty <= 0 ? 'text-red-400' : 'text-emerald-300';
-          const specPrefix = only.spec ? `<span class="text-slate-400 font-normal">${escapeHtml(only.spec)} · </span>` : '';
-          qtyLineHtml = `${specPrefix}<span class="${qtyColor} font-extrabold">${only.qty}${unit}</span>`;
+          specLineHtml = only.spec
+            ? `<span class="text-slate-300 font-medium">${escapeHtml(only.spec)}</span>`
+            : `<span class="text-slate-500">기본</span>`;
+          qtyLineHtml = `<span class="${qtyColor} font-extrabold">${only.qty}${unit}</span>`;
         } else {
           const units = [...new Set(g.items.map(i => i.unit || '개'))];
           const unitLabel = units.length === 1 ? escapeHtml(units[0]) : '개';
           const zeroCount = g.items.filter(isOutOfStock).length;
           const zeroMark = zeroCount > 0 ? ` <span class="text-red-400 font-bold">· ⚠${zeroCount}</span>` : '';
-          qtyLineHtml = `<span class="text-blue-300 font-semibold">${g.items.length}규격</span> · <span class="text-emerald-300 font-extrabold">${g.totalQty}${unitLabel}</span>${zeroMark}`;
+          const totalColor = g.totalQty <= 0 ? 'text-red-400' : 'text-emerald-300';
+          specLineHtml = `<span class="text-blue-300 font-semibold">${g.items.length}종</span>`;
+          qtyLineHtml = `<span class="${totalColor} font-extrabold">${g.totalQty}${unitLabel}</span>${zeroMark}`;
         }
 
         return `
           <button type="button" onclick="openInventoryDetailByItemId('${safeRepId}')"
-            class="text-left rounded-xl border ${cardBorder} active:scale-[0.98] p-2.5 flex flex-col justify-between gap-2 min-h-[76px] transition">
-            <div class="text-xs font-bold text-white leading-snug line-clamp-2 break-words">${escapeHtml(g.name)}</div>
-            <div class="text-[11px] truncate">${qtyLineHtml}</div>
+            class="text-left rounded-xl border ${cardBorder} active:scale-[0.98] p-3 flex flex-col justify-between gap-2 min-h-[94px] transition">
+            <div class="text-[13px] font-bold text-white leading-snug line-clamp-2 break-words">${escapeHtml(g.name)}</div>
+            <div class="space-y-0.5 min-w-0">
+              <div class="text-[11px] truncate">${specLineHtml}</div>
+              <div class="text-xs truncate">${qtyLineHtml}</div>
+            </div>
           </button>
         `;
       }).join('');
@@ -1228,7 +1236,7 @@
 
       document.getElementById('invDetailTitle').textContent = rep.name || '(품명 없음)';
       document.getElementById('invDetailSub').textContent =
-        `${sortedItems.length}규격 · 총 ${totalQty}${unitText}${zeroCount > 0 ? ` · ⚠ 재고없음 ${zeroCount}건` : ''}`;
+        `${sortedItems.length}종 · 총 ${totalQty}${unitText}${zeroCount > 0 ? ` · ⚠ 재고없음 ${zeroCount}건` : ''}`;
 
       document.getElementById('invDetailBody').innerHTML = sortedItems.map(item => {
         const safeId = escapeHtml(item.id);
@@ -1420,10 +1428,16 @@
     }
 
     function updateSpecRowBadges() {
+      const formMode = document.getElementById('invFormMode').value;
       const rows = document.querySelectorAll('#invSpecRows .spec-row');
       rows.forEach((row, idx) => {
         const badge = row.querySelector('.spec-row-badge');
-        if (badge) badge.textContent = rows.length > 1 ? `규격 ${idx + 1}` : '규격 정보';
+        if (!badge) return;
+        if (formMode === 'edit') {
+          badge.textContent = idx === 0 ? '기존 규격 (수정)' : `새 규격 ${idx}`;
+        } else {
+          badge.textContent = rows.length > 1 ? `규격 ${idx + 1}` : '규격 정보';
+        }
       });
     }
 
@@ -1643,7 +1657,9 @@
       document.getElementById('invSpecsHeader').textContent = '규격 · 수량 목록 (여러 규격 동시 등록 가능)';
 
       specRowPhotos.clear();
-      document.getElementById('invSpecRows').innerHTML = '';
+      const specContainer = document.getElementById('invSpecRows');
+      specContainer.dataset.defaultUnit = '개';
+      specContainer.innerHTML = '';
       addSpecRow(null, true);
       openModal('inventoryModal');
     }
@@ -1672,7 +1688,9 @@
       document.getElementById('invSpecsHeader').textContent = '추가할 규격 · 수량';
 
       specRowPhotos.clear();
-      document.getElementById('invSpecRows').innerHTML = '';
+      const specContainer = document.getElementById('invSpecRows');
+      specContainer.dataset.defaultUnit = rep.unit || '개';
+      specContainer.innerHTML = '';
       addSpecRow({ unit: rep.unit || '개' }, true);
       openModal('inventoryModal');
     };
@@ -1697,11 +1715,13 @@
       nameEl.readOnly = true;
       document.getElementById('invNameLockBadge').classList.remove('hidden');
       document.getElementById('invNameDupHint').classList.add('hidden');
-      document.getElementById('addSpecRowBtn').classList.add('hidden');
-      document.getElementById('invSpecsHeader').textContent = '규격 · 수량 정보';
+      document.getElementById('addSpecRowBtn').classList.remove('hidden');
+      document.getElementById('invSpecsHeader').textContent = '규격 · 수량 정보 (새 규격 추가 가능)';
 
       specRowPhotos.clear();
-      document.getElementById('invSpecRows').innerHTML = '';
+      const specContainer = document.getElementById('invSpecRows');
+      specContainer.dataset.defaultUnit = item.unit || '개';
+      specContainer.innerHTML = '';
       addSpecRow(item, false);
       openModal('inventoryModal');
     };
@@ -1797,7 +1817,10 @@
 
       document.getElementById('addPartRowBtn').addEventListener('click', () => addPartRow());
       document.getElementById('openInventoryModalBtn').addEventListener('click', openNewInventoryModal);
-      document.getElementById('addSpecRowBtn').addEventListener('click', () => addSpecRow(null, true));
+      document.getElementById('addSpecRowBtn').addEventListener('click', () => {
+        const unit = document.getElementById('invSpecRows').dataset.defaultUnit || '개';
+        addSpecRow({ unit }, true);
+      });
       document.getElementById('invName').addEventListener('input', checkDuplicateNameHint);
 
       document.getElementById('openSettingsBtn').addEventListener('click', () => {
@@ -1937,12 +1960,13 @@
 
         if (formMode === 'edit' && editId) {
           const idx = state.data.inventory.findIndex(i => i.id === editId);
+          const today = todayISO();
           if (idx > -1) {
             const p = parsedRows[0];
             state.data.inventory[idx] = {
               id: editId,
               regDate,
-              updatedDate: todayISO(),
+              updatedDate: today,
               category,
               equipment,
               name,
@@ -1957,8 +1981,32 @@
               photo: p.photo
             };
           }
+          const addedItems = parsedRows.slice(1).map((p, i) => ({
+            id: `inv_${nowTs}_${i}`,
+            regDate: today,
+            updatedDate: today,
+            category,
+            equipment,
+            name,
+            spec: p.spec,
+            mode: 'qty',
+            qty: p.qty,
+            unit: p.unit,
+            status: p.status,
+            price: p.price,
+            vendor: p.vendor,
+            memo: p.memo,
+            photo: p.photo
+          }));
+          if (addedItems.length > 0) {
+            state.data.inventory.unshift(...addedItems);
+          }
           closeModal('inventoryModal');
-          saveData('규격·재고 정보가 수정되었습니다.');
+          saveData(
+            addedItems.length > 0
+              ? `기존 규격 수정 및 새 규격 ${addedItems.length}종 추가 완료!`
+              : '규격·재고 정보가 수정되었습니다.'
+          );
           openInventoryDetail(normalizeItemKey(name));
           return;
         }
@@ -1987,7 +2035,7 @@
         saveData(
           formMode === 'add_spec'
             ? `'${name}'에 ${newItems.length}개 규격을 추가했습니다.`
-            : `'${name}' (${newItems.length}규격) 등록 완료!`
+            : `'${name}' (${newItems.length}종) 등록 완료!`
         );
         if (formMode === 'add_spec') {
           openInventoryDetail(normalizeItemKey(name));
