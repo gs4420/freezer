@@ -997,6 +997,7 @@
 
       function getOriginAccent(names) {
         const joined = names.join(' ');
+        const hasFire = /(^|\s|,)불(\s|,|$)|불냉면/.test(joined);
         const hasGom = joined.includes('곰취');
         const hasGon = joined.includes('곤드레');
         const hasChwinamul = joined.includes('취나물');
@@ -1004,6 +1005,7 @@
         const hasBuck = joined.includes('메밀');
         const hasDev = /쌀냉면|쌀국수|감자면|밀면/.test(joined);
 
+        if (hasFire) return '#dc2626'; // 불 / 불냉면: 빨강
         const kinds = [hasGom, hasGon, hasChwinamul, hasArrow, hasBuck, hasDev].filter(Boolean).length;
         if (kinds >= 2) return '#4f46e5'; // 혼합일: 인디고
         if (hasGom) return '#2f6f4e';      // 곰취: 진한 녹색
@@ -1014,7 +1016,6 @@
         if (hasDev) return '#7c3aed';      // 개발 품목: 보라
         return '#cbd5e1';
       }
-
       const visible = groups.slice(0, albumLimit);
       grid.innerHTML = visible.map(g => {
         const names = g.items.map(it => it.item).filter(Boolean);
