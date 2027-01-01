@@ -1456,7 +1456,7 @@
       openModal('restockModal');
     };
 
-    function switchTab(tabName) {
+    function switchTab(tabName, { syncUrl = true } = {}) {
       const target = tabName === 'inventory' ? 'inventory' : 'repairs';
       state.activeTab = target;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
@@ -1465,9 +1465,18 @@
         const active = btn.dataset.tab === target;
         btn.classList.toggle('border-[#16a34a]', active);
         btn.classList.toggle('text-[#16a34a]', active);
+        btn.classList.toggle('font-bold', active);
         btn.classList.toggle('border-transparent', !active);
         btn.classList.toggle('text-slate-500', !active);
+        btn.classList.toggle('font-semibold', !active);
       });
+      if (syncUrl) {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('tab', target);
+          history.replaceState(null, '', url);
+        } catch (_) {}
+      }
     }
 
     function initEvents() {
@@ -1667,6 +1676,10 @@
     window.addEventListener('DOMContentLoaded', () => {
       initEvents();
       updateSyncText();
+      const initialTab = new URLSearchParams(window.location.search).get('tab');
+      if (initialTab === 'inventory' || initialTab === 'repairs') {
+        switchTab(initialTab, { syncUrl: false });
+      }
       renderAll();
       if (state.gasUrl) pullFromGoogleSheet({ silent: true, keepLocalIfSheetEmpty: true });
     });
