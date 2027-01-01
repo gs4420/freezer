@@ -328,7 +328,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <span class="block text-xs font-bold text-emerald-700">사용 부품 · 소모품</span>
-              <span class="text-[11px] text-slate-500">신규 저장 시 선택한 규격의 재고에서 자동 차감됩니다.</span>
+              <span class="text-[11px] text-slate-500">재고 선택 시 자동 차감 · 미등록 부품은 [직접 입력]으로 기록</span>
             </div>
             <button type="button" id="addPartRowBtn" class="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 text-xs font-bold transition">
               + 부품 추가
@@ -1300,16 +1300,43 @@
     function addPartRow(preset = null) {
       const container = document.getElementById('usedPartsContainer');
       const row = document.createElement('div');
-      row.className = 'part-row p-2 rounded-lg bg-white border border-slate-200 flex items-center gap-2';
+      row.className = 'part-row p-2 rounded-lg bg-white border border-slate-200 space-y-2';
+
+      const hasPreset = Boolean(preset && (preset.itemId || preset.name));
+      const matchedInv = hasPreset && preset.itemId
+        ? state.data.inventory.find(it => String(it.id) === String(preset.itemId))
+        : null;
+      const isCustom = Boolean(hasPreset && !matchedInv);
+
       const opts = [
         `<option value="">-- 부품 선택 --</option>`,
-        ...state.data.inventory.map(it => `<option value="${escapeHtml(it.id)}" ${preset && String(preset.itemId) === String(it.id) ? 'selected' : ''}>${escapeHtml(it.name)}${it.spec ? ` (${escapeHtml(it.spec)})` : ''} · ${it.qty}${escapeHtml(it.unit || '개')}</option>`)
+        `<option value="__custom__" ${isCustom ? 'selected' : ''}>✎ 직접 입력 (재고 차감 안 함)</option>`,
+        ...state.data.inventory.map(it => `<option value="${escapeHtml(it.id)}" ${matchedInv && String(matchedInv.id) === String(it.id) ? 'selected' : ''}>${escapeHtml(it.name)}${it.spec ? ` (${escapeHtml(it.spec)})` : ''} · ${it.qty}${escapeHtml(it.unit || '개')}</option>`)
       ].join('');
+
       row.innerHTML = `
-        <select class="part-select field-input py-1.5 text-xs flex-1">${opts}</select>
-        <input type="number" min="1" step="1" class="part-qty field-input py-1.5 text-xs w-20 text-center" value="${preset ? Math.max(1, Number(preset.qty || 1)) : 1}" />
-        <button type="button" class="remove-part-row px-2 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold">×</button>
+        <div class="flex items-center gap-2">
+          <select class="part-select field-input py-1.5 text-xs flex-1">${opts}</select>
+          <input type="number" min="1" step="1" class="part-qty field-input py-1.5 text-xs w-16 text-center" value="${preset ? Math.max(1, Number(preset.qty || 1)) : 1}" />
+          <button type="button" class="remove-part-row px-2 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold">×</button>
+        </div>
+        <div class="part-custom-wrap ${isCustom ? 'flex' : 'hidden'} items-center gap-2">
+          <input type="text" class="part-custom-name field-input py-1.5 text-xs flex-1" placeholder="부품명 직접 입력 (예: 육각볼트 M8)" value="${isCustom ? escapeHtml(preset.name || '') : ''}" />
+          <input type="text" class="part-custom-unit field-input py-1.5 text-xs w-16 text-center" placeholder="단위" value="${isCustom ? escapeHtml(preset.unit || '개') : '개'}" />
+        </div>
       `;
+
+      const sel = row.querySelector('.part-select');
+      const customWrap = row.querySelector('.part-custom-wrap');
+      const customNameInput = row.querySelector('.part-custom-name');
+
+      sel.addEventListener('change', () => {
+        const showCustom = sel.value === '__custom__';
+        customWrap.classList.toggle('hidden', !showCustom);
+        customWrap.classList.toggle('flex', showCustom);
+        if (showCustom) customNameInput.focus();
+      });
+
       row.querySelector('.remove-part-row').addEventListener('click', () => row.remove());
       container.appendChild(row);
     }
@@ -1510,6 +1537,13 @@
         document.querySelectorAll('#usedPartsContainer .part-row').forEach(row => {
           const itemId = row.querySelector('.part-select').value;
           const qty = Math.max(1, Number(row.querySelector('.part-qty').value || 1));
+          if (itemId === '__custom__') {
+            const customName = row.querySelector('.part-custom-name').value.trim();
+            if (!customName) return;
+            const customUnit = row.querySelector('.part-custom-unit').value.trim() || '개';
+            usedParts.push({ itemId: '', name: customName, qty, unit: customUnit, custom: true });
+            return;
+          }
           const found = state.data.inventory.find(i => String(i.id) === String(itemId));
           if (!found) return;
           usedParts.push({ itemId: found.id, name: found.spec ? `${found.name} (${found.spec})` : found.name, qty, unit: found.unit || '개' });
