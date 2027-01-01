@@ -905,7 +905,11 @@
 
     function populateSelects() {
       document.getElementById('newEquipCategory').innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
-      const list = state.data.equipments.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      const list = state.data.equipments.slice().sort((a, b) => {
+        const catCmp = (a.category || '').localeCompare(b.category || '', 'ko', { numeric: true });
+        if (catCmp !== 0) return catCmp;
+        return (a.name || '').localeCompare(b.name || '', 'ko', { numeric: true });
+      });
       const eqOpts = list.length > 0
         ? list.map(e => `<option value="${escapeHtml(e.name)}">${escapeHtml(e.category)} · ${escapeHtml(e.name)}</option>`).join('')
         : `<option value="공통">공통 (설비 미등록)</option>`;
