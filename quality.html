@@ -1064,7 +1064,11 @@
       const totalPlates = g.items.reduce((s, it) => s + (Number(it.plates) || 0), 0);
       const safeUrl = (g.photoUrl && /^https?:\/\//i.test(g.photoUrl)) ? esc(g.photoUrl) : '';
 
-      document.getElementById('detailModalTitle').textContent = `${g.date} ${g.dayOfWeek || ''}`.trim();
+      const itemNames = [...new Set(g.items.map(it => String(it.item || '').trim()).filter(Boolean))];
+      const titleEl = document.getElementById('detailModalTitle');
+      titleEl.innerHTML = itemNames.length > 0
+        ? `${esc(g.date)} ${esc(g.dayOfWeek || '')} <span class="block sm:inline text-indigo-700 font-extrabold">${esc(itemNames.join(', '))}</span>`
+        : `${esc(g.date)} ${esc(g.dayOfWeek || '')}`.trim();
       document.getElementById('detailModalSub').textContent =
         `총 ${fmtNum(totalPlates)}판 · ${fmtNum(totalBoxes)}박스${g.defectKg > 0 ? ` · 불량 ${g.defectKg}kg` : ''}`;
 
