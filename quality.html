@@ -579,7 +579,6 @@
           ${safeUrl ? `<button type="button" onclick="openPhotoModal('${safeUrl}', '${esc(g.date)}')" class="flex-1 py-2 px-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold whitespace-nowrap">원본 사진 보기</button>` : ''}
           <button type="button" onclick="startEdit('${esc(g.date)}')" class="py-2 px-2.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold whitespace-nowrap shrink-0">수정</button>
           <button type="button" onclick="deleteRecordByDate('${esc(g.date)}', this)" class="py-2 px-2.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold whitespace-nowrap shrink-0">삭제</button>
-          <button type="button" onclick="closeDetailModal()" class="py-2 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold whitespace-nowrap shrink-0">닫기</button>
         </div>
       `;
       document.getElementById('detailModal').classList.remove('hidden');
