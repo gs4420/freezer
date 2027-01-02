@@ -1308,8 +1308,7 @@
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
             ${groups.map(g => {
               const latest = g.items[0];
-              const previewRaw = (latest.action || latest.memo || '').split('
-')[0].trim();
+              const previewRaw = (latest.action || latest.memo || '').split(/\r?\n/)[0].trim();
               const previewText = previewRaw || `총 ${g.items.length}회 기록 보기`;
               return `
                 <button type="button" data-task-key="${escapeHtml(g.key)}" onclick="openEquipTask(this.dataset.taskKey)"
