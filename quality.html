@@ -1072,7 +1072,9 @@
       document.getElementById('detailModalSub').textContent =
         `총 ${fmtNum(totalPlates)}판 · ${fmtNum(totalBoxes)}박스${g.defectKg > 0 ? ` · 불량 ${g.defectKg}kg` : ''}`;
 
-      document.getElementById('detailModalBody').innerHTML = buildWhiteboardHtml(g);
+      const bodyEl = document.getElementById('detailModalBody');
+      bodyEl.innerHTML = buildWhiteboardHtml(g);
+      bodyEl.scrollTop = 0;
 
       document.getElementById('detailModalFooter').innerHTML = `
         ${safeUrl ? `
@@ -1092,10 +1094,13 @@
       `;
 
       document.getElementById('detailModal').classList.remove('hidden');
+      requestAnimationFrame(() => { bodyEl.scrollTop = 0; });
     }
 
     function closeDetailModal() {
       currentDetailDate = '';
+      const bodyEl = document.getElementById('detailModalBody');
+      if (bodyEl) bodyEl.scrollTop = 0;
       document.getElementById('detailModal').classList.add('hidden');
     }
 
