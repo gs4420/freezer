@@ -157,19 +157,19 @@
   <!-- 메인 콘텐츠 -->
   <main class="px-4 pt-4 space-y-3.5">
 
-    <!-- 상단 요약 배지 -->
-    <section class="grid grid-cols-3 gap-2.5 sm:gap-3">
+    <!-- 상단 요약 배지 (탭별 2칸 구성 · 오른쪽 보유 품목 고정) -->
+    <section class="grid grid-cols-2 gap-2.5 sm:gap-3">
       <button id="summaryRepairBtn" class="card-surface px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col items-center justify-center text-center hover:bg-slate-50 transition">
         <span class="text-[11px] sm:text-xs text-slate-500 font-medium">총 이력</span>
         <span class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5"><span id="summaryRepairCount">0</span><span class="text-xs font-normal text-slate-500 ml-0.5">건</span></span>
       </button>
+      <button id="summaryAlertBtn" class="hidden card-surface px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col items-center justify-center text-center border-red-300 hover:bg-red-50 transition">
+        <span class="text-[11px] sm:text-xs text-red-600 font-semibold">⚠ 없음</span>
+        <span class="text-lg sm:text-xl font-extrabold text-red-600 mt-0.5"><span id="summaryLowCount">0</span><span class="text-xs font-normal text-red-500 ml-0.5">건</span></span>
+      </button>
       <button id="summaryItemBtn" class="card-surface px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col items-center justify-center text-center hover:bg-slate-50 transition">
         <span class="text-[11px] sm:text-xs text-slate-500 font-medium">보유 품목</span>
         <span class="text-lg sm:text-xl font-extrabold text-blue-600 mt-0.5"><span id="summaryItemCount">0</span><span class="text-xs font-normal text-slate-500 ml-0.5">종</span></span>
-      </button>
-      <button id="summaryAlertBtn" class="card-surface px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col items-center justify-center text-center border-red-300 hover:bg-red-50 transition">
-        <span class="text-[11px] sm:text-xs text-red-600 font-semibold">⚠ 없음</span>
-        <span class="text-lg sm:text-xl font-extrabold text-red-600 mt-0.5"><span id="summaryLowCount">0</span><span class="text-xs font-normal text-red-500 ml-0.5">건</span></span>
       </button>
     </section>
 
@@ -1806,6 +1806,9 @@
       state.activeTab = target;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`tab-${target}`).classList.remove('hidden');
+      const isInv = target === 'inventory';
+      document.getElementById('summaryRepairBtn').classList.toggle('hidden', isInv);
+      document.getElementById('summaryAlertBtn').classList.toggle('hidden', !isInv);
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const active = btn.dataset.tab === target;
         btn.classList.toggle('border-[#16a34a]', active);
@@ -2148,9 +2151,7 @@
       initEvents();
       updateSyncText();
       const initialTab = new URLSearchParams(window.location.search).get('tab');
-      if (initialTab === 'inventory' || initialTab === 'repairs') {
-        switchTab(initialTab, { syncUrl: false });
-      }
+      switchTab(initialTab === 'inventory' ? 'inventory' : 'repairs', { syncUrl: false });
       renderAll();
       if (state.gasUrl) pullFromGoogleSheet({ silent: true, keepLocalIfSheetEmpty: true });
     });
