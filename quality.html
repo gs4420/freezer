@@ -144,7 +144,7 @@
       </div>
 
       <div class="flex gap-2">
-        <button id="saveBtn" type="submit" class="flex-1 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base shadow-sm">구글 시트에 저장하기</button>
+        <button id="saveBtn" type="submit" class="flex-1 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base shadow-sm">저장하기</button>
         <button id="deleteBtn" type="button" onclick="deleteRecord()" class="hidden px-4 py-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-base shadow-sm">삭제</button>
       </div>
     </form>
@@ -427,7 +427,7 @@
       selectedBase64 = ''; document.getElementById('photoInput').value = ''; document.getElementById('previewWrap').classList.add('hidden');
       setStatusMsg('');
       const saveBtn = document.getElementById('saveBtn');
-      saveBtn.textContent = '구글 시트에 저장하기';
+      saveBtn.textContent = '저장하기';
       saveBtn.className = 'flex-1 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base shadow-sm';
       document.getElementById('deleteBtn').classList.add('hidden');
       setFormVisible(false, false);
@@ -479,11 +479,11 @@
       try {
         const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'saveRecord', data, imageBase64: selectedBase64, mimeType: selectedMime, mode: wasUpdate ? 'update' : 'create', originalDate: editingOriginalDate }) });
         const json = await res.json(); if (!json.ok) throw new Error(json.error || '저장 실패');
-        cancelEdit(); await loadData(); alert(wasUpdate ? '수정 내용이 저장되었습니다.' : '구글 시트에 저장되었습니다.'); window.scrollTo({ top: 0, behavior: 'smooth' });
-      } catch (err) { alert('저장 오류: ' + err.message); } finally { btn.disabled = false; delBtn.disabled = false; btn.textContent = editMode ? '수정 내용 저장하기' : '구글 시트에 저장하기'; }
+        cancelEdit(); await loadData(); alert(wasUpdate ? '수정 내용이 저장되었습니다.' : '저장되었습니다.'); window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) { alert('저장 오류: ' + err.message); } finally { btn.disabled = false; delBtn.disabled = false; btn.textContent = editMode ? '수정 내용 저장하기' : '저장하기'; }
     }
     async function deleteRecordByDate(targetDate, triggerBtn = null) {
-      if (!targetDate || !confirm(`${targetDate} 기록을 구글 시트에서 삭제할까요?`)) return;
+      if (!targetDate || !confirm(`${targetDate} 기록을 삭제할까요?`)) return;
       const saveBtn = document.getElementById('saveBtn'); const delBtn = document.getElementById('deleteBtn'); const prevText = triggerBtn ? triggerBtn.textContent : '';
       saveBtn.disabled = true; delBtn.disabled = true; if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = '삭제 중...'; }
       try {
