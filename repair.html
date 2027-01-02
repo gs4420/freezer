@@ -128,7 +128,10 @@
         <span>홈</span>
       </a>
 
-      <h1 class="flex-1 text-center text-base sm:text-lg font-extrabold text-slate-900 truncate">설비 수리 · 부품재고</h1>
+      <div class="flex-1 min-w-0 text-center">
+        <h1 class="text-base sm:text-lg font-extrabold text-slate-900 truncate leading-tight">설비 수리 · 부품재고</h1>
+        <p id="syncStatusText" class="text-[10px] font-semibold text-slate-600 leading-tight mt-0.5 truncate"></p>
+      </div>
 
       <div class="shrink-0 w-14 sm:w-20 flex justify-end">
         <button id="openSettingsBtn" title="구글 시트 연동 설정" class="w-9 h-9 rounded-xl bg-white hover:bg-orange-50 border border-[#fed7aa] flex items-center justify-center text-slate-900 transition">
@@ -139,7 +142,6 @@
         </button>
       </div>
     </div>
-    <p id="syncStatusText" class="hidden"></p>
 
     <!-- 2개 탭 -->
     <div class="px-4 flex border-t border-[#fed7aa] bg-white">
@@ -192,7 +194,7 @@
           <span>+</span> 새 설비 등록
         </button>
       </div>
-      <div id="equipmentCardList" class="grid grid-cols-3 gap-2"></div>
+      <div id="equipmentCardList" class="space-y-4"></div>
     </section>
 
     <!-- 2번 탭: 부품·공구 구매/재고 -->
@@ -337,8 +339,10 @@
           <label class="flex items-center gap-2 text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-2.5 py-2 cursor-pointer select-none">
             <input id="repApplyInventory" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
             <span class="font-semibold">재고에 반영</span>
-            <span class="text-[11px] text-slate-500">(과거 이력 정리 시 체크 해제)</span>
+            <span id="repApplyHint" class="text-[11px] text-slate-500">(과거 이력 정리 시 체크 해제)</span>
           </label>
+          <p id="repApplyWarning" class="hidden text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-2 leading-relaxed"></p>
+          <p id="repLegacyNotice" class="hidden text-[11px] text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-2 leading-relaxed"></p>
           <div id="usedPartsContainer" class="space-y-2"></div>
         </div>
 
@@ -516,6 +520,14 @@
       '운반기구': '#6d28d9',
       '공통': '#475569'
     };
+    const CATEGORY_BADGE_STYLE = {
+      '냉면':     { bg: '#ecfdf5', text: '#166534', border: '#bbf7d0' },
+      '찐빵':     { bg: '#fffbeb', text: '#92400e', border: '#fde68a' },
+      '포장':     { bg: '#eff6ff', text: '#1d4ed8', border: '#bfdbfe' },
+      '냉동':     { bg: '#f0f9ff', text: '#0369a1', border: '#bae6fd' },
+      '운반기구': { bg: '#f5f3ff', text: '#6d28d9', border: '#ddd6fe' },
+      '공통':     { bg: '#f1f5f9', text: '#334155', border: '#cbd5e1' }
+    };
 
     const LEGACY_MAP = {
       '냉면기': { category: '냉면', name: '냉면기' },
@@ -530,6 +542,7 @@
 
     const STORAGE_KEY = 'hanol_repair_inventory_v3';
     const GAS_URL_KEY = 'hanol_repair_gas_url';
+    const SERVER_VERSION_KEY = 'hanol_repair_server_version';
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzWlXwIArPWaDiRYiTVtXiy9jMTXQIms2RMf6SVIPDuSv9B6niee0ZHD8t0IMX0f4TivQ/exec';
 
     function getDefaultData() {
@@ -731,9 +744,11 @@
       return { equipments: [...eqMap.values()], repairs, inventory };
     }
 
-    function buildSheetPayload() {
+    function buildSheetPayload({ force = false } = {}) {
       return {
         action: 'sync_all',
+        base_version: state.serverVersion || '',
+        force: Boolean(force),
         equipments: state.data.equipments.map(e => ({
           id: e.id || '',
           category: e.category || '공통',
@@ -749,7 +764,9 @@
           parts: Array.isArray(r.usedParts) ? r.usedParts : [],
           memo: r.memo || '',
           photos: packRepairPhotos(r.beforePhotos, r.afterPhotos),
-          updated_at: r.updatedAt || new Date().toISOString()
+          updated_at: r.updatedAt || new Date().toISOString(),
+          status: r.status || '조치완료',
+          worker: r.worker || ''
         })),
         parts: state.data.inventory.map(p => ({
           id: p.id || '',
@@ -765,7 +782,8 @@
           price: parseNumericPrice(p.price),
           vendor: p.vendor || '',
           memo: p.memo || '',
-          photo_data: String(p.photo || '')
+          photo_data: String(p.photo || ''),
+          unit: p.unit || '개'
         }))
       };
     }
@@ -788,11 +806,14 @@
       selectedInvCategory: '전체',
       searchQuery: '',
       gasUrl: loadGasUrl(),
+      serverVersion: localStorage.getItem(SERVER_VERSION_KEY) || '',
+      localRevision: 0,
       data: loadData(),
       tmpBeforePhotos: [],
       tmpAfterPhotos: [],
       activeEquipName: '',
-      activeInvDetailKey: ''
+      activeInvDetailKey: '',
+      editingPrevDeductedMap: new Map()
     };
 
     const specRowPhotos = new Map();
@@ -802,20 +823,36 @@
     let syncQueued = false;
 
     function persistLocalQuietly() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data)); } catch (_) {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+        localStorage.setItem(SERVER_VERSION_KEY, state.serverVersion || '');
+      } catch (_) {}
     }
 
-    function saveData(toastMsg, { autoSync = true } = {}) {
+    function saveData(toastMsg, { autoSync = true, immediate = false } = {}) {
+      state.localRevision += 1;
       persistLocalQuietly();
       renderAll();
       refreshOpenModals();
       if (toastMsg) showToast(toastMsg);
-      if (autoSync && state.gasUrl) scheduleAutoPush();
+      if (autoSync && state.gasUrl) {
+        if (immediate) {
+          clearTimeout(syncTimer);
+          syncTimer = null;
+          pushToGoogleSheet({ silentSuccess: true });
+        } else {
+          scheduleAutoPush();
+        }
+      }
     }
 
     function scheduleAutoPush() {
       clearTimeout(syncTimer);
-      syncTimer = setTimeout(() => pushToGoogleSheet({ silentSuccess: true }), 350);
+      updateSyncText('시트 저장 대기...', 'saving');
+      syncTimer = setTimeout(() => {
+        syncTimer = null;
+        pushToGoogleSheet({ silentSuccess: true });
+      }, 250);
     }
 
     function escapeHtml(str) {
@@ -837,8 +874,22 @@
       }, 2500);
     }
 
-    function updateSyncText(custom) {
-      document.getElementById('syncStatusText').textContent = custom || (state.gasUrl ? '연동 활성' : '로컬 모드');
+    function updateSyncText(custom, tone = 'normal') {
+      const el = document.getElementById('syncStatusText');
+      if (!el) return;
+      el.textContent = custom || (state.gasUrl ? '시트 연동 활성' : '로컬 모드');
+      el.className = 'text-[10px] font-semibold leading-tight mt-0.5 truncate ' + (
+        tone === 'saving' ? 'text-amber-700' :
+        tone === 'ok' ? 'text-emerald-700' :
+        tone === 'error' ? 'text-red-600' :
+        'text-slate-600'
+      );
+    }
+
+    function isAnyEditModalOpen() {
+      return ['repairModal', 'inventoryModal', 'equipModal', 'restockModal'].some(
+        id => !document.getElementById(id).classList.contains('hidden')
+      );
     }
 
     function resizeImageToBase64(file, maxSize = 1024, quality = 0.78) {
@@ -868,6 +919,9 @@
 
     async function pullFromGoogleSheet({ silent = false, keepLocalIfSheetEmpty = false } = {}) {
       if (!state.gasUrl) { if (!silent) showToast('먼저 Apps Script URL을 입력하세요.'); return; }
+      if (syncInProgress || syncTimer) return;
+      const revBeforePull = state.localRevision;
+      if (!silent) updateSyncText('시트 불러오는 중...', 'saving');
       try {
         const sep = state.gasUrl.includes('?') ? '&' : '?';
         const res = await fetch(`${state.gasUrl}${sep}action=load&_t=${Date.now()}`, { cache: 'no-store' });
@@ -875,44 +929,94 @@
         const json = await res.json();
         if (json?.ok === false) throw new Error(json.error || '응답 오류');
 
+        // 불러오는 동안 사용자가 새 수정 작업을 했다면 로컬 데이터 덮어쓰지 않음
+        if (state.localRevision !== revBeforePull || syncInProgress || syncTimer) return;
+
         const nextData = normalizeData(json, state.data);
         const sheetEmpty = nextData.equipments.length === 0 && nextData.repairs.length === 0 && nextData.inventory.length === 0;
         const localHas = state.data.equipments.length > 0 || state.data.repairs.length > 0 || state.data.inventory.length > 0;
-        if (keepLocalIfSheetEmpty && sheetEmpty && localHas) return;
+        if (keepLocalIfSheetEmpty && sheetEmpty && localHas) {
+          updateSyncText('시트 연동 활성', 'normal');
+          return;
+        }
 
+        if (json.version !== undefined) state.serverVersion = String(json.version || '');
         state.data = nextData;
-        saveData(silent ? '' : '구글 시트 데이터를 불러왔습니다.', { autoSync: false });
+        persistLocalQuietly();
+        renderAll();
+        refreshOpenModals();
+        updateSyncText('시트 동기화됨', 'ok');
+        if (!silent) showToast('구글 시트 데이터를 불러왔습니다.');
       } catch (err) {
+        updateSyncText('불러오기 실패', 'error');
         if (!silent) showToast(`불러오기 실패: ${err.message}`);
       }
     }
 
-    async function pushToGoogleSheet({ silentSuccess = false } = {}) {
+    async function pushToGoogleSheet({ silentSuccess = false, force = false, allowForceRetry = false } = {}) {
       if (!state.gasUrl) { if (!silentSuccess) showToast('먼저 Apps Script URL을 입력하세요.'); return; }
       if (syncInProgress) { syncQueued = true; return; }
       syncInProgress = true;
+      const pushedRevision = state.localRevision;
+      updateSyncText('구글 시트 저장 중...', 'saving');
       try {
         const res = await fetch(state.gasUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(buildSheetPayload())
+          body: JSON.stringify(buildSheetPayload({ force }))
         });
         const text = await res.text();
         let json = null;
         try { json = JSON.parse(text); } catch (_) {}
+
+        if (json && json.conflict === true) {
+          syncQueued = false;
+          if (json.version !== undefined) state.serverVersion = String(json.version || '');
+          if (allowForceRetry && !force) {
+            updateSyncText('동기화 충돌', 'error');
+            if (confirm('다른 기기(PC·휴대폰)에서 먼저 저장된 변경 사항이 있습니다.\n\n[확인] 현재 기기 데이터로 강제 덮어쓰기\n[취소] 시트의 최신 데이터 불러오기')) {
+              syncInProgress = false;
+              return pushToGoogleSheet({ silentSuccess, force: true, allowForceRetry: false });
+            }
+          }
+          if (Array.isArray(json.repairs) && Array.isArray(json.parts)) {
+            state.data = normalizeData(json, state.data);
+            persistLocalQuietly();
+            renderAll();
+            refreshOpenModals();
+          }
+          updateSyncText('충돌 · 최신 불러옴', 'error');
+          setTimeout(() => {
+            alert('다른 기기(PC·휴대폰)에서 먼저 수정된 내용이 있어 덮어쓰기를 막았습니다.\n시트의 최신 데이터로 화면을 갱신했으니 재고와 이력을 확인한 뒤 다시 입력해 주세요.');
+          }, 80);
+          return;
+        }
+
         if (!res.ok || !json || json.ok !== true) throw new Error(json?.error || `HTTP ${res.status}`);
-        if (Array.isArray(json.repairs) && Array.isArray(json.parts)) {
+
+        if (json.version !== undefined) state.serverVersion = String(json.version || '');
+
+        // 전송 도중 사용자가 연속으로 추가 수정을 했다면, 이전 응답으로 덮어쓰지 않고 다음 전송에 맡김
+        if (!syncQueued && state.localRevision === pushedRevision && Array.isArray(json.repairs) && Array.isArray(json.parts)) {
           state.data = normalizeData(json, state.data);
           persistLocalQuietly();
           renderAll();
           refreshOpenModals();
+        } else {
+          persistLocalQuietly();
         }
+
+        updateSyncText('시트 동기화됨', 'ok');
         if (!silentSuccess) showToast('구글 시트·드라이브 저장 완료');
       } catch (err) {
+        updateSyncText('시트 저장 실패', 'error');
         showToast(`시트 저장 실패: ${err.message}`);
       } finally {
         syncInProgress = false;
-        if (syncQueued) { syncQueued = false; pushToGoogleSheet({ silentSuccess: true }); }
+        if (syncQueued) {
+          syncQueued = false;
+          pushToGoogleSheet({ silentSuccess: true });
+        }
       }
     }
 
@@ -1023,24 +1127,53 @@
       document.getElementById('repairFilteredCount').textContent = cards.length;
 
       if (cards.length === 0) {
-        listEl.innerHTML = `<div class="col-span-3 card-surface p-7 text-center text-sm text-slate-500">등록된 설비가 없습니다. <strong>+ 새 설비 등록</strong>으로 추가하세요.</div>`;
+        listEl.innerHTML = `<div class="card-surface p-7 text-center text-sm text-slate-500">등록된 설비가 없습니다. <strong>+ 새 설비 등록</strong>으로 추가하세요.</div>`;
         return;
       }
 
-      listEl.innerHTML = cards.map(c => {
-        const barColor = CATEGORY_COLOR[c.category] || '#475569';
-        const dateText = c.latestDate ? formatShortDate(c.latestDate) : '-';
-        const titleText = c.count > 0 ? `${c.latestTitle} (${c.count})` : '점검 전';
-        return `
-          <button type="button" onclick="openEquipDetail('${escapeHtml(c.name)}')"
-            class="text-left rounded-xl bg-white border border-slate-200 hover:border-slate-400 active:scale-[0.98] p-2.5 flex flex-col justify-between gap-1 min-h-[84px] transition shadow-xs"
-            style="border-left: 4px solid ${barColor};">
-            <div class="text-[11px] font-bold text-slate-500 whitespace-nowrap">${escapeHtml(dateText)}</div>
-            <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(c.name)}</div>
-            <div class="text-[11px] font-medium text-slate-600 truncate">${escapeHtml(titleText)}</div>
-          </button>
-        `;
-      }).join('');
+      const grouped = new Map();
+      CATEGORIES.forEach(cat => grouped.set(cat, []));
+      cards.forEach(c => {
+        const cat = c.category || '공통';
+        if (!grouped.has(cat)) grouped.set(cat, []);
+        grouped.get(cat).push(c);
+      });
+
+      const sections = [];
+      grouped.forEach((groupCards, cat) => {
+        if (groupCards.length === 0) return;
+        const barColor = CATEGORY_COLOR[cat] || '#475569';
+        const badge = CATEGORY_BADGE_STYLE[cat] || CATEGORY_BADGE_STYLE['공통'];
+        const cardsHtml = groupCards.map(c => {
+          const dateText = c.latestDate ? formatShortDate(c.latestDate) : '-';
+          const titleText = c.count > 0 ? `${c.latestTitle} (${c.count})` : '점검 전';
+          return `
+            <button type="button" onclick="openEquipDetail('${escapeHtml(c.name)}')"
+              class="text-left rounded-xl bg-white border border-slate-200 hover:border-slate-400 active:scale-[0.98] p-2.5 flex flex-col justify-between gap-1 min-h-[84px] transition shadow-xs"
+              style="border-left: 4px solid ${barColor};">
+              <div class="text-[11px] font-bold text-slate-500 whitespace-nowrap">${escapeHtml(dateText)}</div>
+              <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(c.name)}</div>
+              <div class="text-[11px] font-medium text-slate-600 truncate">${escapeHtml(titleText)}</div>
+            </button>
+          `;
+        }).join('');
+
+        sections.push(`
+          <div class="space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold border"
+                style="background:${badge.bg}; color:${badge.text}; border-color:${badge.border};">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${barColor}"></span>
+                <span>${escapeHtml(cat)}</span>
+                <span class="opacity-80">(${groupCards.length})</span>
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">${cardsHtml}</div>
+          </div>
+        `);
+      });
+
+      listEl.innerHTML = sections.join('');
     }
 
     window.openEquipDetail = function (eqName) {
@@ -1198,7 +1331,7 @@
             </div>
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200">
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="quickUseOne('${escapeHtml(item.id)}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200 text-xs font-bold">- 사용</button>
+                <button type="button" onclick="quickUseOne('${escapeHtml(item.id)}')" ${out ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border text-xs font-bold ${out ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-red-50 hover:bg-red-100 text-red-700 border-red-200'}">- 사용</button>
                 <span class="min-w-[48px] text-center text-sm font-extrabold ${out ? 'text-red-600' : 'text-slate-900'}">${item.qty}${escapeHtml(item.unit || '개')}</span>
                 <button type="button" onclick="openRestockModal('${escapeHtml(item.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">+ 입고</button>
               </div>
@@ -1237,12 +1370,124 @@
       renderInventory();
     }
 
+    function buildPrevDeductedMap(record) {
+      const map = new Map();
+      (record?.usedParts || []).forEach(p => {
+        const deducted = getDeductedQty(p);
+        if (deducted > 0 && p.itemId) {
+          const key = String(p.itemId);
+          map.set(key, (map.get(key) || 0) + deducted);
+        }
+      });
+      return map;
+    }
+
+    function updatePartStockPreviews() {
+      const applyInventory = document.getElementById('repApplyInventory').checked;
+      const prevMap = state.editingPrevDeductedMap || new Map();
+      const warnEl = document.getElementById('repApplyWarning');
+
+      if (!applyInventory && prevMap.size > 0) {
+        const restoreList = [];
+        prevMap.forEach((qty, id) => {
+          const found = state.data.inventory.find(i => String(i.id) === id);
+          if (!found) return;
+          const label = found.spec ? `${found.name} (${found.spec})` : found.name;
+          restoreList.push(`${label} ${qty}${found.unit || '개'}`);
+        });
+        if (restoreList.length > 0) {
+          warnEl.textContent = `⚠ 체크 해제 후 저장하면 기존 반영분(${restoreList.join(', ')})이 재고로 복구됩니다. 메모·사진 등 내용만 고치실 때는 체크를 유지하세요.`;
+          warnEl.classList.remove('hidden');
+        } else {
+          warnEl.classList.add('hidden');
+        }
+      } else {
+        warnEl.classList.add('hidden');
+      }
+
+      const rows = [...document.querySelectorAll('#usedPartsContainer .part-row')];
+      const totalSelectedByItem = new Map();
+      rows.forEach(row => {
+        const itemId = row.querySelector('.part-select').value;
+        if (!itemId || itemId === '__custom__') return;
+        const qty = Math.max(1, Math.floor(Number(row.querySelector('.part-qty').value) || 1));
+        totalSelectedByItem.set(String(itemId), (totalSelectedByItem.get(String(itemId)) || 0) + qty);
+      });
+
+      rows.forEach(row => {
+        const previewEl = row.querySelector('.part-stock-preview');
+        if (!previewEl) return;
+        const itemId = row.querySelector('.part-select').value;
+        if (!itemId) {
+          previewEl.textContent = '';
+          previewEl.className = 'part-stock-preview hidden text-[11px]';
+          return;
+        }
+        if (itemId === '__custom__') {
+          previewEl.textContent = '직접 입력 (재고 수량 변동 없음)';
+          previewEl.className = 'part-stock-preview text-[11px] text-slate-500';
+          return;
+        }
+        const found = state.data.inventory.find(i => String(i.id) === String(itemId));
+        if (!found) {
+          previewEl.textContent = '';
+          previewEl.className = 'part-stock-preview hidden text-[11px]';
+          return;
+        }
+        const key = String(found.id);
+        const unit = found.unit || '개';
+        const currentQty = Math.max(0, Number(found.qty || 0));
+        const prevDed = prevMap.get(key) || 0;
+        const nextDed = applyInventory ? (totalSelectedByItem.get(key) || 0) : 0;
+        const diff = nextDed - prevDed;
+        const afterQty = currentQty - diff;
+        const maxUsable = currentQty + prevDed;
+
+        if (!applyInventory) {
+          if (prevDed > 0) {
+            previewEl.textContent = `⚠ 미반영 전환: 기존 ${prevDed}${unit} 복구 예정 (현재 ${currentQty}${unit} → ${currentQty + prevDed}${unit})`;
+            previewEl.className = 'part-stock-preview text-[11px] font-semibold text-amber-700';
+          } else {
+            previewEl.textContent = `재고 미반영 · 현재 재고 ${currentQty}${unit} 변동 없음`;
+            previewEl.className = 'part-stock-preview text-[11px] text-slate-500';
+          }
+          return;
+        }
+
+        if (diff > currentQty) {
+          const detail = prevDed > 0
+            ? `현재 ${currentQty}${unit} + 기존 ${prevDed}${unit} = 최대 ${maxUsable}${unit} 가능 / 입력 ${nextDed}${unit}`
+            : `현재 재고 ${currentQty}${unit} / 입력 ${nextDed}${unit}`;
+          previewEl.textContent = `⚠ 재고 부족 (${detail})`;
+          previewEl.className = 'part-stock-preview text-[11px] font-bold text-red-600';
+        } else if (diff === 0) {
+          previewEl.textContent = `현재 재고 ${currentQty}${unit} · 변동 없음`;
+          previewEl.className = 'part-stock-preview text-[11px] text-slate-500';
+        } else if (diff > 0) {
+          const baseText = prevDed > 0
+            ? `현재 ${currentQty}${unit} (기존 ${prevDed}${unit} 포함 최대 ${maxUsable}${unit}) → 추가 ${diff}${unit} 차감 후 ${afterQty}${unit}`
+            : `현재 재고 ${currentQty}${unit} → 사용 후 재고 ${afterQty}${unit}`;
+          previewEl.textContent = afterQty === 0 ? `${baseText} (품절)` : baseText;
+          previewEl.className = afterQty === 0
+            ? 'part-stock-preview text-[11px] font-bold text-amber-700'
+            : 'part-stock-preview text-[11px] font-semibold text-emerald-700';
+        } else {
+          previewEl.textContent = `현재 재고 ${currentQty}${unit} → ${Math.abs(diff)}${unit} 복구되어 ${afterQty}${unit}`;
+          previewEl.className = 'part-stock-preview text-[11px] font-semibold text-blue-700';
+        }
+      });
+    }
+
     function openNewRepairModal(fixedEqName = '') {
       document.getElementById('repairModalTitle').textContent = fixedEqName ? `${fixedEqName} 이력 추가` : '새 수리·점검 이력 등록';
       document.getElementById('repairForm').reset();
       document.getElementById('repEditId').value = '';
       document.getElementById('repDate').value = todayISO();
       document.getElementById('repApplyInventory').checked = true;
+      document.getElementById('repApplyHint').textContent = '(과거 이력 정리 시 체크 해제)';
+      document.getElementById('repApplyWarning').classList.add('hidden');
+      document.getElementById('repLegacyNotice').classList.add('hidden');
+      state.editingPrevDeductedMap = new Map();
       const eqSelect = document.getElementById('repEquipment');
       if (fixedEqName) {
         eqSelect.value = fixedEqName;
@@ -1256,6 +1501,7 @@
       state.tmpAfterPhotos = [];
       document.getElementById('repBeforePreview').innerHTML = '';
       document.getElementById('repAfterPreview').innerHTML = '';
+      updatePartStockPreviews();
       openModal('repairModal');
     }
 
@@ -1273,14 +1519,30 @@
       document.getElementById('repTitle').value = r.title || '';
       document.getElementById('repAction').value = r.action || '';
       document.getElementById('repMemo').value = r.memo || '';
+
+      state.editingPrevDeductedMap = buildPrevDeductedMap(r);
       const invParts = (r.usedParts || []).filter(p => p && p.itemId);
+      const hasLegacyPart = invParts.some(p => p.deductedQty === undefined || p.deductedQty === null || p.deductedQty === '');
       document.getElementById('repApplyInventory').checked = invParts.length === 0 || invParts.some(p => getDeductedQty(p) > 0);
+      document.getElementById('repApplyHint').textContent = state.editingPrevDeductedMap.size > 0
+        ? '(수량 변경 시 차이만 자동 반영 · 내용만 수정 시 유지)'
+        : '(과거 이력 정리 시 체크 해제)';
+
+      const legacyEl = document.getElementById('repLegacyNotice');
+      if (hasLegacyPart) {
+        legacyEl.textContent = 'ℹ 이전 버전에서 저장된 이력입니다. 기존 부품 수량이 이미 재고에서 차감된 상태로 계산되니, 아래 예상 재고를 확인 후 저장해 주세요.';
+        legacyEl.classList.remove('hidden');
+      } else {
+        legacyEl.classList.add('hidden');
+      }
+
       state.tmpBeforePhotos = [...(r.beforePhotos || [])];
       state.tmpAfterPhotos = [...(r.afterPhotos || [])];
       renderPhotoPreviews('repBeforePreview', state.tmpBeforePhotos, 'border-amber-400', 'before');
       renderPhotoPreviews('repAfterPreview', state.tmpAfterPhotos, 'border-emerald-400', 'after');
       document.getElementById('usedPartsContainer').innerHTML = '';
       (r.usedParts || []).forEach(p => addPartRow(p));
+      updatePartStockPreviews();
       openModal('repairModal');
     };
 
@@ -1288,24 +1550,23 @@
       const target = state.data.repairs.find(r => r.id === id);
       if (!target) return;
 
-      const restoreMap = new Map();
-      (target.usedParts || []).forEach(p => {
-        const deducted = getDeductedQty(p);
-        if (deducted > 0 && p.itemId) {
-          const key = String(p.itemId);
-          restoreMap.set(key, (restoreMap.get(key) || 0) + deducted);
-        }
-      });
-
+      const restoreMap = buildPrevDeductedMap(target);
       const restoreItems = [];
       restoreMap.forEach((qty, itemId) => {
         const found = state.data.inventory.find(i => String(i.id) === itemId);
         if (found) restoreItems.push({ found, qty });
       });
 
-      const confirmMsg = restoreItems.length > 0
-        ? '이 이력을 삭제할까요?\n차감되었던 부품 재고가 자동으로 복구됩니다.'
-        : '이 이력을 삭제할까요?';
+      let confirmMsg = '이 이력을 삭제할까요?';
+      if (restoreItems.length > 0) {
+        const previewLines = restoreItems.map(({ found, qty }) => {
+          const label = found.spec ? `${found.name} (${found.spec})` : found.name;
+          const unit = found.unit || '개';
+          const cur = Math.max(0, Number(found.qty || 0));
+          return `• ${label}: +${qty}${unit} (현재 ${cur}${unit} → ${cur + qty}${unit})`;
+        });
+        confirmMsg = `이 이력을 삭제할까요?\n\n[자동 복구 예정 재고]\n${previewLines.join('\n')}`;
+      }
       if (!confirm(confirmMsg)) return;
 
       const today = todayISO();
@@ -1320,9 +1581,11 @@
       });
 
       state.data.repairs = state.data.repairs.filter(r => r.id !== id);
-      saveData(restoreItems.length > 0 ? '이력을 삭제하고 재고를 복구했습니다.' : '이력을 삭제했습니다.');
+      saveData(restoreItems.length > 0 ? '이력을 삭제하고 재고를 복구했습니다.' : '이력을 삭제했습니다.', { immediate: true });
       if (restoreNotices.length > 0) {
-        alert(`이력 삭제 · 재고 복구 완료\n\n${restoreNotices.join('\n')}`);
+        setTimeout(() => {
+          alert(`이력 삭제 · 재고 복구 완료\n\n${restoreNotices.join('\n')}`);
+        }, 80);
       }
     };
 
@@ -1357,33 +1620,44 @@
     function addPartRow(preset = null) {
       const container = document.getElementById('usedPartsContainer');
       const row = document.createElement('div');
-      row.className = 'part-row p-2 rounded-lg bg-white border border-slate-200 space-y-2';
+      row.className = 'part-row p-2 rounded-lg bg-white border border-slate-200 space-y-1.5';
 
       const hasPreset = Boolean(preset && (preset.itemId || preset.name));
       const matchedInv = hasPreset && preset.itemId
         ? state.data.inventory.find(it => String(it.id) === String(preset.itemId))
         : null;
       const isCustom = Boolean(hasPreset && !matchedInv);
+      const prevMap = state.editingPrevDeductedMap || new Map();
 
       const opts = [
         `<option value="">-- 부품 선택 --</option>`,
         `<option value="__custom__" ${isCustom ? 'selected' : ''}>✎ 직접 입력 (재고 차감 안 함)</option>`,
-        ...state.data.inventory.map(it => `<option value="${escapeHtml(it.id)}" ${matchedInv && String(matchedInv.id) === String(it.id) ? 'selected' : ''}>${escapeHtml(it.name)}${it.spec ? ` (${escapeHtml(it.spec)})` : ''} · ${it.qty}${escapeHtml(it.unit || '개')}</option>`)
+        ...state.data.inventory.map(it => {
+          const prevDed = prevMap.get(String(it.id)) || 0;
+          const curQty = Math.max(0, Number(it.qty || 0));
+          const unit = it.unit || '개';
+          const stockText = prevDed > 0
+            ? `재고 ${curQty}${unit} (기존 ${prevDed}${unit} 포함 최대 ${curQty + prevDed}${unit})`
+            : `재고 ${curQty}${unit}`;
+          return `<option value="${escapeHtml(it.id)}" ${matchedInv && String(matchedInv.id) === String(it.id) ? 'selected' : ''}>${escapeHtml(it.name)}${it.spec ? ` (${escapeHtml(it.spec)})` : ''} · ${stockText}</option>`;
+        })
       ].join('');
 
       row.innerHTML = `
         <div class="flex items-center gap-2">
           <select class="part-select field-input py-1.5 text-xs flex-1">${opts}</select>
-          <input type="number" min="1" step="1" class="part-qty field-input py-1.5 text-xs w-16 text-center" value="${preset ? Math.max(1, Number(preset.qty || 1)) : 1}" />
+          <input type="number" min="1" step="1" class="part-qty field-input py-1.5 text-xs w-16 text-center" value="${preset ? Math.max(1, Math.floor(Number(preset.qty) || 1)) : 1}" />
           <button type="button" class="remove-part-row px-2 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold">×</button>
         </div>
         <div class="part-custom-wrap ${isCustom ? 'flex' : 'hidden'} items-center gap-2">
           <input type="text" class="part-custom-name field-input py-1.5 text-xs flex-1" placeholder="부품명 직접 입력 (예: 육각볼트 M8)" value="${isCustom ? escapeHtml(preset.name || '') : ''}" />
           <input type="text" class="part-custom-unit field-input py-1.5 text-xs w-16 text-center" placeholder="단위" value="${isCustom ? escapeHtml(preset.unit || '개') : '개'}" />
         </div>
+        <p class="part-stock-preview hidden text-[11px] pl-0.5"></p>
       `;
 
       const sel = row.querySelector('.part-select');
+      const qtyInput = row.querySelector('.part-qty');
       const customWrap = row.querySelector('.part-custom-wrap');
       const customNameInput = row.querySelector('.part-custom-name');
 
@@ -1392,10 +1666,17 @@
         customWrap.classList.toggle('hidden', !showCustom);
         customWrap.classList.toggle('flex', showCustom);
         if (showCustom) customNameInput.focus();
+        updatePartStockPreviews();
       });
 
-      row.querySelector('.remove-part-row').addEventListener('click', () => row.remove());
+      qtyInput.addEventListener('input', updatePartStockPreviews);
+
+      row.querySelector('.remove-part-row').addEventListener('click', () => {
+        row.remove();
+        updatePartStockPreviews();
+      });
       container.appendChild(row);
+      updatePartStockPreviews();
     }
 
     function addSpecRow(preset = null, allowRemove = true) {
@@ -1485,18 +1766,29 @@
     };
 
     window.deleteInventory = function (id) {
-      if (!confirm('이 규격을 삭제할까요?')) return;
+      const refCount = state.data.repairs.filter(r =>
+        (r.usedParts || []).some(p => p && String(p.itemId) === String(id))
+      ).length;
+      const msg = refCount > 0
+        ? `이 규격은 수리 이력 ${refCount}건에 사용 기록이 있습니다.\n삭제해도 기존 수리 이력은 남지만 재고 연동은 끊어집니다.\n삭제할까요?`
+        : '이 규격을 삭제할까요?';
+      if (!confirm(msg)) return;
       state.data.inventory = state.data.inventory.filter(i => i.id !== id);
-      saveData('규격을 삭제했습니다.');
+      saveData('규격을 삭제했습니다.', { immediate: true });
     };
 
     window.quickUseOne = function (id) {
       const item = state.data.inventory.find(i => i.id === id);
       if (!item) return;
+      const unit = item.unit || '개';
+      if (Number(item.qty || 0) <= 0) {
+        showToast(`${item.name} 재고가 이미 0${unit}입니다.`);
+        return;
+      }
       item.qty = Math.max(0, Number(item.qty || 0) - 1);
       item.status = calcQtyStatus(item.qty);
       item.updatedDate = todayISO();
-      saveData(`${item.name} 1${item.unit || '개'} 차감`);
+      saveData(`${item.name} 1${unit} 차감 (남은 재고 ${item.qty}${unit})`, { immediate: true });
     };
 
     window.openRestockModal = function (id) {
@@ -1572,7 +1864,7 @@
         }
         state.data.equipments.push({ id: 'eq_' + Date.now(), category: cat, name, created_at: new Date().toISOString() });
         closeModal('equipModal');
-        saveData(`'${name}' 설비가 등록되었습니다.`);
+        saveData(`'${name}' 설비가 등록되었습니다.`, { immediate: true });
       });
 
       document.getElementById('addLogForEquipBtn').addEventListener('click', () => {
@@ -1581,6 +1873,7 @@
       });
 
       document.getElementById('addPartRowBtn').addEventListener('click', () => addPartRow());
+      document.getElementById('repApplyInventory').addEventListener('change', updatePartStockPreviews);
       document.getElementById('openInventoryModalBtn').addEventListener('click', openNewInventoryModal);
       document.getElementById('addSpecRowBtn').addEventListener('click', () => addSpecRow(null, true));
 
@@ -1603,12 +1896,17 @@
         const rowByItemId = new Map();
         const today = todayISO();
 
+        let emptyCustomInput = null;
         document.querySelectorAll('#usedPartsContainer .part-row').forEach(row => {
           const itemId = row.querySelector('.part-select').value;
-          const qty = Math.max(1, Number(row.querySelector('.part-qty').value || 1));
+          const qty = Math.max(1, Math.floor(Number(row.querySelector('.part-qty').value) || 1));
           if (itemId === '__custom__') {
-            const customName = row.querySelector('.part-custom-name').value.trim();
-            if (!customName) return;
+            const customInput = row.querySelector('.part-custom-name');
+            const customName = customInput.value.trim();
+            if (!customName) {
+              if (!emptyCustomInput) emptyCustomInput = customInput;
+              return;
+            }
             const customUnit = row.querySelector('.part-custom-unit').value.trim() || '개';
             usedParts.push({ itemId: '', name: customName, qty, unit: customUnit, custom: true, deductedQty: 0 });
             return;
@@ -1626,15 +1924,13 @@
           });
         });
 
-        // 이전 차감 수량 vs 이번 차감 수량 비교
-        const prevDeductedMap = new Map();
-        (existingRecord?.usedParts || []).forEach(p => {
-          const deducted = getDeductedQty(p);
-          if (deducted > 0 && p.itemId) {
-            const key = String(p.itemId);
-            prevDeductedMap.set(key, (prevDeductedMap.get(key) || 0) + deducted);
-          }
-        });
+        if (emptyCustomInput) {
+          alert('직접 입력으로 선택한 부품의 이름을 입력해 주세요.');
+          emptyCustomInput.focus();
+          return;
+        }
+
+        const prevDeductedMap = buildPrevDeductedMap(existingRecord);
         const nextDeductedMap = new Map();
         usedParts.forEach(p => {
           const deducted = getDeductedQty(p);
@@ -1643,6 +1939,25 @@
             nextDeductedMap.set(key, (nextDeductedMap.get(key) || 0) + deducted);
           }
         });
+
+        // 수정 시 기존 차감 이력이 있는데 [재고에 반영] 체크를 해제한 경우, 실수 복구 방지 확인창
+        if (editId && !applyInventory && prevDeductedMap.size > 0) {
+          const restorePreview = [];
+          prevDeductedMap.forEach((qty, id) => {
+            const found = state.data.inventory.find(i => String(i.id) === id);
+            if (!found) return;
+            const label = found.spec ? `${found.name} (${found.spec})` : found.name;
+            const unit = found.unit || '개';
+            const cur = Math.max(0, Number(found.qty || 0));
+            restorePreview.push(`• ${label}: +${qty}${unit} (현재 ${cur}${unit} → ${cur + qty}${unit})`);
+          });
+          if (restorePreview.length > 0) {
+            const ok = confirm(
+              `[재고에 반영] 체크가 해제되어 있습니다.\n이대로 저장하면 기존에 차감된 수량이 재고로 복구됩니다.\n\n${restorePreview.join('\n')}\n\n복구하고 저장할까요? (내용만 수정하려면 취소를 누르고 체크를 켜 주세요)`
+            );
+            if (!ok) return;
+          }
+        }
 
         const affectedIds = new Set([...prevDeductedMap.keys(), ...nextDeductedMap.keys()]);
 
@@ -1717,18 +2032,21 @@
           updatedAt: new Date().toISOString()
         };
 
+        closeModal('repairModal');
         if (editId) {
           const idx = state.data.repairs.findIndex(r => r.id === editId);
           if (idx > -1) state.data.repairs[idx] = record;
-          saveData('이력이 수정되었습니다.');
+          saveData('이력이 수정되었습니다.', { immediate: true });
         } else {
           state.data.repairs.unshift(record);
-          saveData('이력이 추가되었습니다.');
+          saveData('이력이 추가되었습니다.', { immediate: true });
         }
-        closeModal('repairModal');
 
+        // 모달이 화면에서 완전히 닫히고 시트 전송이 시작된 뒤 알림 표시
         if (stockNotices.length > 0) {
-          alert(`재고 반영 완료\n\n${stockNotices.join('\n')}`);
+          setTimeout(() => {
+            alert(`재고 반영 완료\n\n${stockNotices.join('\n')}`);
+          }, 80);
         }
       });
 
@@ -1749,7 +2067,7 @@
         }
 
         const parsed = rows.map(r => {
-          const qty = Math.max(0, Number(r.querySelector('.spec-qty').value || 0));
+          const qty = Math.max(0, Math.floor(Number(r.querySelector('.spec-qty').value) || 0));
           return {
             spec: r.querySelector('.spec-input').value.trim(),
             qty,
@@ -1768,20 +2086,20 @@
           if (idx > -1) state.data.inventory[idx] = { ...state.data.inventory[idx], regDate, updatedDate: todayISO(), category, equipment, name, ...parsed[0] };
           parsed.slice(1).forEach((p, i) => state.data.inventory.unshift({ id: `inv_${nowTs}_${i}`, regDate: todayISO(), updatedDate: todayISO(), category, equipment, name, ...p }));
           closeModal('inventoryModal');
-          saveData('수정되었습니다.');
+          saveData('수정되었습니다.', { immediate: true });
           return;
         }
 
         parsed.forEach((p, i) => state.data.inventory.unshift({ id: `inv_${nowTs}_${i}`, regDate, updatedDate: todayISO(), category, equipment, name, ...p }));
         closeModal('inventoryModal');
-        saveData('등록되었습니다.');
+        saveData('등록되었습니다.', { immediate: true });
       });
 
       document.getElementById('restockForm').addEventListener('submit', e => {
         e.preventDefault();
         const item = state.data.inventory.find(i => i.id === document.getElementById('restockId').value);
         if (!item) return;
-        const addQty = Math.max(1, Number(document.getElementById('restockQty').value || 1));
+        const addQty = Math.max(1, Math.floor(Number(document.getElementById('restockQty').value) || 1));
         item.qty = Number(item.qty || 0) + addQty;
         item.status = calcQtyStatus(item.qty);
         item.updatedDate = document.getElementById('restockDate').value || todayISO();
@@ -1790,7 +2108,7 @@
         if (pr) item.price = pr;
         if (ve) item.vendor = ve;
         closeModal('restockModal');
-        saveData(`+${addQty}${item.unit || '개'} 입고 완료`);
+        saveData(`+${addQty}${item.unit || '개'} 입고 완료`, { immediate: true });
       });
 
       document.getElementById('openSettingsBtn').addEventListener('click', () => {
@@ -1803,12 +2121,26 @@
         showToast('저장되었습니다.');
       });
       document.getElementById('pullSheetBtn').addEventListener('click', () => pullFromGoogleSheet({ silent: false }));
-      document.getElementById('pushSheetBtn').addEventListener('click', () => pushToGoogleSheet({ silentSuccess: false }));
+      document.getElementById('pushSheetBtn').addEventListener('click', () => pushToGoogleSheet({ silentSuccess: false, allowForceRetry: true }));
       document.getElementById('resetDemoBtn').addEventListener('click', () => {
         if (!confirm('이 기기 캐시만 삭제할까요?')) return;
         state.data = getDefaultData();
+        state.serverVersion = '';
         closeModal('settingsModal');
         saveData('로컬 캐시를 삭제했습니다.', { autoSync: false });
+      });
+
+      window.addEventListener('beforeunload', e => {
+        if (syncInProgress || syncTimer !== null) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.gasUrl && !syncInProgress && !syncTimer && !isAnyEditModalOpen()) {
+          pullFromGoogleSheet({ silent: true, keepLocalIfSheetEmpty: true });
+        }
       });
     }
 
