@@ -245,15 +245,18 @@
     </div>
   </div>
 
-  <!-- 상세 팝업 A: 설비별 점검·수리 이력 목록 (이력 추가/수정/삭제) -->
+  <!-- 상세 팝업 A: 설비별 점검·수리 이력 목록 (작업별 카드 + 상세 보기) -->
   <div id="equipDetailModal" onclick="if (event.target === this) closeModal('equipDetailModal')" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
     <div class="modal-panel w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
-        <div class="min-w-0">
-          <div id="equipDetailMeta" class="flex items-center gap-1.5 flex-wrap"></div>
-          <h3 id="equipDetailTitle" class="text-base font-extrabold text-slate-900 mt-0.5 truncate"></h3>
+      <div class="px-4 py-3 border-b border-slate-200 space-y-2 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="equipDetailMeta" class="flex items-center gap-1.5 flex-wrap"></div>
+            <h3 id="equipDetailTitle" class="text-base font-extrabold text-slate-900 mt-0.5 truncate"></h3>
+          </div>
+          <button type="button" data-close="equipDetailModal" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">닫기</button>
         </div>
-        <button type="button" data-close="equipDetailModal" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">닫기</button>
+        <div id="equipDetailToolbar" class="hidden flex items-center gap-1.5"></div>
       </div>
       <div id="equipDetailBody" class="p-4 overflow-y-auto flex-1 space-y-2.5"></div>
       <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2 shrink-0">
@@ -318,12 +321,16 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">제목 / 증상 *</label>
-          <input id="repTitle" type="text" required placeholder="예: 모터 RPM 저하" class="field-input" />
+          <input id="repTitle" type="text" required placeholder="예: 실린더 청소, 벨트교체" class="field-input" />
+          <div id="repTitleQuickWrap" class="hidden mt-1.5 space-y-1">
+            <span class="block text-[11px] text-slate-500">기존 작업명 이어 쓰기 (누르면 자동 입력):</span>
+            <div id="repTitleQuickList" class="flex flex-wrap gap-1.5"></div>
+          </div>
         </div>
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">조치 내용</label>
-          <textarea id="repAction" rows="2" placeholder="예: 밸트 교체" class="field-input resize-none"></textarea>
+          <textarea id="repAction" rows="3" placeholder="예: 벨트교체(콘티넨탈B92)&#10;RPM 717 --> 728" class="field-input resize-y"></textarea>
         </div>
 
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
@@ -348,7 +355,7 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">비고 / 메모</label>
-          <input id="repMemo" type="text" placeholder="다음 점검 시 주의사항 등" class="field-input" />
+          <textarea id="repMemo" rows="3" placeholder="다음 점검 시 주의사항, 이전 교체 이력 등 (줄바꿈 가능)" class="field-input resize-y"></textarea>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -812,6 +819,8 @@
       tmpBeforePhotos: [],
       tmpAfterPhotos: [],
       activeEquipName: '',
+      activeEquipView: 'grouped',
+      activeEquipTaskKey: '',
       activeInvDetailKey: '',
       editingPrevDeductedMap: new Map()
     };
@@ -1148,7 +1157,7 @@
           const dateText = c.latestDate ? formatShortDate(c.latestDate) : '-';
           const titleText = c.count > 0 ? `${c.latestTitle} (${c.count})` : '점검 전';
           return `
-            <button type="button" onclick="openEquipDetail('${escapeHtml(c.name)}')"
+            <button type="button" data-eq-name="${escapeHtml(c.name)}" onclick="openEquipDetail(this.dataset.eqName)"
               class="text-left rounded-xl bg-white border border-slate-200 hover:border-slate-400 active:scale-[0.98] p-2.5 flex flex-col justify-between gap-1 min-h-[84px] transition shadow-xs"
               style="border-left: 4px solid ${barColor};">
               <div class="text-[11px] font-bold text-slate-500 whitespace-nowrap">${escapeHtml(dateText)}</div>
@@ -1176,72 +1185,227 @@
       listEl.innerHTML = sections.join('');
     }
 
-    window.openEquipDetail = function (eqName) {
-      state.activeEquipName = eqName;
-      const cat = getEquipmentCategory(eqName);
-      const barColor = CATEGORY_COLOR[cat] || '#475569';
-
-      const logs = state.data.repairs
+    function getEquipLogsSorted(eqName) {
+      return state.data.repairs
         .filter(r => normalizeKey(r.equipment) === normalizeKey(eqName))
         .slice()
-        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+    }
+
+    function groupEquipLogsByTask(logs) {
+      const map = new Map();
+      logs.forEach(r => {
+        const rawTitle = String(r.title || '').trim() || '기타 점검';
+        const key = normalizeKey(rawTitle) || '기타점검';
+        if (!map.has(key)) {
+          map.set(key, { key, title: rawTitle, items: [], latestDate: r.date || '' });
+        }
+        const g = map.get(key);
+        g.items.push(r);
+        if ((r.date || '') > g.latestDate) g.latestDate = r.date || '';
+      });
+      return [...map.values()].sort((a, b) =>
+        (b.latestDate || '').localeCompare(a.latestDate || '') || a.title.localeCompare(b.title, 'ko')
+      );
+    }
+
+    function renderRepairLogCardHtml(r, { showTitle = true } = {}) {
+      const safeId = escapeHtml(r.id);
+      const badgeCls = r.status === '조치완료'
+        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        : r.status === '관찰필요'
+        ? 'bg-amber-50 text-amber-700 border-amber-200'
+        : 'bg-blue-50 text-blue-700 border-blue-200';
+
+      const beforeImgs = (r.beforePhotos || []).map(src =>
+        `<img src="${escapeHtml(src)}" class="thumb-img" onclick="openLightbox(this.src, '수리 전 · ${escapeHtml(r.title)}')" alt="수리 전" />`
+      ).join('');
+      const afterImgs = (r.afterPhotos || []).map(src =>
+        `<img src="${escapeHtml(src)}" class="thumb-img" onclick="openLightbox(this.src, '수리 후 · ${escapeHtml(r.title)}')" alt="수리 후" />`
+      ).join('');
+
+      const partsHtml = (r.usedParts && r.usedParts.length > 0)
+        ? `<div class="flex flex-wrap gap-1.5">${r.usedParts.map(p => {
+            const skipTag = (p.itemId && getDeductedQty(p) === 0) ? ' · 미반영' : '';
+            return `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">🔧 ${escapeHtml(p.name)} (${p.qty}${escapeHtml(p.unit || '개')}${skipTag})</span>`;
+          }).join('')}</div>`
+        : '';
+
+      return `
+        <article id="rep_log_${safeId}" class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-extrabold text-slate-900">${escapeHtml(r.date)}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${badgeCls}">${escapeHtml(r.status || '조치완료')}</span>
+              ${r.worker ? `<span class="text-[11px] text-slate-500">👷 ${escapeHtml(r.worker)}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="openEditRepair('${safeId}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">수정</button>
+              <button type="button" onclick="deleteRepair('${safeId}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">삭제</button>
+            </div>
+          </div>
+          ${showTitle ? `<div class="text-sm font-bold text-slate-900">${escapeHtml(r.title || '-')}</div>` : ''}
+          ${r.action ? `<p class="text-xs text-slate-700 whitespace-pre-wrap bg-white border border-slate-200 rounded-lg p-2.5 leading-relaxed">${escapeHtml(r.action)}</p>` : ''}
+          ${partsHtml}
+          ${r.memo ? `<p class="text-xs text-slate-600 whitespace-pre-wrap bg-amber-50/60 border border-amber-200/80 rounded-lg p-2 leading-relaxed">📝 ${escapeHtml(r.memo)}</p>` : ''}
+          ${(beforeImgs || afterImgs) ? `<div class="flex flex-wrap gap-2 pt-1">${beforeImgs}${afterImgs}</div>` : ''}
+        </article>
+      `;
+    }
+
+    function renderEquipDetailContent() {
+      const eqName = state.activeEquipName;
+      if (!eqName) return;
+      const cat = getEquipmentCategory(eqName);
+      const barColor = CATEGORY_COLOR[cat] || '#475569';
+      const logs = getEquipLogsSorted(eqName);
+      const groups = groupEquipLogsByTask(logs);
 
       document.getElementById('equipDetailMeta').innerHTML = `
         <span class="text-[11px] font-bold px-2 py-0.5 rounded-full text-white" style="background:${barColor}">${escapeHtml(cat)}</span>
-        <span class="text-xs font-semibold text-slate-500">🔒 이름 고정 · 누적 ${logs.length}건</span>
+        <span class="text-xs font-semibold text-slate-500">🔒 이름 고정 · ${groups.length}항목 / 누적 ${logs.length}건</span>
       `;
       document.getElementById('equipDetailTitle').textContent = eqName;
 
+      const toolbarEl = document.getElementById('equipDetailToolbar');
+      const bodyEl = document.getElementById('equipDetailBody');
+
       if (logs.length === 0) {
-        document.getElementById('equipDetailBody').innerHTML =
+        toolbarEl.classList.add('hidden');
+        toolbarEl.innerHTML = '';
+        bodyEl.innerHTML =
           `<div class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">아직 등록된 점검·수리 이력이 없습니다. 아래 <strong>+ 이 설비 이력 추가</strong>를 눌러 기록하세요.</div>`;
-      } else {
-        document.getElementById('equipDetailBody').innerHTML = logs.map(r => {
-          const safeId = escapeHtml(r.id);
-          const badgeCls = r.status === '조치완료'
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-            : r.status === '관찰필요'
-            ? 'bg-amber-50 text-amber-700 border-amber-200'
-            : 'bg-blue-50 text-blue-700 border-blue-200';
-
-          const beforeImgs = (r.beforePhotos || []).map(src =>
-            `<img src="${escapeHtml(src)}" class="thumb-img" onclick="openLightbox(this.src, '수리 전 · ${escapeHtml(r.title)}')" alt="수리 전" />`
-          ).join('');
-          const afterImgs = (r.afterPhotos || []).map(src =>
-            `<img src="${escapeHtml(src)}" class="thumb-img" onclick="openLightbox(this.src, '수리 후 · ${escapeHtml(r.title)}')" alt="수리 후" />`
-          ).join('');
-
-          const partsHtml = (r.usedParts && r.usedParts.length > 0)
-            ? `<div class="flex flex-wrap gap-1.5">${r.usedParts.map(p => {
-                const skipTag = (p.itemId && getDeductedQty(p) === 0) ? ' · 미반영' : '';
-                return `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">🔧 ${escapeHtml(p.name)} (${p.qty}${escapeHtml(p.unit || '개')}${skipTag})</span>`;
-              }).join('')}</div>`
-            : '';
-
-          return `
-            <article class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-xs font-extrabold text-slate-900">${escapeHtml(r.date)}</span>
-                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${badgeCls}">${escapeHtml(r.status || '조치완료')}</span>
-                  ${r.worker ? `<span class="text-[11px] text-slate-500">👷 ${escapeHtml(r.worker)}</span>` : ''}
-                </div>
-                <div class="flex items-center gap-1">
-                  <button type="button" onclick="openEditRepair('${safeId}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">수정</button>
-                  <button type="button" onclick="deleteRepair('${safeId}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">삭제</button>
-                </div>
-              </div>
-              <div class="text-sm font-bold text-slate-900">${escapeHtml(r.title || '-')}</div>
-              ${r.action ? `<p class="text-xs text-slate-700 whitespace-pre-wrap bg-white border border-slate-200 rounded-lg p-2.5">${escapeHtml(r.action)}</p>` : ''}
-              ${partsHtml}
-              ${r.memo ? `<p class="text-xs text-slate-500">📝 ${escapeHtml(r.memo)}</p>` : ''}
-              ${(beforeImgs || afterImgs) ? `<div class="flex flex-wrap gap-2 pt-1">${beforeImgs}${afterImgs}</div>` : ''}
-            </article>
-          `;
-        }).join('');
+        return;
       }
 
+      const isGrouped = state.activeEquipView !== 'all';
+      toolbarEl.classList.remove('hidden');
+      toolbarEl.innerHTML = `
+        <button type="button" onclick="setEquipDetailView('grouped')"
+          class="px-3 py-1 rounded-full text-xs font-bold border transition ${isGrouped ? 'bg-[#16a34a] text-white border-[#16a34a]' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'}">
+          작업별 카드 (${groups.length})
+        </button>
+        <button type="button" onclick="setEquipDetailView('all')"
+          class="px-3 py-1 rounded-full text-xs font-bold border transition ${!isGrouped ? 'bg-[#16a34a] text-white border-[#16a34a]' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'}">
+          전체 날짜순 (${logs.length})
+        </button>
+      `;
+
+      if (!isGrouped) {
+        bodyEl.innerHTML = logs.map(r => renderRepairLogCardHtml(r, { showTitle: true })).join('');
+        return;
+      }
+
+      // 선택된 작업이 남아 있는지 확인 (삭제 등으로 사라졌으면 목록으로 복귀)
+      const selectedGroup = state.activeEquipTaskKey
+        ? groups.find(g => g.key === state.activeEquipTaskKey)
+        : null;
+      if (!selectedGroup) state.activeEquipTaskKey = '';
+
+      if (!selectedGroup) {
+        // 작업별 카드 그리드
+        bodyEl.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            ${groups.map(g => {
+              const latest = g.items[0];
+              const previewRaw = (latest.action || latest.memo || '').split('
+')[0].trim();
+              const previewText = previewRaw || `총 ${g.items.length}회 기록 보기`;
+              return `
+                <button type="button" data-task-key="${escapeHtml(g.key)}" onclick="openEquipTask(this.dataset.taskKey)"
+                  class="text-left rounded-xl bg-white border border-slate-200 hover:border-emerald-500 active:scale-[0.98] p-3 flex flex-col justify-between gap-1.5 min-h-[92px] transition shadow-xs"
+                  style="border-left: 4px solid ${barColor};">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] font-bold text-slate-500 whitespace-nowrap">${escapeHtml(formatShortDate(g.latestDate))}</span>
+                    <span class="text-[11px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">${g.items.length}건</span>
+                  </div>
+                  <div class="text-xs sm:text-[13px] font-extrabold text-slate-900 line-clamp-2">${escapeHtml(g.title)}</div>
+                  <div class="text-[11px] text-slate-500 truncate">${escapeHtml(previewText)}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      // 특정 작업 클릭 시: 해당 작업의 날짜별 전체 이력을 한눈에 표시
+      const dateChipsHtml = selectedGroup.items.length >= 2
+        ? `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 space-y-1.5">
+            <div class="text-[11px] font-bold text-slate-600">📅 실행 날짜 한눈에 보기 (누르면 해당 기록으로 이동)</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${selectedGroup.items.map(r => `
+                <button type="button" onclick="scrollToEquipLog('${escapeHtml(r.id)}')"
+                  class="px-2 py-0.5 rounded-md bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-[11px] font-bold text-slate-700 transition">
+                  ${escapeHtml(formatShortDate(r.date))}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `
+        : '';
+
+      bodyEl.innerHTML = `
+        <div class="flex items-center justify-between gap-2 flex-wrap pb-1 border-b border-slate-200">
+          <div class="flex items-center gap-2 min-w-0">
+            <button type="button" onclick="closeEquipTask()"
+              class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              ← 작업 목록
+            </button>
+            <span class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(selectedGroup.title)}</span>
+            <span class="shrink-0 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${selectedGroup.items.length}건</span>
+          </div>
+          <button type="button" data-task-title="${escapeHtml(selectedGroup.title)}" onclick="openNewRepairModal(state.activeEquipName, this.dataset.taskTitle)"
+            class="shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 text-xs font-bold transition">
+            + 이 작업 추가
+          </button>
+        </div>
+        ${dateChipsHtml}
+        <div class="space-y-2.5">
+          ${selectedGroup.items.map(r => renderRepairLogCardHtml(r, { showTitle: false })).join('')}
+        </div>
+      `;
+    }
+
+    window.setEquipDetailView = function (mode) {
+      state.activeEquipView = mode === 'all' ? 'all' : 'grouped';
+      if (state.activeEquipView === 'grouped') state.activeEquipTaskKey = '';
+      renderEquipDetailContent();
+      document.getElementById('equipDetailBody').scrollTop = 0;
+    };
+
+    window.openEquipTask = function (taskKey) {
+      state.activeEquipView = 'grouped';
+      state.activeEquipTaskKey = taskKey || '';
+      renderEquipDetailContent();
+      document.getElementById('equipDetailBody').scrollTop = 0;
+    };
+
+    window.closeEquipTask = function () {
+      state.activeEquipTaskKey = '';
+      renderEquipDetailContent();
+      document.getElementById('equipDetailBody').scrollTop = 0;
+    };
+
+    window.scrollToEquipLog = function (logId) {
+      const target = document.getElementById(`rep_log_${logId}`);
+      if (!target) return;
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.add('ring-2', 'ring-emerald-400');
+      setTimeout(() => target.classList.remove('ring-2', 'ring-emerald-400'), 1200);
+    };
+
+    window.openEquipDetail = function (eqName, { preserveView = false } = {}) {
+      const isSameEquip = normalizeKey(state.activeEquipName) === normalizeKey(eqName);
+      state.activeEquipName = eqName;
+      if (!preserveView || !isSameEquip) {
+        state.activeEquipView = 'grouped';
+        state.activeEquipTaskKey = '';
+      }
+      renderEquipDetailContent();
       openModal('equipDetailModal');
+      if (!preserveView) document.getElementById('equipDetailBody').scrollTop = 0;
     };
 
     function groupInventoryByName(list) {
@@ -1353,7 +1517,7 @@
 
     function refreshOpenModals() {
       if (!document.getElementById('equipDetailModal').classList.contains('hidden') && state.activeEquipName) {
-        openEquipDetail(state.activeEquipName);
+        openEquipDetail(state.activeEquipName, { preserveView: true });
       }
       if (!document.getElementById('inventoryDetailModal').classList.contains('hidden') && state.activeInvDetailKey) {
         const exists = state.data.inventory.some(it => (normalizeKey(it.name) || it.id) === state.activeInvDetailKey);
@@ -1478,7 +1642,33 @@
       });
     }
 
-    function openNewRepairModal(fixedEqName = '') {
+    function renderRepairTitleQuickPicks(eqName) {
+      const wrap = document.getElementById('repTitleQuickWrap');
+      const listEl = document.getElementById('repTitleQuickList');
+      if (!wrap || !listEl) return;
+      const groups = groupEquipLogsByTask(getEquipLogsSorted(eqName));
+      if (groups.length === 0) {
+        wrap.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      listEl.innerHTML = groups.map(g => `
+        <button type="button" data-title="${escapeHtml(g.title)}" onclick="pickRepairTitle(this.dataset.title)"
+          class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 hover:border-emerald-300 text-[11px] font-bold transition">
+          ${escapeHtml(g.title)} <span class="opacity-70">(${g.items.length})</span>
+        </button>
+      `).join('');
+    }
+
+    window.pickRepairTitle = function (title) {
+      const input = document.getElementById('repTitle');
+      if (!input) return;
+      input.value = title || '';
+      input.focus();
+    };
+
+    window.openNewRepairModal = function (fixedEqName = '', presetTitle = '') {
       document.getElementById('repairModalTitle').textContent = fixedEqName ? `${fixedEqName} 이력 추가` : '새 수리·점검 이력 등록';
       document.getElementById('repairForm').reset();
       document.getElementById('repEditId').value = '';
@@ -1495,6 +1685,8 @@
       } else {
         eqSelect.disabled = false;
       }
+      if (presetTitle) document.getElementById('repTitle').value = presetTitle;
+      renderRepairTitleQuickPicks(eqSelect.value);
       document.getElementById('usedPartsContainer').innerHTML = '';
       addPartRow();
       state.tmpBeforePhotos = [];
@@ -1503,7 +1695,7 @@
       document.getElementById('repAfterPreview').innerHTML = '';
       updatePartStockPreviews();
       openModal('repairModal');
-    }
+    };
 
     window.openEditRepair = function (id) {
       const r = state.data.repairs.find(x => x.id === id);
@@ -1540,6 +1732,7 @@
       state.tmpAfterPhotos = [...(r.afterPhotos || [])];
       renderPhotoPreviews('repBeforePreview', state.tmpBeforePhotos, 'border-amber-400', 'before');
       renderPhotoPreviews('repAfterPreview', state.tmpAfterPhotos, 'border-emerald-400', 'after');
+      renderRepairTitleQuickPicks(r.equipment);
       document.getElementById('usedPartsContainer').innerHTML = '';
       (r.usedParts || []).forEach(p => addPartRow(p));
       updatePartStockPreviews();
@@ -1876,6 +2069,7 @@
       });
 
       document.getElementById('addPartRowBtn').addEventListener('click', () => addPartRow());
+      document.getElementById('repEquipment').addEventListener('change', e => renderRepairTitleQuickPicks(e.target.value));
       document.getElementById('repApplyInventory').addEventListener('change', updatePartStockPreviews);
       document.getElementById('openInventoryModalBtn').addEventListener('click', openNewInventoryModal);
       document.getElementById('addSpecRowBtn').addEventListener('click', () => addSpecRow(null, true));
