@@ -995,24 +995,28 @@
         return;
       }
 
-      function getOriginAccent(names) {
+      function getOriginStyle(names) {
         const joined = names.join(' ');
+        const hasBul = joined.includes('불');
         const hasGom = joined.includes('곰취');
         const hasGon = joined.includes('곤드레');
         const hasChwinamul = joined.includes('취나물');
         const hasArrow = joined.includes('칡');
         const hasBuck = joined.includes('메밀');
-        const hasDev = /쌀냉면|쌀국수|감자면|밀면/.test(joined);
+        const hasPotato = joined.includes('감자');
+        const hasDev = /쌀냉면|쌀국수|밀면/.test(joined);
 
-        const kinds = [hasGom, hasGon, hasChwinamul, hasArrow, hasBuck, hasDev].filter(Boolean).length;
-        if (kinds >= 2) return '#4f46e5'; // 혼합일: 인디고
-        if (hasGom) return '#2f6f4e';      // 곰취: 진한 녹색
-        if (hasGon) return '#5c9452';      // 곤드레: 연두·청록
-        if (hasChwinamul) return '#7c9a3e'; // 취나물: 올리브·라임
-        if (hasArrow) return '#a67c52';    // 칡: 황토·갈색
-        if (hasBuck) return '#7a6a5f';     // 메밀: 모카·회갈색
-        if (hasDev) return '#7c3aed';      // 개발 품목: 보라
-        return '#cbd5e1';
+        const kinds = [hasBul, hasGom, hasGon, hasChwinamul, hasArrow, hasBuck, hasPotato, hasDev].filter(Boolean).length;
+        if (kinds >= 2) return { accent: '#4f46e5', bg: '#eef2ff', border: '#c7d2fe' }; // 혼합일: 연인디고
+        if (hasBul) return { accent: '#dc2626', bg: '#fee2e2', border: '#fca5a5' };     // 불: 연빨강
+        if (hasGom) return { accent: '#2f6f4e', bg: '#e7f4ec', border: '#b7dec7' };     // 곰취: 연녹색
+        if (hasGon) return { accent: '#5c9452', bg: '#eef6ea', border: '#c6dfb9' };     // 곤드레: 연연두
+        if (hasChwinamul) return { accent: '#7c9a3e', bg: '#f3f7e4', border: '#d5e1b0' }; // 취나물: 연올리브
+        if (hasArrow) return { accent: '#a67c52', bg: '#f3e8d8', border: '#dec7aa' };   // 칡: 연갈색
+        if (hasBuck) return { accent: '#7a6a5f', bg: '#f0ece9', border: '#d6cec8' };    // 메밀: 연모카
+        if (hasPotato) return { accent: '#2563eb', bg: '#eaf3ff', border: '#bfdbfe' };  // 감자: 연하늘
+        if (hasDev) return { accent: '#7c3aed', bg: '#f3ecff', border: '#ddd6fe' };     // 쌀국수/쌀냉면/밀면: 연보라
+        return { accent: '#94a3b8', bg: '#ffffff', border: '#e2e8f0' };
       }
 
       const visible = groups.slice(0, albumLimit);
@@ -1025,14 +1029,13 @@
 
         const totalBoxes = g.items.reduce((s, it) => s + (Number(it.boxes) || 0), 0);
         const totalPlates = g.items.reduce((s, it) => s + (Number(it.plates) || 0), 0);
-        const accentColor = getOriginAccent(names);
+        const cardStyle = getOriginStyle(names);
         const subText = `${fmtNum(totalPlates)}판 · ${fmtNum(totalBoxes)}박스`;
 
         return `
           <button type="button" onclick="openDetailModal('${esc(g.date)}')"
-            style="border-left-color: ${accentColor};"
-            class="text-left rounded-xl border border-slate-200 border-l-4 hover:border-indigo-400 active:scale-[0.98] p-2.5 space-y-1 transition bg-white shadow-sm">
-            <div class="text-xs font-bold text-slate-900 whitespace-nowrap truncate">${esc(formatCardDate(g.date, g.dayOfWeek))}</div>
+            style="background-color: ${cardStyle.bg}; border-color: ${cardStyle.border}; border-left-color: ${cardStyle.accent};"
+            class="text-left rounded-xl border border-l-4 hover:brightness-[0.97] active:scale-[0.98] p-2.5 space-y-1 transition shadow-sm">            <div class="text-xs font-bold text-slate-900 whitespace-nowrap truncate">${esc(formatCardDate(g.date, g.dayOfWeek))}</div>
             <div class="text-[11px] font-medium text-slate-700 whitespace-nowrap truncate">${esc(itemText)}</div>
             <div class="text-[10px] text-slate-500 whitespace-nowrap truncate">${subText}</div>
           </button>
