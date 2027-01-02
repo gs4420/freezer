@@ -473,16 +473,13 @@
       if (dayEl && day) dayEl.value = day;
     }
 
-    function formatCardDate(dateStr, dayStr) {
-      const d = shortDay(dayStr);
-      const dayPart = d !== '-' ? `(${d})` : '';
+    function formatCardDate(dateStr) {
       if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
         const curYear = String(new Date().getFullYear());
         const [y, m, dd] = dateStr.split('-');
-        const datePart = (y === curYear) ? `${m}/${dd}` : `${y.slice(2)}/${m}/${dd}`;
-        return `${datePart}${dayPart}`;
+        return (y === curYear) ? `${m}/${dd}` : `${y.slice(2)}/${m}/${dd}`;
       }
-      return `${dateStr || '-'}${dayPart}`;
+      return dateStr || '-';
     }
 
     function getLocalToday() {
